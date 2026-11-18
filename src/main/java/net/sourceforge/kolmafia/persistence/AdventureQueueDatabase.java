@@ -19,6 +19,7 @@ import net.sourceforge.kolmafia.AreaCombatData;
 import net.sourceforge.kolmafia.KoLAdventure;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.session.CrystalBallManager;
@@ -34,18 +35,24 @@ import net.sourceforge.kolmafia.utilities.RollingLinkedList;
 public class AdventureQueueDatabase implements Serializable {
   @Serial private static final long serialVersionUID = -180241952508113931L;
 
-  private static TreeMap<String, RollingLinkedList<String>> COMBAT_QUEUE = new TreeMap<>();
-  private static TreeMap<String, RollingLinkedList<String>> NONCOMBAT_QUEUE = new TreeMap<>();
+  public static class State {
+    private TreeMap<String, RollingLinkedList<String>> COMBAT_QUEUE = new TreeMap<>();
+    private TreeMap<String, RollingLinkedList<String>> NONCOMBAT_QUEUE = new TreeMap<>();
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().adventureQueueDatabase;
+  }
 
   // for testing only, otherwise leave at true;
   public static boolean allowSerializationWrite = true;
 
   // debugging tool
   public static void showQueue() {
-    Set<String> keys = COMBAT_QUEUE.keySet();
+    Set<String> keys = state().COMBAT_QUEUE.keySet();
 
     for (String key : keys) {
-      RollingLinkedList<String> zoneQueue = COMBAT_QUEUE.get(key);
+      RollingLinkedList<String> zoneQueue = state().COMBAT_QUEUE.get(key);
 
       StringBuilder builder = new StringBuilder(key + ": ");
 
@@ -61,10 +68,10 @@ public class AdventureQueueDatabase implements Serializable {
     RequestLogger.printLine();
     RequestLogger.printLine("Noncombats:");
 
-    keys = NONCOMBAT_QUEUE.keySet();
+    keys = state().NONCOMBAT_QUEUE.keySet();
 
     for (String key : keys) {
-      RollingLinkedList<String> zoneQueue = NONCOMBAT_QUEUE.get(key);
+      RollingLinkedList<String> zoneQueue = state().NONCOMBAT_QUEUE.get(key);
 
       StringBuilder builder = new StringBuilder(key + ": ");
 
@@ -83,15 +90,14 @@ public class AdventureQueueDatabase implements Serializable {
   }
 
   private static void resetQueue(boolean serializeAfterwards) {
-    AdventureQueueDatabase.COMBAT_QUEUE = new TreeMap<>();
-    AdventureQueueDatabase.NONCOMBAT_QUEUE = new TreeMap<>();
+    state().COMBAT_QUEUE = new TreeMap<>();
+    state().NONCOMBAT_QUEUE = new TreeMap<>();
 
     List<KoLAdventure> list = AdventureDatabase.getAsLockableListModel();
 
     for (KoLAdventure adv : list) {
-      AdventureQueueDatabase.COMBAT_QUEUE.put(adv.getAdventureName(), new RollingLinkedList<>(5));
-      AdventureQueueDatabase.NONCOMBAT_QUEUE.put(
-          adv.getAdventureName(), new RollingLinkedList<>(5));
+      state().COMBAT_QUEUE.put(adv.getAdventureName(), new RollingLinkedList<>(5));
+      state().NONCOMBAT_QUEUE.put(adv.getAdventureName(), new RollingLinkedList<>(5));
     }
 
     if (serializeAfterwards) {
@@ -103,23 +109,22 @@ public class AdventureQueueDatabase implements Serializable {
     // See if any zones aren't in the TreeMap.  Add them if so.
 
     List<KoLAdventure> list = AdventureDatabase.getAsLockableListModel();
-    Set<String> keys = COMBAT_QUEUE.keySet();
+    Set<String> keys = state().COMBAT_QUEUE.keySet();
 
     boolean keyAdded = false;
 
     for (KoLAdventure adv : list) {
       if (!keys.contains(adv.getAdventureName())) {
-        AdventureQueueDatabase.COMBAT_QUEUE.put(adv.getAdventureName(), new RollingLinkedList<>(5));
+        state().COMBAT_QUEUE.put(adv.getAdventureName(), new RollingLinkedList<>(5));
         keyAdded = true;
       }
     }
 
-    keys = NONCOMBAT_QUEUE.keySet();
+    keys = state().NONCOMBAT_QUEUE.keySet();
 
     for (KoLAdventure adv : list) {
       if (!keys.contains(adv.getAdventureName())) {
-        AdventureQueueDatabase.NONCOMBAT_QUEUE.put(
-            adv.getAdventureName(), new RollingLinkedList<>(5));
+        state().NONCOMBAT_QUEUE.put(adv.getAdventureName(), new RollingLinkedList<>(5));
         keyAdded = true;
       }
     }
@@ -140,7 +145,7 @@ public class AdventureQueueDatabase implements Serializable {
   public static void enqueue(String adventureName, String monster) {
     if (adventureName == null || monster == null) return;
 
-    RollingLinkedList<String> zoneQueue = COMBAT_QUEUE.get(adventureName);
+    RollingLinkedList<String> zoneQueue = state().COMBAT_QUEUE.get(adventureName);
 
     if (zoneQueue == null) return;
 
@@ -163,7 +168,7 @@ public class AdventureQueueDatabase implements Serializable {
   public static void enqueueNoncombat(String noncombatAdventureName, String name) {
     if (noncombatAdventureName == null) return;
 
-    RollingLinkedList<String> zoneQueue = NONCOMBAT_QUEUE.get(noncombatAdventureName);
+    RollingLinkedList<String> zoneQueue = state().NONCOMBAT_QUEUE.get(noncombatAdventureName);
 
     if (zoneQueue == null) return;
 
@@ -175,7 +180,7 @@ public class AdventureQueueDatabase implements Serializable {
   }
 
   public static RollingLinkedList<String> getZoneQueue(String adv) {
-    return COMBAT_QUEUE.get(adv);
+    return state().COMBAT_QUEUE.get(adv);
   }
 
   public static RollingLinkedList<String> getZoneNoncombatQueue(KoLAdventure adv) {
@@ -183,7 +188,7 @@ public class AdventureQueueDatabase implements Serializable {
   }
 
   public static RollingLinkedList<String> getZoneNoncombatQueue(String adv) {
-    return NONCOMBAT_QUEUE.get(adv);
+    return state().NONCOMBAT_QUEUE.get(adv);
   }
 
   public static void serialize() {
@@ -195,8 +200,8 @@ public class AdventureQueueDatabase implements Serializable {
       try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
         // make a collection with combat queue first
         List<TreeMap<String, RollingLinkedList<String>>> queues = new ArrayList<>();
-        queues.add(COMBAT_QUEUE);
-        queues.add(NONCOMBAT_QUEUE);
+        queues.add(state().COMBAT_QUEUE);
+        queues.add(state().NONCOMBAT_QUEUE);
         out.writeObject(queues);
       }
     } catch (IOException e) {
@@ -222,8 +227,8 @@ public class AdventureQueueDatabase implements Serializable {
             (List<TreeMap<String, RollingLinkedList<String>>>) in.readObject();
 
         // Combat queue is first
-        COMBAT_QUEUE = queues.get(0);
-        NONCOMBAT_QUEUE = queues.get(1);
+        state().COMBAT_QUEUE = queues.get(0);
+        state().NONCOMBAT_QUEUE = queues.get(1);
       }
 
       // after successfully loading, check if there were new zones added that aren't yet in the

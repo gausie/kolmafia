@@ -1,5 +1,7 @@
 package net.sourceforge.kolmafia;
 
+import net.sourceforge.kolmafia.persistence.AdventureQueueDatabase;
+import net.sourceforge.kolmafia.persistence.AdventureSpentDatabase;
 import net.sourceforge.kolmafia.persistence.SkillDatabase;
 import net.sourceforge.kolmafia.request.ArcadeRequest;
 import net.sourceforge.kolmafia.request.BasementRequest;
@@ -61,4 +63,8 @@ public class CharacterState {
   public final ClanManager.State clanManager = new ClanManager.State();
   public final MonsterManuelManager.State monsterManuelManager = new MonsterManuelManager.State();
   public final MallPurchaseRequest.State mallPurchaseRequest = new MallPurchaseRequest.State();
+  public final AdventureQueueDatabase.State adventureQueueDatabase =
+      new AdventureQueueDatabase.State();
+  public final AdventureSpentDatabase.State adventureSpentDatabase =
+      new AdventureSpentDatabase.State();
 }

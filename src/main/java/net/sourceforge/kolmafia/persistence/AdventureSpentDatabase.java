@@ -16,6 +16,7 @@ import java.util.TreeMap;
 import net.sourceforge.kolmafia.KoLAdventure;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.request.FightRequest;
 
@@ -27,24 +28,28 @@ import net.sourceforge.kolmafia.request.FightRequest;
 
 public class AdventureSpentDatabase implements Serializable {
   @Serial private static final long serialVersionUID = -180241952508113933L;
-  private static Map<String, Integer> TURNS = new TreeMap<>();
 
-  // Including free-fights, free-runs, delay burning turns, across all zones
-  private static Integer totalTrackedTurns = 0;
+  public static class State {
+    private Map<String, Integer> TURNS = new TreeMap<>();
+    // Including free-fights, free-runs, delay burning turns, across all zones
+    private Integer totalTrackedTurns = 0;
+    private int lastTurnUpdated = -1;
+    private boolean noncombatEncountered = false;
+  }
 
-  private static int lastTurnUpdated = -1;
-
-  private static boolean noncombatEncountered = false;
+  private static State state() {
+    return KoLmafia.characterState().adventureSpentDatabase;
+  }
 
   // for testing only, otherwise leave at true;
   public static boolean allowSerializationWrite = true;
 
   // debugging tool
   public static void showTurns() {
-    Set<String> keys = TURNS.keySet();
+    Set<String> keys = state().TURNS.keySet();
 
     for (String key : keys) {
-      int turns = TURNS.get(key);
+      int turns = state().TURNS.get(key);
       RequestLogger.printLine(key + ": " + turns);
     }
   }
@@ -54,13 +59,13 @@ public class AdventureSpentDatabase implements Serializable {
   }
 
   public static void resetTurns(boolean serializeAfterwards) {
-    AdventureSpentDatabase.TURNS = new TreeMap<>();
-    totalTrackedTurns = 0;
+    state().TURNS = new TreeMap<>();
+    state().totalTrackedTurns = 0;
 
     List<KoLAdventure> list = AdventureDatabase.getAsLockableListModel();
 
     for (KoLAdventure adv : list) {
-      AdventureSpentDatabase.TURNS.put(adv.getAdventureName(), 0);
+      state().TURNS.put(adv.getAdventureName(), 0);
     }
 
     if (serializeAfterwards) {
@@ -72,13 +77,13 @@ public class AdventureSpentDatabase implements Serializable {
     // See if any zones aren't in the Map.  Add them if so.
 
     List<KoLAdventure> list = AdventureDatabase.getAsLockableListModel();
-    Set<String> keys = TURNS.keySet();
+    Set<String> keys = state().TURNS.keySet();
 
     boolean keyAdded = false;
 
     for (KoLAdventure adv : list) {
       if (!keys.contains(adv.getAdventureName())) {
-        AdventureSpentDatabase.TURNS.put(adv.getAdventureName(), 0);
+        state().TURNS.put(adv.getAdventureName(), 0);
         keyAdded = true;
       }
     }
@@ -101,9 +106,9 @@ public class AdventureSpentDatabase implements Serializable {
     if (loc == null) {
       return;
     }
-    int turns = AdventureSpentDatabase.TURNS.getOrDefault(loc, 0);
-    AdventureSpentDatabase.TURNS.put(loc, turns + 1);
-    totalTrackedTurns = totalTrackedTurns + 1;
+    int turns = state().TURNS.getOrDefault(loc, 0);
+    state().TURNS.put(loc, turns + 1);
+    state().totalTrackedTurns = state().totalTrackedTurns + 1;
   }
 
   public static void setTurns(KoLAdventure adv, final int turns) {
@@ -117,13 +122,13 @@ public class AdventureSpentDatabase implements Serializable {
     if (loc == null) {
       return;
     }
-    if (!AdventureSpentDatabase.TURNS.containsKey(loc)) {
+    if (!state().TURNS.containsKey(loc)) {
       RequestLogger.printLine(loc + " is not a recognized location.");
       return;
     }
-    int prevTurns = AdventureSpentDatabase.TURNS.getOrDefault(loc, 0);
-    AdventureSpentDatabase.TURNS.put(loc, turns);
-    totalTrackedTurns = totalTrackedTurns + (turns - prevTurns);
+    int prevTurns = state().TURNS.getOrDefault(loc, 0);
+    state().TURNS.put(loc, turns);
+    state().totalTrackedTurns = state().totalTrackedTurns + (turns - prevTurns);
   }
 
   public static int getTurns(KoLAdventure adv) {
@@ -135,13 +140,13 @@ public class AdventureSpentDatabase implements Serializable {
   }
 
   public static int getTurns(final String loc, final boolean suppressPrint) {
-    if (!AdventureSpentDatabase.TURNS.containsKey(loc)) {
+    if (!state().TURNS.containsKey(loc)) {
       if (!suppressPrint) {
         RequestLogger.printLine(loc + " is not a recognized location.");
       }
       return -1;
     }
-    return AdventureSpentDatabase.TURNS.get(loc);
+    return state().TURNS.get(loc);
   }
 
   public static int getTurns(final String loc) {
@@ -149,7 +154,7 @@ public class AdventureSpentDatabase implements Serializable {
   }
 
   public static int getTotalTrackedTurns() {
-    return totalTrackedTurns;
+    return state().totalTrackedTurns;
   }
 
   public static void serialize() {
@@ -159,7 +164,7 @@ public class AdventureSpentDatabase implements Serializable {
 
     try {
       try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
-        out.writeObject(AdventureSpentDatabase.TURNS);
+        out.writeObject(state().TURNS);
       }
     } catch (IOException e) {
       e.printStackTrace();
@@ -179,7 +184,7 @@ public class AdventureSpentDatabase implements Serializable {
     }
     try {
       try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
-        AdventureSpentDatabase.TURNS = (TreeMap<String, Integer>) in.readObject();
+        state().TURNS = (TreeMap<String, Integer>) in.readObject();
       }
 
       // after successfully loading, check if there were new zones added that aren't yet in the
@@ -187,7 +192,7 @@ public class AdventureSpentDatabase implements Serializable {
       AdventureSpentDatabase.checkZones();
 
       // set totalTrackedTurns to the combined total of all zones
-      totalTrackedTurns = AdventureSpentDatabase.TURNS.values().stream().reduce(0, Integer::sum);
+      state().totalTrackedTurns = state().TURNS.values().stream().reduce(0, Integer::sum);
     } catch (FileNotFoundException e) {
       AdventureSpentDatabase.resetTurns(false);
     } catch (ClassNotFoundException | ClassCastException e) {
@@ -202,21 +207,21 @@ public class AdventureSpentDatabase implements Serializable {
   }
 
   public static int getLastTurnUpdated() {
-    return AdventureSpentDatabase.lastTurnUpdated;
+    return state().lastTurnUpdated;
   }
 
   public static void setLastTurnUpdated(final int turnUpdated) {
-    AdventureSpentDatabase.lastTurnUpdated = turnUpdated;
+    state().lastTurnUpdated = turnUpdated;
   }
 
   public static boolean getNoncombatEncountered() {
-    return AdventureSpentDatabase.noncombatEncountered;
+    return state().noncombatEncountered;
   }
 
   public static void setNoncombatEncountered(final boolean encountered) {
     if (encountered && FightRequest.edFightInProgress()) {
       return;
     }
-    AdventureSpentDatabase.noncombatEncountered = encountered;
+    state().noncombatEncountered = encountered;
   }
 }

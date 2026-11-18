@@ -15,7 +15,6 @@ import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.KoLmafiaCLI;
 import net.sourceforge.kolmafia.StaticEntity;
-import net.sourceforge.kolmafia.persistence.AdventureSpentDatabase;
 import net.sourceforge.kolmafia.preferences.Preferences;
 import net.sourceforge.kolmafia.request.FightRequest;
 import net.sourceforge.kolmafia.request.GenericRequest;
@@ -56,7 +55,6 @@ public class ClearSharedStateBefore implements BeforeAllCallback {
     StaticEntity.overrideRevision(null);
     GenericRequest.sessionId = null;
     GenericRequest.passwordHash = "";
-    AdventureSpentDatabase.setNoncombatEncountered(false);
     RelayRequest.reset();
     StandardRequest.reset();
     KoLConstants.activeEffects.clear();
