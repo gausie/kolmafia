@@ -22,26 +22,6 @@ import net.sourceforge.kolmafia.session.VolcanoMazeManager;
 import net.sourceforge.kolmafia.session.WumpusManager;
 
 public class CharacterState {
-  private final String playerName;
-  private int playerId;
-
-  public CharacterState(final String playerName, final int playerId) {
-    this.playerName = playerName;
-    this.playerId = playerId;
-  }
-
-  public String getPlayerName() {
-    return this.playerName;
-  }
-
-  public int getPlayerId() {
-    return this.playerId;
-  }
-
-  public void setPlayerId(final int playerId) {
-    this.playerId = playerId;
-  }
-
   public final KoLCharacter.State kolCharacter = new KoLCharacter.State();
   public final LocketManager.State locketManager = new LocketManager.State();
   public final DwarfFactoryRequest.State dwarfFactoryRequest = new DwarfFactoryRequest.State();

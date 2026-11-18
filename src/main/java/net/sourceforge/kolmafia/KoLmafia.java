@@ -136,18 +136,22 @@ public abstract class KoLmafia {
   public static final String NO_MESSAGE = "";
   public static String lastMessage = NO_MESSAGE;
 
-  private static volatile CharacterState characterState = new CharacterState("", 0);
+  private static volatile LoginSession loginSession = new LoginSession("");
+
+  public static LoginSession loginSession() {
+    return loginSession;
+  }
+
+  public static void startLoginSession(final String playerName) {
+    loginSession = new LoginSession(playerName);
+  }
 
   public static CharacterState characterState() {
-    return characterState;
+    return loginSession.character();
   }
 
   public static void resetCharacterState() {
-    resetCharacterState(characterState.getPlayerName(), characterState.getPlayerId());
-  }
-
-  public static void resetCharacterState(final String playerName, final int playerId) {
-    characterState = new CharacterState(playerName, playerId);
+    loginSession.resetCharacter();
   }
 
   static {

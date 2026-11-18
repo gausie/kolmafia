@@ -319,7 +319,7 @@ public abstract class KoLCharacter {
       return;
     }
 
-    KoLmafia.resetCharacterState(newPlayerName, 0);
+    KoLmafia.startLoginSession(newPlayerName);
     Preferences.reset(newPlayerName);
     KoLCharacter.reset(true);
   }
@@ -581,7 +581,7 @@ public abstract class KoLCharacter {
    * @return The name of this character
    */
   public static final String getPlayerName() {
-    return KoLmafia.characterState().getPlayerName();
+    return KoLmafia.loginSession().getPlayerName();
   }
 
   public static final String baseUserName() {
@@ -594,7 +594,7 @@ public abstract class KoLCharacter {
    * @param playerId The player Id associated with this character
    */
   public static final void setPlayerId(final int playerId) {
-    KoLmafia.characterState().setPlayerId(playerId);
+    KoLmafia.loginSession().setPlayerId(playerId);
     ContactManager.registerPlayerId(KoLCharacter.getPlayerName(), String.valueOf(playerId));
   }
 
@@ -604,7 +604,7 @@ public abstract class KoLCharacter {
    * @return The player Id associated with this character
    */
   public static final int getPlayerId() {
-    return KoLmafia.characterState().getPlayerId();
+    return KoLmafia.loginSession().getPlayerId();
   }
 
   /**
