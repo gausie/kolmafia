@@ -53,22 +53,30 @@ public abstract class ClanManager {
   private static final Pattern WHITELIST_PATTERN = Pattern.compile("<b>([^<]+)</b> \\(#(\\d+)\\)");
 
   private static String snapshotFolder = "clan/";
-  private static int clanId = 0;
-  private static String clanName = null;
-  public static boolean stashRetrieved = false;
-  private static boolean ranksRetrieved = false;
-
-  private static final ArrayList<String> currentMembers = new ArrayList<>();
-  private static final ArrayList<String> whiteListMembers = new ArrayList<>();
 
   private static final Map<String, String> profileMap = ProfileSnapshot.getProfileMap();
   private static final Map<String, String> ascensionMap = AscensionSnapshot.getAscensionMap();
-  private static final Map<String, String> titleMap = new HashMap<>();
-  private static final Map<Integer, List<AdventureResult>> clanLounge = new HashMap<>();
-  private static final Map<Integer, List<String>> clanRumpus = new LinkedHashMap<>();
-  private static final Map<Integer, List<String>> clanHotdogs = new HashMap<>();
 
-  private static final List<?> battleList = new ArrayList<>();
+  public static class State {
+    private int clanId = 0;
+    private String clanName = null;
+    private boolean stashRetrieved = false;
+    private boolean ranksRetrieved = false;
+
+    private final ArrayList<String> currentMembers = new ArrayList<>();
+    private final ArrayList<String> whiteListMembers = new ArrayList<>();
+
+    private final Map<String, String> titleMap = new HashMap<>();
+    private final Map<Integer, List<AdventureResult>> clanLounge = new HashMap<>();
+    private final Map<Integer, List<String>> clanRumpus = new LinkedHashMap<>();
+    private final Map<Integer, List<String>> clanHotdogs = new HashMap<>();
+
+    private final List<?> battleList = new ArrayList<>();
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().clanManager;
+  }
 
   private static final LockableListModel<String> rankList = new LockableListModel<>();
   private static final SortedListModel<AdventureResult> stashContents = new SortedListModel<>();
@@ -86,31 +94,31 @@ public abstract class ClanManager {
     ClanLoungeRequest.resetFloundry();
     FightRequest.resetKisses();
 
-    ClanManager.clanId = 0;
-    ClanManager.clanName = null;
-    ClanManager.stashRetrieved = false;
-    ClanManager.ranksRetrieved = false;
+    state().clanId = 0;
+    state().clanName = null;
+    state().stashRetrieved = false;
+    state().ranksRetrieved = false;
 
-    ClanManager.currentMembers.clear();
-    ClanManager.whiteListMembers.clear();
+    state().currentMembers.clear();
+    state().whiteListMembers.clear();
 
     ClanManager.profileMap.clear();
     ClanManager.ascensionMap.clear();
-    ClanManager.titleMap.clear();
-    ClanManager.battleList.clear();
+    state().titleMap.clear();
+    state().battleList.clear();
     ClanManager.rankList.clear();
     ClanManager.stashContents.clear();
 
     if (newCharacter) {
-      ClanManager.clanLounge.clear();
-      ClanManager.clanRumpus.clear();
-      ClanManager.clanHotdogs.clear();
+      state().clanLounge.clear();
+      state().clanRumpus.clear();
+      state().clanHotdogs.clear();
     }
   }
 
   public static final void resetClanId() {
-    ClanManager.clanId = 0;
-    ClanManager.clanName = null;
+    state().clanId = 0;
+    state().clanName = null;
     KoLCharacter.setClan(false);
   }
 
@@ -120,12 +128,12 @@ public abstract class ClanManager {
     ClanManager.clearCache(true);
 
     // Save new clan information
-    ClanManager.clanId = clanId;
-    ClanManager.clanName = clanName;
+    state().clanId = clanId;
+    state().clanName = clanName;
   }
 
   private static void retrieveClanIdAndName() {
-    if (ClanManager.clanId != 0) {
+    if (state().clanId != 0) {
       return;
     }
 
@@ -135,7 +143,7 @@ public abstract class ClanManager {
 
   public static final int getClanId() {
     ClanManager.retrieveClanIdAndName();
-    return ClanManager.clanId;
+    return state().clanId;
   }
 
   public static final String getClanName(boolean update) {
@@ -143,11 +151,11 @@ public abstract class ClanManager {
       ClanManager.retrieveClanIdAndName();
     }
 
-    return ClanManager.clanName;
+    return state().clanName;
   }
 
   public static final void setClanId(int id) {
-    ClanManager.clanId = id;
+    state().clanId = id;
   }
 
   public static final void changeClan(final int clanId, String clanName) {
@@ -155,8 +163,8 @@ public abstract class ClanManager {
     ClanManager.clearCache(false);
 
     // Save new clan information
-    ClanManager.clanId = clanId;
-    ClanManager.clanName = clanName;
+    state().clanId = clanId;
+    state().clanName = clanName;
 
     // Visit lounge and rumpus room to see what is there
     if (clanName != null && !clanName.equals("")) {
@@ -212,21 +220,21 @@ public abstract class ClanManager {
   public static final void setClanName(String name) {
     boolean changed =
         (name == null)
-            ? ClanManager.clanName != null
-            : (ClanManager.clanName != null) ? !ClanManager.clanName.equals(name) : true;
+            ? state().clanName != null
+            : (state().clanName != null) ? !state().clanName.equals(name) : true;
 
     KoLCharacter.setClan(name != null && !name.equals(""));
     if (changed) {
-      ClanManager.changeClan(ClanManager.clanId, name);
+      ClanManager.changeClan(state().clanId, name);
     }
   }
 
   public static final boolean isStashRetrieved() {
-    return ClanManager.stashRetrieved;
+    return state().stashRetrieved;
   }
 
   public static final void setStashRetrieved() {
-    ClanManager.stashRetrieved = true;
+    state().stashRetrieved = true;
   }
 
   public static final LockableListModel<AdventureResult> getStash() {
@@ -237,29 +245,29 @@ public abstract class ClanManager {
   }
 
   public static final LockableListModel<String> getRankList() {
-    if (!ClanManager.ranksRetrieved) {
+    if (!state().ranksRetrieved) {
       RequestThread.postRequest(new ClanMembersRequest(ClanManager.rankList));
-      ClanManager.ranksRetrieved = true;
+      state().ranksRetrieved = true;
     }
 
     return ClanManager.rankList;
   }
 
   private static void updateCurrentMembers() {
-    ClanManager.currentMembers.clear();
+    state().currentMembers.clear();
 
     ClanMembersRequest cmr = new ClanMembersRequest(false);
     RequestThread.postRequest(cmr);
-    Collections.sort(ClanManager.currentMembers);
+    Collections.sort(state().currentMembers);
 
     ClanManager.snapshotFolder =
-        "clan/" + ClanManager.clanId + "/" + KoLConstants.WEEKLY_FORMAT.format(new Date()) + "/";
+        "clan/" + state().clanId + "/" + KoLConstants.WEEKLY_FORMAT.format(new Date()) + "/";
 
     KoLmafia.updateDisplay("Clan data retrieved.");
   }
 
   private static void updateWhiteList() {
-    ClanManager.whiteListMembers.clear();
+    state().whiteListMembers.clear();
 
     GenericRequest whiteListFinder = new GenericRequest("clan_office.php");
     RequestThread.postRequest(whiteListFinder);
@@ -278,12 +286,12 @@ public abstract class ClanManager {
       ContactManager.registerPlayerId(currentName, whiteListMatcher.group(2));
 
       currentName = currentName.toLowerCase();
-      if (!ClanManager.currentMembers.contains(currentName)) {
-        ClanManager.whiteListMembers.add(currentName);
+      if (!state().currentMembers.contains(currentName)) {
+        state().whiteListMembers.add(currentName);
       }
     }
 
-    Collections.sort(ClanManager.whiteListMembers);
+    Collections.sort(state().whiteListMembers);
   }
 
   private static void retrieveClanData() {
@@ -517,31 +525,31 @@ public abstract class ClanManager {
   }
 
   public static String getTitle(final String name) {
-    return ClanManager.titleMap.get(name.toLowerCase());
+    return state().titleMap.get(name.toLowerCase());
   }
 
   public static final void registerMember(
       final String name, final String level, final String title) {
     String lowercase = name.toLowerCase();
 
-    if (!ClanManager.currentMembers.contains(lowercase)) {
-      ClanManager.currentMembers.add(lowercase);
+    if (!state().currentMembers.contains(lowercase)) {
+      state().currentMembers.add(lowercase);
     }
-    if (!ClanManager.whiteListMembers.contains(lowercase)) {
-      ClanManager.whiteListMembers.add(lowercase);
+    if (!state().whiteListMembers.contains(lowercase)) {
+      state().whiteListMembers.add(lowercase);
     }
 
     ProfileSnapshot.registerMember(name, level);
     AscensionSnapshot.registerMember(name);
 
-    ClanManager.titleMap.put(lowercase, title);
+    state().titleMap.put(lowercase, title);
   }
 
   public static final void unregisterMember(final String playerId) {
     String lowercase = ContactManager.getPlayerName(playerId).toLowerCase();
 
-    ClanManager.currentMembers.remove(lowercase);
-    ClanManager.whiteListMembers.remove(lowercase);
+    state().currentMembers.remove(lowercase);
+    state().whiteListMembers.remove(lowercase);
 
     ProfileSnapshot.unregisterMember(playerId);
     AscensionSnapshot.unregisterMember(playerId);
@@ -666,7 +674,7 @@ public abstract class ClanManager {
   /** Retrieves the clan membership in the form of a list object. */
   public static final List<String> getWhiteList() {
     ClanManager.retrieveClanData();
-    return ClanManager.whiteListMembers;
+    return state().whiteListMembers;
   }
 
   public static final boolean isCurrentMember(final String memberName) {
@@ -677,12 +685,12 @@ public abstract class ClanManager {
 
     // Force an update every time for this, since players can come and go asynchronously.
     ClanManager.updateCurrentMembers();
-    return Collections.binarySearch(ClanManager.currentMembers, memberName.toLowerCase()) > -1;
+    return Collections.binarySearch(state().currentMembers, memberName.toLowerCase()) > -1;
   }
 
   public static final boolean isMember(final String memberName) {
     ClanManager.retrieveClanData();
-    return Collections.binarySearch(ClanManager.whiteListMembers, memberName.toLowerCase()) > -1;
+    return Collections.binarySearch(state().whiteListMembers, memberName.toLowerCase()) > -1;
   }
 
   public static final void applyFilter(
@@ -707,52 +715,54 @@ public abstract class ClanManager {
   }
 
   public static final List<AdventureResult> getClanLounge() {
-    List<AdventureResult> list = ClanManager.clanLounge.get(ClanManager.clanId);
+    List<AdventureResult> list = state().clanLounge.get(state().clanId);
     return list == null ? new ArrayList<>() : list;
   }
 
   public static final void addToLounge(AdventureResult item) {
 
-    List<AdventureResult> list = ClanManager.clanLounge.get(ClanManager.clanId);
+    List<AdventureResult> list = state().clanLounge.get(state().clanId);
     if (list == null) {
-      ClanManager.clanLounge.put(ClanManager.clanId, new ArrayList<>());
-      list = ClanManager.clanLounge.get(ClanManager.clanId);
+      state().clanLounge.put(state().clanId, new ArrayList<>());
+      list = state().clanLounge.get(state().clanId);
     }
     list.add(item);
   }
 
   public static final List<String> getClanRumpus() {
-    List<String> list = ClanManager.clanRumpus.get(ClanManager.clanId);
+    List<String> list = state().clanRumpus.get(state().clanId);
     return list == null ? new ArrayList<>() : list;
   }
 
   public static final void setClanRumpus(List<String> rumpus) {
-    ClanManager.clanRumpus.put(ClanManager.clanId, rumpus);
+    state().clanRumpus.put(state().clanId, rumpus);
   }
 
   public static void addToRumpus(final String it) {
-    ClanManager.clanRumpus.computeIfAbsent(ClanManager.clanId, (id) -> new ArrayList<>()).add(it);
+    state().clanRumpus.computeIfAbsent(state().clanId, (id) -> new ArrayList<>()).add(it);
   }
 
   public static void removeFromRumpus(final String it) {
-    ClanManager.clanRumpus.computeIfPresent(
-        ClanManager.clanId,
-        (id, list) -> {
-          list.remove(it);
-          return list;
-        });
+    state()
+        .clanRumpus
+        .computeIfPresent(
+            state().clanId,
+            (id, list) -> {
+              list.remove(it);
+              return list;
+            });
   }
 
   public static final List<String> getHotdogs() {
-    List<String> list = ClanManager.clanHotdogs.get(ClanManager.clanId);
+    List<String> list = state().clanHotdogs.get(state().clanId);
     return list == null ? new ArrayList<>() : list;
   }
 
   public static final void addHotdog(String hotdog) {
-    List<String> list = ClanManager.clanHotdogs.get(ClanManager.clanId);
+    List<String> list = state().clanHotdogs.get(state().clanId);
     if (list == null) {
-      ClanManager.clanHotdogs.put(ClanManager.clanId, new ArrayList<>());
-      list = ClanManager.clanHotdogs.get(ClanManager.clanId);
+      state().clanHotdogs.put(state().clanId, new ArrayList<>());
+      list = state().clanHotdogs.get(state().clanId);
     }
     list.add(hotdog);
   }

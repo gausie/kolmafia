@@ -7377,7 +7377,7 @@ public abstract class RuntimeLibrary {
   }
 
   public static Value stash_amount(ScriptRuntime controller, final Value arg) {
-    if (!ClanManager.stashRetrieved) {
+    if (!ClanManager.isStashRetrieved()) {
       RequestThread.postRequest(new ClanStashRequest());
     }
 
