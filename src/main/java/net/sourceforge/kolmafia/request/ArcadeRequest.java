@@ -19,6 +19,28 @@ import net.sourceforge.kolmafia.utilities.ChoiceUtilities;
 import net.sourceforge.kolmafia.utilities.StringUtilities;
 
 public class ArcadeRequest extends GenericRequest {
+  public static class State {
+    // The strings tagging each available choice with associated index
+    private Integer[] indices = null;
+    private String[] choices = null;
+    private int week;
+    private int crew;
+    private int money;
+    private int gas;
+    private int time;
+    private int blurstite;
+    private int wounds;
+    private int round = 0;
+    private int energy;
+    private int bombs;
+    private int missiles;
+    private int crystals;
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().arcadeRequest;
+  }
+
   public static final AdventureResult TOKEN = ItemPool.get(ItemPool.GG_TOKEN, 1);
   public static final AdventureResult TICKET = ItemPool.get(ItemPool.GG_TICKET, 1);
 
@@ -230,10 +252,6 @@ public class ArcadeRequest extends GenericRequest {
           "<form.*?name='?option'? value='?(\\d+)'?.*?>.*?class='?button'?.*?value=(?:\"(.*?)\"|'(.*?)').*?></form>",
           Pattern.DOTALL);
 
-  // The strings tagging each available choice with associated index
-  private static Integer[] indices = null;
-  private static String[] choices = null;
-
   private static void parseChoiceNames(final String responseText) {
     ArrayList<Integer> options = new ArrayList<>();
     ArrayList<String> names = new ArrayList<>();
@@ -244,17 +262,17 @@ public class ArcadeRequest extends GenericRequest {
       String label = matcher.group(2) != null ? matcher.group(2) : matcher.group(3);
       names.add(StringUtilities.globalStringReplace(label, "&nbsp;", ""));
     }
-    ArcadeRequest.indices = new Integer[options.size()];
-    options.toArray(ArcadeRequest.indices);
-    ArcadeRequest.choices = new String[names.size()];
-    names.toArray(ArcadeRequest.choices);
+    state().indices = new Integer[options.size()];
+    options.toArray(state().indices);
+    state().choices = new String[names.size()];
+    names.toArray(state().choices);
   }
 
   private static String findChoiceName(final int index) {
-    if (indices != null && choices != null) {
-      for (int i = 0; i < indices.length; ++i) {
-        if (indices[i] == index) {
-          return choices[i];
+    if (state().indices != null && state().choices != null) {
+      for (int i = 0; i < state().indices.length; ++i) {
+        if (state().indices[i] == index) {
+          return state().choices[i];
         }
       }
     }
@@ -263,20 +281,14 @@ public class ArcadeRequest extends GenericRequest {
 
   /* Space Trip */
 
-  private static int week;
-  private static int crew;
-  private static int money;
-  private static int gas;
-  private static int time;
-
   public static final void visitSpaceTripChoice(final String responseText) {
     // Called when we visit Space Trip
 
-    ArcadeRequest.week = 0;
-    ArcadeRequest.crew = 30;
-    ArcadeRequest.money = 0;
-    ArcadeRequest.gas = 100;
-    ArcadeRequest.time = 52;
+    state().week = 0;
+    state().crew = 30;
+    state().money = 0;
+    state().gas = 100;
+    state().time = 52;
 
     // Parse out the choice names
     ArcadeRequest.parseChoiceNames(responseText);
@@ -342,8 +354,8 @@ public class ArcadeRequest extends GenericRequest {
     }
 
     if (week) {
-      ArcadeRequest.week++;
-      ArcadeRequest.logText("Week " + ArcadeRequest.week + ": " + action);
+      state().week++;
+      ArcadeRequest.logText("Week " + state().week + ": " + action);
     }
 
     if (log) {
@@ -446,7 +458,7 @@ public class ArcadeRequest extends GenericRequest {
 
     else if (responseText.contains("aid for my Scadian countrymen")) {
       ArcadeRequest.logText("Encounter: Scadian Ship");
-      ArcadeRequest.week--;
+      state().week--;
     }
 
     // Captain, we're being hailed by a Hipsterian vessel.
@@ -517,10 +529,10 @@ public class ArcadeRequest extends GenericRequest {
       int money = StringUtilities.parseInt(resourceMatcher.group(3));
       int time = StringUtilities.parseInt(resourceMatcher.group(4));
 
-      if (crew != ArcadeRequest.crew
-          || money != ArcadeRequest.money
-          || gas != ArcadeRequest.gas
-          || time != ArcadeRequest.time) {
+      if (crew != state().crew
+          || money != state().money
+          || gas != state().gas
+          || time != state().time) {
         ArcadeRequest.logText(
             "Crew: "
                 + KoLConstants.COMMA_FORMAT.format(crew)
@@ -531,10 +543,10 @@ public class ArcadeRequest extends GenericRequest {
                 + " Crabs. Time left: "
                 + KoLConstants.COMMA_FORMAT.format(time)
                 + " weeks.");
-        ArcadeRequest.crew = crew;
-        ArcadeRequest.money = money;
-        ArcadeRequest.gas = gas;
-        ArcadeRequest.time = time;
+        state().crew = crew;
+        state().money = money;
+        state().gas = gas;
+        state().time = time;
       }
     }
 
@@ -544,8 +556,8 @@ public class ArcadeRequest extends GenericRequest {
       ArcadeRequest.logText("Total Score: " + totalMatcher.group(1));
 
       // The game is over. No more choices.
-      ArcadeRequest.indices = null;
-      ArcadeRequest.choices = null;
+      state().indices = null;
+      state().choices = null;
       return;
     }
 
@@ -556,15 +568,12 @@ public class ArcadeRequest extends GenericRequest {
   /* End Space Trip */
   /* DemonStar */
 
-  private static int blurstite;
-  private static int wounds;
-
   public static final void visitDemonStarChoice(final String responseText) {
     // Called when we visit DemonStar
     // Parse out the choice names
     ArcadeRequest.parseChoiceNames(responseText);
-    ArcadeRequest.blurstite = 0;
-    ArcadeRequest.wounds = 0;
+    state().blurstite = 0;
+    state().wounds = 0;
   }
 
   private static final Pattern DEMONSTAR_MOVE_PATTERN =
@@ -686,8 +695,8 @@ public class ArcadeRequest extends GenericRequest {
 
     // Blurstite crystal collected
     if (responseText.contains("Blurstite crystal collected")) {
-      ArcadeRequest.blurstite++;
-      ArcadeRequest.logText("You acquire a bomb. (" + ArcadeRequest.blurstite + ")");
+      state().blurstite++;
+      ArcadeRequest.logText("You acquire a bomb. (" + state().blurstite + ")");
     }
 
     // From somewhere in the distance, you hear an explosion. "A
@@ -703,8 +712,8 @@ public class ArcadeRequest extends GenericRequest {
     // the target and successfully detonated,&quot;</i> says the
     // shipboard computer.
     if (responseText.contains("a loud metallic roar")) {
-      ArcadeRequest.wounds++;
-      ArcadeRequest.logText("A bomb wounds the DemonStar. (" + ArcadeRequest.wounds + ")");
+      state().wounds++;
+      ArcadeRequest.logText("A bomb wounds the DemonStar. (" + state().wounds + ")");
     }
 
     // Finally, see if the game is over
@@ -721,8 +730,8 @@ public class ArcadeRequest extends GenericRequest {
       ArcadeRequest.logText(message + matcher.group(0));
 
       // The game is over. No more choices.
-      ArcadeRequest.indices = null;
-      ArcadeRequest.choices = null;
+      state().indices = null;
+      state().choices = null;
       return;
     }
 
@@ -882,8 +891,8 @@ public class ArcadeRequest extends GenericRequest {
       ArcadeRequest.logText(message + matcher.group(0));
 
       // The game is over. No more choices.
-      ArcadeRequest.indices = null;
-      ArcadeRequest.choices = null;
+      state().indices = null;
+      state().choices = null;
       return;
     }
 
@@ -1188,8 +1197,6 @@ public class ArcadeRequest extends GenericRequest {
   private static final Pattern MATCH_PATTERN =
       Pattern.compile("&quot;(.*?) Vs. (.*?)\\.? FIGHT!&quot;", Pattern.DOTALL);
 
-  private static int round = 0;
-
   public static final void visitFightersOfFightingChoice(final String responseText) {
     // Called when we first visit the Fighters of Fighting.
     Matcher matcher = MATCH_PATTERN.matcher(responseText);
@@ -1201,7 +1208,7 @@ public class ArcadeRequest extends GenericRequest {
     ArcadeRequest.logText(message);
 
     // Reset round counter
-    ArcadeRequest.round = 0;
+    state().round = 0;
   }
 
   private static final Pattern ROUND_PATTERN =
@@ -1228,7 +1235,7 @@ public class ArcadeRequest extends GenericRequest {
     String opponent = matcher.group(6);
     String threat = findThreatName(opponent, challenge);
     buffer.append("Round ");
-    buffer.append(ArcadeRequest.round);
+    buffer.append(state().round);
     buffer.append(": ");
     if (move != null) {
       buffer.append(move);
@@ -1246,7 +1253,7 @@ public class ArcadeRequest extends GenericRequest {
     buffer.append(" Threat: ");
     buffer.append(threat);
     ArcadeRequest.logText(buffer.toString());
-    ArcadeRequest.round++;
+    state().round++;
   }
 
   private static final Pattern FINAL_ROUND_PATTERN =
@@ -1263,7 +1270,7 @@ public class ArcadeRequest extends GenericRequest {
     String result = matcher.group(1);
     String score = matcher.group(2);
     buffer.append("Round ");
-    buffer.append(ArcadeRequest.round);
+    buffer.append(state().round);
     buffer.append(": ");
     buffer.append(move);
     buffer.append(" Result: ");
@@ -1397,18 +1404,13 @@ public class ArcadeRequest extends GenericRequest {
   /* End Fighters of Fighting */
   /* Meteoid */
 
-  private static int energy;
-  private static int bombs;
-  private static int missiles;
-  private static int crystals;
-
   public static final void visitMeteoidChoice(final String responseText) {
     // Called when we visit Meteoid
 
-    ArcadeRequest.energy = 100;
-    ArcadeRequest.bombs = 1;
-    ArcadeRequest.missiles = 1;
-    ArcadeRequest.crystals = 0;
+    state().energy = 100;
+    state().bombs = 1;
+    state().missiles = 1;
+    state().crystals = 0;
 
     // Parse out the choice names
     ArcadeRequest.parseChoiceNames(responseText);
@@ -1540,10 +1542,10 @@ public class ArcadeRequest extends GenericRequest {
       int missiles = StringUtilities.parseInt(resourceMatcher.group(3));
       int crystals = StringUtilities.parseInt(resourceMatcher.group(4));
 
-      if (energy != ArcadeRequest.energy
-          || bombs != ArcadeRequest.bombs
-          || missiles != ArcadeRequest.missiles
-          || crystals != ArcadeRequest.crystals) {
+      if (energy != state().energy
+          || bombs != state().bombs
+          || missiles != state().missiles
+          || crystals != state().crystals) {
         ArcadeRequest.logText(
             "Energy: "
                 + KoLConstants.COMMA_FORMAT.format(energy)
@@ -1554,10 +1556,10 @@ public class ArcadeRequest extends GenericRequest {
                 + " Credcrystals: "
                 + KoLConstants.COMMA_FORMAT.format(crystals)
                 + ".");
-        ArcadeRequest.energy = energy;
-        ArcadeRequest.bombs = bombs;
-        ArcadeRequest.missiles = missiles;
-        ArcadeRequest.crystals = crystals;
+        state().energy = energy;
+        state().bombs = bombs;
+        state().missiles = missiles;
+        state().crystals = crystals;
       }
     }
 
@@ -1567,8 +1569,8 @@ public class ArcadeRequest extends GenericRequest {
       ArcadeRequest.logText("Total Score: " + totalMatcher.group(1));
 
       // The game is over. No more choices.
-      ArcadeRequest.indices = null;
-      ArcadeRequest.choices = null;
+      state().indices = null;
+      state().choices = null;
       return;
     }
 

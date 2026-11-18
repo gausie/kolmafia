@@ -1,6 +1,7 @@
 package net.sourceforge.kolmafia;
 
 import net.sourceforge.kolmafia.persistence.SkillDatabase;
+import net.sourceforge.kolmafia.request.ArcadeRequest;
 import net.sourceforge.kolmafia.request.DwarfFactoryRequest;
 import net.sourceforge.kolmafia.request.NPCPurchaseRequest;
 import net.sourceforge.kolmafia.request.RelayRequest;
@@ -48,4 +49,5 @@ public class CharacterState {
   public final NPCPurchaseRequest.State npcPurchaseRequest = new NPCPurchaseRequest.State();
   public final RumpleManager.State rumpleManager = new RumpleManager.State();
   public final DvorakManager.State dvorakManager = new DvorakManager.State();
+  public final ArcadeRequest.State arcadeRequest = new ArcadeRequest.State();
 }
