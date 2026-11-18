@@ -290,4 +290,16 @@ public class EquipmentManagerTest {
       assertItemUnequip(Slot.CODPIECE5);
     }
   }
+
+  @Nested
+  class Stickers {
+    @Test
+    public void stickerTurnsDoNotCarryOverToNextCharacter() {
+      EquipmentManager.setTurns(Slot.STICKER1, 18, 18);
+      KoLCharacter.reset("");
+      KoLCharacter.reset("equipment manager test");
+
+      assertThat(EquipmentManager.getTurns(Slot.STICKER1), equalTo(0));
+    }
+  }
 }

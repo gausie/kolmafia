@@ -70,6 +70,9 @@ public class EquipmentManager {
 
     private AdventureResult lockedFamiliarItem = EquipmentRequest.UNEQUIP;
 
+    /** Map from Sticker[1|2|3] to turns remaining. */
+    private final EnumMap<Slot, Integer> turnsRemaining = new EnumMap<>(Slot.class);
+
     public State() {
       for (var slot : SlotSet.ALL_SLOTS) {
         this.equipment.put(slot, EquipmentRequest.UNEQUIP);
@@ -89,9 +92,6 @@ public class EquipmentManager {
       LockableListFactory.getInstance(SpecialOutfit.class);
   private static final List<SpecialOutfit> customOutfits =
       LockableListFactory.getInstance(SpecialOutfit.class);
-
-  /** Map from Sticker[1|2|3] to turns remaining. */
-  private static final EnumMap<Slot, Integer> turnsRemaining = new EnumMap<>(Slot.class);
 
   public static final AdventureResult FAKE_HAND = ItemPool.get(ItemPool.FAKE_HAND, 1);
   public static final AdventureResult CARD_SLEEVE = ItemPool.get(ItemPool.CARD_SLEEVE, 1);
@@ -898,22 +898,22 @@ public class EquipmentManager {
   }
 
   public static final int getTurns(Slot slot) {
-    return EquipmentManager.turnsRemaining.getOrDefault(slot, 0);
+    return state().turnsRemaining.getOrDefault(slot, 0);
   }
 
   public static final void setTurns(Slot slot, int minTurns, int maxTurns) {
-    int curr = EquipmentManager.turnsRemaining.getOrDefault(slot, 0);
+    int curr = state().turnsRemaining.getOrDefault(slot, 0);
     if (curr > maxTurns) {
       curr = maxTurns;
     }
     if (curr < minTurns) {
       curr = minTurns;
     }
-    EquipmentManager.turnsRemaining.put(slot, curr);
+    state().turnsRemaining.put(slot, curr);
     GearChangePanel.updateStickers(
-        EquipmentManager.turnsRemaining.getOrDefault(Slot.STICKER1, 0),
-        EquipmentManager.turnsRemaining.getOrDefault(Slot.STICKER2, 0),
-        EquipmentManager.turnsRemaining.getOrDefault(Slot.STICKER3, 0));
+        state().turnsRemaining.getOrDefault(Slot.STICKER1, 0),
+        state().turnsRemaining.getOrDefault(Slot.STICKER2, 0),
+        state().turnsRemaining.getOrDefault(Slot.STICKER3, 0));
   }
 
   public static final boolean isStickerWeapon(AdventureResult item) {
@@ -966,12 +966,12 @@ public class EquipmentManager {
   public static final void decrementTurns() {
     if (usingStickerWeapon()) {
       for (var slot : SlotSet.STICKER_SLOTS) {
-        EquipmentManager.turnsRemaining.compute(slot, (k, v) -> v == null ? -1 : v - 1);
+        state().turnsRemaining.compute(slot, (k, v) -> v == null ? -1 : v - 1);
       }
       GearChangePanel.updateStickers(
-          EquipmentManager.turnsRemaining.getOrDefault(Slot.STICKER1, 0),
-          EquipmentManager.turnsRemaining.getOrDefault(Slot.STICKER2, 0),
-          EquipmentManager.turnsRemaining.getOrDefault(Slot.STICKER3, 0));
+          state().turnsRemaining.getOrDefault(Slot.STICKER1, 0),
+          state().turnsRemaining.getOrDefault(Slot.STICKER2, 0),
+          state().turnsRemaining.getOrDefault(Slot.STICKER3, 0));
     }
 
     EquipmentManager.incrementEquipmentCounters();
@@ -979,7 +979,7 @@ public class EquipmentManager {
 
   public static final void stickersExpired(int count) {
     for (var slot : SlotSet.STICKER_SLOTS) {
-      if (EquipmentManager.turnsRemaining.getOrDefault(slot, 0) <= 0
+      if (state().turnsRemaining.getOrDefault(slot, 0) <= 0
           && getEquipment(slot) != EquipmentRequest.UNEQUIP) {
         setEquipment(slot, EquipmentRequest.UNEQUIP);
         --count;
