@@ -196,18 +196,11 @@ public abstract class KoLCharacter {
   // Wildfire only
   private static int wildfireWater;
 
-  private static final long[] triggerSubpoints = new long[3];
-  private static final int[] triggerItem = new int[3];
-
   private static int audience = 0;
 
   private static LimitMode limitMode = LimitMode.NONE;
 
   public static final int MAX_BASEPOINTS = 65535;
-
-  static {
-    resetTriggers();
-  }
 
   public static final SortedListModel<String> battleSkillNames = new SortedListModel<>();
 
@@ -271,6 +264,8 @@ public abstract class KoLCharacter {
       new PreferenceModifiers("_voteModifier", ModifierType.LOCAL_VOTE);
 
   public static class State {
+    private final long[] triggerSubpoints = {Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE};
+    private final int[] triggerItem = new int[3];
     private FamiliarData currentFamiliar = FamiliarData.NO_FAMILIAR;
     private FamiliarData effectiveFamiliar = FamiliarData.NO_FAMILIAR;
     private FamiliarData currentEnthroned = FamiliarData.NO_FAMILIAR;
@@ -351,8 +346,6 @@ public abstract class KoLCharacter {
 
   public static final void reset(boolean newCharacter) {
     KoLmafia.resetCharacterState();
-
-    KoLCharacter.resetTriggers();
 
     KoLCharacter.currentModifiers.reset();
     // TODO: do we need to do this? Can we not just reset the passive skill cache?
@@ -1594,8 +1587,8 @@ public abstract class KoLCharacter {
     state().adjustedStats[0] = adjustedMuscle;
     state().totalSubpoints[0] = totalMuscle;
 
-    if (totalMuscle >= KoLCharacter.triggerSubpoints[0]) {
-      KoLCharacter.handleTrigger(KoLCharacter.triggerItem[0]);
+    if (totalMuscle >= state().triggerSubpoints[0]) {
+      KoLCharacter.handleTrigger(state().triggerItem[0]);
     }
   }
 
@@ -1603,8 +1596,8 @@ public abstract class KoLCharacter {
     state().adjustedStats[1] = adjustedMysticality;
     state().totalSubpoints[1] = totalMysticality;
 
-    if (totalMysticality >= KoLCharacter.triggerSubpoints[1]) {
-      KoLCharacter.handleTrigger(KoLCharacter.triggerItem[1]);
+    if (totalMysticality >= state().triggerSubpoints[1]) {
+      KoLCharacter.handleTrigger(state().triggerItem[1]);
     }
   }
 
@@ -1612,8 +1605,8 @@ public abstract class KoLCharacter {
     state().adjustedStats[2] = adjustedMoxie;
     state().totalSubpoints[2] = totalMoxie;
 
-    if (totalMoxie >= KoLCharacter.triggerSubpoints[2]) {
-      KoLCharacter.handleTrigger(KoLCharacter.triggerItem[2]);
+    if (totalMoxie >= state().triggerSubpoints[2]) {
+      KoLCharacter.handleTrigger(state().triggerItem[2]);
     }
   }
 
@@ -1644,9 +1637,9 @@ public abstract class KoLCharacter {
   }
 
   public static final void resetTriggers() {
-    KoLCharacter.triggerSubpoints[0] = Long.MAX_VALUE;
-    KoLCharacter.triggerSubpoints[1] = Long.MAX_VALUE;
-    KoLCharacter.triggerSubpoints[2] = Long.MAX_VALUE;
+    state().triggerSubpoints[0] = Long.MAX_VALUE;
+    state().triggerSubpoints[1] = Long.MAX_VALUE;
+    state().triggerSubpoints[2] = Long.MAX_VALUE;
   }
 
   public static final void handleTrigger(int itemId) {
@@ -1659,11 +1652,11 @@ public abstract class KoLCharacter {
   }
 
   public static final int getTriggerItem(int stat) {
-    return KoLCharacter.triggerItem[stat];
+    return state().triggerItem[stat];
   }
 
   public static final int getTriggerPoints(int stat) {
-    return KoLCharacter.calculateBasePoints(KoLCharacter.triggerSubpoints[stat]);
+    return KoLCharacter.calculateBasePoints(state().triggerSubpoints[stat]);
   }
 
   /**
@@ -1800,16 +1793,16 @@ public abstract class KoLCharacter {
 
   public static final void incrementTotalMuscle(int increment) {
     state().totalSubpoints[0] += increment;
-    if (state().totalSubpoints[0] >= KoLCharacter.triggerSubpoints[0]) {
-      KoLCharacter.handleTrigger(KoLCharacter.triggerItem[0]);
+    if (state().totalSubpoints[0] >= state().triggerSubpoints[0]) {
+      KoLCharacter.handleTrigger(state().triggerItem[0]);
     }
   }
 
   public static final boolean muscleTrigger(int basepoints, int itemId) {
     long points = calculatePointSubpoints(basepoints);
-    if (points < KoLCharacter.triggerSubpoints[0]) {
-      KoLCharacter.triggerSubpoints[0] = points;
-      KoLCharacter.triggerItem[0] = itemId;
+    if (points < state().triggerSubpoints[0]) {
+      state().triggerSubpoints[0] = points;
+      state().triggerItem[0] = itemId;
     }
     return false; // for the convenience of the caller
   }
@@ -1851,16 +1844,16 @@ public abstract class KoLCharacter {
 
   public static final void incrementTotalMysticality(int increment) {
     state().totalSubpoints[1] += increment;
-    if (state().totalSubpoints[1] >= KoLCharacter.triggerSubpoints[1]) {
-      KoLCharacter.handleTrigger(KoLCharacter.triggerItem[1]);
+    if (state().totalSubpoints[1] >= state().triggerSubpoints[1]) {
+      KoLCharacter.handleTrigger(state().triggerItem[1]);
     }
   }
 
   public static final boolean mysticalityTrigger(int basepoints, int itemId) {
     long points = calculatePointSubpoints(basepoints);
-    if (points < KoLCharacter.triggerSubpoints[1]) {
-      KoLCharacter.triggerSubpoints[1] = points;
-      KoLCharacter.triggerItem[1] = itemId;
+    if (points < state().triggerSubpoints[1]) {
+      state().triggerSubpoints[1] = points;
+      state().triggerItem[1] = itemId;
     }
     return false; // for the convenience of the caller
   }
@@ -1902,16 +1895,16 @@ public abstract class KoLCharacter {
 
   public static final void incrementTotalMoxie(int increment) {
     state().totalSubpoints[2] += increment;
-    if (state().totalSubpoints[2] >= KoLCharacter.triggerSubpoints[2]) {
-      KoLCharacter.handleTrigger(KoLCharacter.triggerItem[2]);
+    if (state().totalSubpoints[2] >= state().triggerSubpoints[2]) {
+      KoLCharacter.handleTrigger(state().triggerItem[2]);
     }
   }
 
   public static final boolean moxieTrigger(int basepoints, int itemId) {
     long points = calculatePointSubpoints(basepoints);
-    if (points < KoLCharacter.triggerSubpoints[2]) {
-      KoLCharacter.triggerSubpoints[2] = points;
-      KoLCharacter.triggerItem[2] = itemId;
+    if (points < state().triggerSubpoints[2]) {
+      state().triggerSubpoints[2] = points;
+      state().triggerItem[2] = itemId;
     }
     return false; // for the convenience of the caller
   }
