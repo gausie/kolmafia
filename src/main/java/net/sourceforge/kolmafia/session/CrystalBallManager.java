@@ -10,6 +10,7 @@ import net.sourceforge.kolmafia.AdventureResult;
 import net.sourceforge.kolmafia.KoLAdventure;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.combat.MonsterStatusTracker;
@@ -68,15 +69,21 @@ public final class CrystalBallManager {
     }
   }
 
-  public static final Map<String, Prediction> predictions = new HashMap<>();
+  public static class State {
+    private final Map<String, Prediction> predictions = new HashMap<>();
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().crystalBallManager;
+  }
 
   public static void clear() {
-    CrystalBallManager.predictions.clear();
+    state().predictions.clear();
     updatePreference();
   }
 
   public static void reset() {
-    CrystalBallManager.predictions.clear();
+    state().predictions.clear();
 
     String[] predictions = Preferences.getString("crystalBallPredictions").split("\\|");
 
@@ -88,8 +95,9 @@ public final class CrystalBallManager {
       }
 
       try {
-        CrystalBallManager.predictions.put(
-            parts[1], new Prediction(Integer.parseInt(parts[0]), parts[1], parts[2]));
+        state()
+            .predictions
+            .put(parts[1], new Prediction(Integer.parseInt(parts[0]), parts[1], parts[2]));
       } catch (NumberFormatException e) {
       }
     }
@@ -97,7 +105,7 @@ public final class CrystalBallManager {
 
   private static void updatePreference() {
     List<String> predictions =
-        CrystalBallManager.predictions.values().stream()
+        state().predictions.values().stream()
             .sorted()
             .map(Prediction::toString)
             .collect(Collectors.toList());
@@ -126,7 +134,7 @@ public final class CrystalBallManager {
       return;
     }
 
-    Prediction existingPrediction = CrystalBallManager.predictions.get(location.getAdventureName());
+    Prediction existingPrediction = state().predictions.get(location.getAdventureName());
 
     // If this monster has been predicted already at this location, yet was not encountered. Do not
     // do anything.
@@ -142,9 +150,11 @@ public final class CrystalBallManager {
 
   private static void addPredictionToMap(
       final int turnPredicted, final KoLAdventure location, final String predictedMonster) {
-    CrystalBallManager.predictions.put(
-        location.getAdventureName(),
-        new Prediction(turnPredicted, location.getAdventureName(), predictedMonster));
+    state()
+        .predictions
+        .put(
+            location.getAdventureName(),
+            new Prediction(turnPredicted, location.getAdventureName(), predictedMonster));
   }
 
   private static void addAndEnqueuePrediction(
@@ -174,7 +184,7 @@ public final class CrystalBallManager {
    * * your [lastadv] flag is the zone the prediction is in.
    */
   public static void updateCrystalBallPredictions() {
-    if (CrystalBallManager.predictions.isEmpty()) {
+    if (state().predictions.isEmpty()) {
       return;
     }
 
@@ -186,7 +196,8 @@ public final class CrystalBallManager {
       return;
     }
 
-    CrystalBallManager.predictions
+    state()
+        .predictions
         .values()
         .removeIf(
             prediction ->
@@ -204,7 +215,7 @@ public final class CrystalBallManager {
 
   public static boolean isCrystalBallZone(final String zone) {
     if (!isEquipped()) return false;
-    return predictions.values().stream().anyMatch(p -> p.location.equalsIgnoreCase(zone));
+    return state().predictions.values().stream().anyMatch(p -> p.location.equalsIgnoreCase(zone));
   }
 
   public static boolean isCrystalBallMonster() {
@@ -220,7 +231,7 @@ public final class CrystalBallManager {
     // There's no message to check for so assume the correct monster in the correct zone is from the
     // crystal ball (if it is equipped)
     if (!isEquipped()) return false;
-    return predictions.values().stream()
+    return state().predictions.values().stream()
         .anyMatch(p -> isMonster(p.monster, monster) && p.location.equalsIgnoreCase(zone));
   }
 
@@ -241,8 +252,8 @@ public final class CrystalBallManager {
       Pattern.compile("<li> +(?:an?|the|some)? ?(.*? in .*?)</li>");
 
   public static void parsePonder(final String responseText) {
-    Prediction[] oldPredictions = predictions.values().toArray(new Prediction[0]);
-    predictions.clear();
+    Prediction[] oldPredictions = state().predictions.values().toArray(new Prediction[0]);
+    state().predictions.clear();
 
     Matcher m = POSSIBLE_PREDICTION.matcher(responseText);
 
