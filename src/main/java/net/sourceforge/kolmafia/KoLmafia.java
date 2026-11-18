@@ -136,6 +136,16 @@ public abstract class KoLmafia {
   public static final String NO_MESSAGE = "";
   public static String lastMessage = NO_MESSAGE;
 
+  private static volatile CharacterState characterState = new CharacterState();
+
+  public static CharacterState characterState() {
+    return characterState;
+  }
+
+  public static void resetCharacterState() {
+    characterState = new CharacterState();
+  }
+
   static {
     System.setProperty("sun.java2d.noddraw", "true");
     System.setProperty("com.apple.mrj.application.apple.menu.about.name", "KoLmafia");

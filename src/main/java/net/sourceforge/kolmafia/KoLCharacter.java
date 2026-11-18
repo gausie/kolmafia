@@ -99,7 +99,6 @@ import net.sourceforge.kolmafia.session.EventManager;
 import net.sourceforge.kolmafia.session.GoalManager;
 import net.sourceforge.kolmafia.session.InventoryManager;
 import net.sourceforge.kolmafia.session.LimitMode;
-import net.sourceforge.kolmafia.session.LocketManager;
 import net.sourceforge.kolmafia.session.ResultProcessor;
 import net.sourceforge.kolmafia.session.StoreManager;
 import net.sourceforge.kolmafia.session.TrackManager;
@@ -367,6 +366,8 @@ public abstract class KoLCharacter {
   }
 
   public static final void reset(boolean newCharacter) {
+    KoLmafia.resetCharacterState();
+
     KoLCharacter.ascensionClass = AscensionClass.UNKNOWN;
 
     KoLCharacter.gender = Gender.UNKNOWN;
@@ -470,7 +471,6 @@ public abstract class KoLCharacter {
     EquipmentManager.resetCustomOutfits();
     GearChangePanel.clearFamiliarList();
     InventoryManager.resetInventory();
-    LocketManager.clear();
     SkillDatabase.resetCasts();
     SpecialOutfit.forgetCheckpoints();
     StorageRequest.resetRoninStoragePulls();

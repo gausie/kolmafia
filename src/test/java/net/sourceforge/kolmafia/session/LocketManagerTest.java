@@ -9,6 +9,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.persistence.MonsterDatabase;
 import net.sourceforge.kolmafia.preferences.Preferences;
 import org.junit.jupiter.api.BeforeAll;
@@ -23,7 +24,7 @@ public class LocketManagerTest {
 
   @BeforeEach
   public void beforeEach() {
-    LocketManager.clear();
+    KoLmafia.resetCharacterState();
   }
 
   @Test

@@ -8,6 +8,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 
 import internal.helpers.Cleanups;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.preferences.Preferences;
 import net.sourceforge.kolmafia.request.GenericRequest;
 import net.sourceforge.kolmafia.session.LocketManager;
@@ -26,7 +27,7 @@ public class ReminisceCommandTest extends AbstractCommandTestBase {
 
   @BeforeEach
   public void beforeEach() {
-    LocketManager.clear();
+    KoLmafia.resetCharacterState();
   }
 
   public ReminisceCommandTest() {

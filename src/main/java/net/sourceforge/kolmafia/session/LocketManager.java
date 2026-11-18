@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants.ConsumptionType;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.modifiers.ModifierList;
@@ -25,7 +26,14 @@ import net.sourceforge.kolmafia.request.LocketRequest;
 import net.sourceforge.kolmafia.utilities.StringUtilities;
 
 public class LocketManager {
-  private static final Set<Integer> knownMonsters = new TreeSet<>();
+  public static class State {
+    private final Set<Integer> knownMonsters = new TreeSet<>();
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().locketManager;
+  }
+
   private static final Pattern REMINISCABLE_MONSTER = Pattern.compile("<option value=\"(\\d+)\"");
   private static final Set<String> CONSTANT_MODS =
       Set.of("HP / MP Regen Min", "HP / MP Regen Max", "Single Equip");
@@ -43,15 +51,15 @@ public class LocketManager {
   private LocketManager() {}
 
   public static Set<Integer> getMonsters() {
-    return Collections.unmodifiableSet(knownMonsters);
+    return Collections.unmodifiableSet(state().knownMonsters);
   }
 
   public static void rememberMonster(int monsterId) {
-    knownMonsters.add(monsterId);
+    state().knownMonsters.add(monsterId);
   }
 
   public static boolean remembersMonster(int monsterId) {
-    return knownMonsters.contains(monsterId);
+    return state().knownMonsters.contains(monsterId);
   }
 
   public static boolean remembersMonster(MonsterData monster) {
@@ -75,16 +83,16 @@ public class LocketManager {
 
   public static void parseMonsters(final String text) {
     // Visiting the reminisce page is a source of truth
-    knownMonsters.clear();
+    state().knownMonsters.clear();
 
     // Add all monsters from the reminisce page
     var m = REMINISCABLE_MONSTER.matcher(text);
     while (m.find()) {
-      knownMonsters.add(Integer.parseInt(m.group(1)));
+      state().knownMonsters.add(Integer.parseInt(m.group(1)));
     }
 
     // Add all the monsters you've fought today, which will not otherwise show on said page
-    knownMonsters.addAll(getFoughtMonsters());
+    state().knownMonsters.addAll(getFoughtMonsters());
   }
 
   public static boolean isLocketFight(final String text) {
@@ -162,13 +170,9 @@ public class LocketManager {
     return (own() && InventoryManager.retrieveItem(ItemPool.COMBAT_LOVERS_LOCKET, 1));
   }
 
-  public static void clear() {
-    knownMonsters.clear();
-  }
-
   public static void reset() {
     if (!own()) {
-      clear();
+      state().knownMonsters.clear();
       return;
     }
 
