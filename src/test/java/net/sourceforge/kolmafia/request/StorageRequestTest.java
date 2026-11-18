@@ -150,10 +150,10 @@ public class StorageRequestTest {
   @Test
   void itShouldLoadPropertyInRonin() {
     roninStoragePropertySetup();
-    assertTrue(StorageRequest.roninStoragePulls.isEmpty());
+    assertTrue(StorageRequest.getRoninStoragePulls().isEmpty());
     Preferences.setString("_roninStoragePulls", "57,60");
     StorageRequest.loadRoninStoragePulls();
-    assertEquals(2, StorageRequest.roninStoragePulls.size());
+    assertEquals(2, StorageRequest.getRoninStoragePulls().size());
     Preferences.setString("_roninStoragePulls", "");
   }
 
@@ -212,9 +212,9 @@ public class StorageRequestTest {
     roninStoragePropertySetup();
     String property = Preferences.getString("_roninStoragePulls");
     assertTrue(property.isEmpty());
-    assertTrue(StorageRequest.roninStoragePulls.isEmpty());
-    StorageRequest.roninStoragePulls.add(ItemPool.FIVE_ALARM_SAUCEPAN);
-    StorageRequest.roninStoragePulls.add(ItemPool.MACE_OF_THE_TORTOISE);
+    assertTrue(StorageRequest.getRoninStoragePulls().isEmpty());
+    StorageRequest.getRoninStoragePulls().add(ItemPool.FIVE_ALARM_SAUCEPAN);
+    StorageRequest.getRoninStoragePulls().add(ItemPool.MACE_OF_THE_TORTOISE);
     StorageRequest.saveRoninStoragePulls();
     property = Preferences.getString("_roninStoragePulls");
     assertFalse(property.isEmpty());
@@ -231,7 +231,7 @@ public class StorageRequestTest {
       StorageRequest.addPulledItem(ItemPool.FIVE_ALARM_SAUCEPAN);
       assertEquals(
           List.of(ItemPool.MACE_OF_THE_TORTOISE, ItemPool.FIVE_ALARM_SAUCEPAN),
-          List.copyOf(StorageRequest.roninStoragePulls));
+          List.copyOf(StorageRequest.getRoninStoragePulls()));
       assertEquals(
           ItemPool.MACE_OF_THE_TORTOISE + "," + ItemPool.FIVE_ALARM_SAUCEPAN,
           Preferences.getString("_roninStoragePulls"));
