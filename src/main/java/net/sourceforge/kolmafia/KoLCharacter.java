@@ -103,7 +103,6 @@ import net.sourceforge.kolmafia.session.StoreManager;
 import net.sourceforge.kolmafia.session.TrackManager;
 import net.sourceforge.kolmafia.session.TurnCounter;
 import net.sourceforge.kolmafia.session.VioletFogManager;
-import net.sourceforge.kolmafia.session.VolcanoMazeManager;
 import net.sourceforge.kolmafia.session.WumpusManager;
 import net.sourceforge.kolmafia.session.YouRobotManager;
 import net.sourceforge.kolmafia.shop.ShopRequest;
@@ -368,7 +367,6 @@ public abstract class KoLCharacter {
     EquipmentManager.resetCustomOutfits();
     GearChangePanel.clearFamiliarList();
     InventoryManager.resetInventory();
-    VolcanoMazeManager.reset();
     VYKEACompanionData.initialize(true);
     WumpusManager.reset();
 

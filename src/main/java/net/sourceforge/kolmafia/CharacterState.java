@@ -5,6 +5,7 @@ import net.sourceforge.kolmafia.request.DwarfFactoryRequest;
 import net.sourceforge.kolmafia.request.StorageRequest;
 import net.sourceforge.kolmafia.session.CrystalBallManager;
 import net.sourceforge.kolmafia.session.LocketManager;
+import net.sourceforge.kolmafia.session.VolcanoMazeManager;
 
 public class CharacterState {
   private final String playerName;
@@ -34,4 +35,5 @@ public class CharacterState {
   public final SkillDatabase.State skillDatabase = new SkillDatabase.State();
   public final SpecialOutfit.State specialOutfit = new SpecialOutfit.State();
   public final StorageRequest.State storageRequest = new StorageRequest.State();
+  public final VolcanoMazeManager.State volcanoMazeManager = new VolcanoMazeManager.State();
 }

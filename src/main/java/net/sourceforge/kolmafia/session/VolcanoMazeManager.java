@@ -32,8 +32,6 @@ import net.sourceforge.kolmafia.utilities.FileUtilities;
 import net.sourceforge.kolmafia.utilities.StringUtilities;
 
 public abstract class VolcanoMazeManager {
-  private static boolean loaded = false;
-
   // Java's Random takes a 48 bit seed.
   private static long RANDOM_SEED = 0xe1d2c3b4a596L;
 
@@ -133,14 +131,6 @@ public abstract class VolcanoMazeManager {
     return keyToMapSequence.get(key);
   }
 
-  private static final VolcanoMap[] maps = new VolcanoMap[MAPS];
-
-  // Which map we are currently on
-  private static int currentMap = 0;
-
-  // Where you are on that map
-  private static int currentLocation = -1;
-
   // Constants dictated by size of puzzle
   public static final int NROWS = 13;
   public static final int NCOLS = 13;
@@ -148,14 +138,30 @@ public abstract class VolcanoMazeManager {
   private static final int MIN_SQUARE = 0;
   private static final int MAX_SQUARE = CELLS - 1;
 
-  // An array, indexed by position, of map # on which this position is
-  // above the lava.
-  private static final int[] squares = new int[CELLS];
-  private static final Neighbors[] neighbors = new Neighbors[CELLS];
+  public static class State {
+    private boolean loaded = false;
 
-  // The number of known platforms. After MAPS maps are known, this had
-  // better be all of them.
-  private static int found = 1; // Goal known
+    private final VolcanoMap[] maps = new VolcanoMap[MAPS];
+
+    // Which map we are currently on
+    private int currentMap = 0;
+
+    // Where you are on that map
+    private int currentLocation = -1;
+
+    // An array, indexed by position, of map # on which this position is
+    // above the lava.
+    private final int[] squares = new int[CELLS];
+    private final Neighbors[] neighbors = new Neighbors[CELLS];
+
+    // The number of known platforms. After MAPS maps are known, this had
+    // better be all of them.
+    private int found = 1; // Goal known
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().volcanoMazeManager;
+  }
 
   // Position of the start: (6,12)
   public static final int start = 162;
@@ -168,7 +174,7 @@ public abstract class VolcanoMazeManager {
 
   // true if we can step onto the goal from current location
   public static boolean atGoal() {
-    return goalNeighbors.contains(currentLocation);
+    return goalNeighbors.contains(state().currentLocation);
   }
 
   private static final String[] IMAGES =
@@ -206,43 +212,43 @@ public abstract class VolcanoMazeManager {
   }
 
   public static final void reset() {
-    loaded = false;
-    currentMap = 0;
-    currentLocation = -1;
-    Arrays.fill(maps, null);
-    Arrays.fill(squares, 0);
-    Arrays.fill(neighbors, null);
-    found = 1;
+    state().loaded = false;
+    state().currentMap = 0;
+    state().currentLocation = -1;
+    Arrays.fill(state().maps, null);
+    Arrays.fill(state().squares, 0);
+    Arrays.fill(state().neighbors, null);
+    state().found = 1;
   }
 
   public static final void clear() {
     reset();
-    for (int map = 0; map < maps.length; ++map) {
+    for (int map = 0; map < state().maps.length; ++map) {
       clearCurrentMap(map);
     }
   }
 
   private static void loadCurrentMaps() {
-    if (!loaded) {
+    if (!state().loaded) {
       NemesisManager.ensureUpdatedNemesisStatus();
-      for (int map = 0; map < maps.length; ++map) {
+      for (int map = 0; map < state().maps.length; ++map) {
         loadCurrentMap(map);
       }
-      RequestLogger.printLine(found + " total platforms seen.");
-      currentMap = 0;
-      currentLocation = -1;
-      loaded = true;
+      RequestLogger.printLine(state().found + " total platforms seen.");
+      state().currentMap = 0;
+      state().currentLocation = -1;
+      state().loaded = true;
     }
   }
 
   // For testing
   public static void loadCurrentMaps(int current, int level) {
-    for (int map = 0; map < maps.length; ++map) {
+    for (int map = 0; map < state().maps.length; ++map) {
       loadCurrentMap(map);
     }
-    currentMap = level;
-    currentLocation = current;
-    loaded = true;
+    state().currentMap = level;
+    state().currentLocation = current;
+    state().loaded = true;
   }
 
   private static void loadCurrentMap(final int map) {
@@ -250,9 +256,9 @@ public abstract class VolcanoMazeManager {
     String coords = Preferences.getString(setting);
     if (!validMap(coords)) {
       Preferences.setString(setting, "");
-      maps[map] = null;
+      state().maps[map] = null;
     } else {
-      maps[map] = new VolcanoMap(coords);
+      state().maps[map] = new VolcanoMap(coords);
       addSquares(map);
     }
   }
@@ -369,7 +375,7 @@ public abstract class VolcanoMazeManager {
     // Stop before stepping onto the goal
     if (!atGoal()) {
       // Calculate the path from here to the goal
-      Path solution = solve(currentLocation, currentMap);
+      Path solution = solve(state().currentLocation, state().currentMap);
       nextLocation = (solution == null) ? -1 : solution.get(0);
     }
 
@@ -491,10 +497,10 @@ public abstract class VolcanoMazeManager {
     }
 
     // Find currently known map
-    if (found == CELLS) {
-      for (int i = 0; i < maps.length; ++i) {
-        if (coords.equals(maps[i].coordinates)) {
-          currentMap = i;
+    if (state().found == CELLS) {
+      for (int i = 0; i < state().maps.length; ++i) {
+        if (coords.equals(state().maps[i].coordinates)) {
+          state().currentMap = i;
           return;
         }
       }
@@ -509,40 +515,40 @@ public abstract class VolcanoMazeManager {
         for (int i = 0; i < mapSequence.length; i++) {
           VolcanoMap map = mapSequence[i];
           // Save the squares
-          maps[i] = map;
+          state().maps[i] = map;
           addSquares(i);
           if (coords.equals(map.coordinates)) {
-            currentMap = i;
+            state().currentMap = i;
           }
           int sequence = i + 1;
           String setting = "volcanoMaze" + sequence;
           Preferences.setString(setting, map.coordinates);
         }
-        found = CELLS;
+        state().found = CELLS;
         return;
       }
       // Oh! Oh! A new Map Sequence!
     }
 
     // Find an empty slot for this map
-    int index = currentMap;
+    int index = state().currentMap;
     do {
-      VolcanoMap current = maps[index];
+      VolcanoMap current = state().maps[index];
       // Empty slot found
       if (current == null) {
-        currentMap = index;
-        maps[index] = new VolcanoMap(coords);
+        state().currentMap = index;
+        state().maps[index] = new VolcanoMap(coords);
         break;
       }
 
       if (coords.equals(current.coordinates)) {
-        currentMap = index;
+        state().currentMap = index;
         return;
       }
 
       // Skip to next slot
-      index = (index + 1) % maps.length;
-    } while (index != currentMap);
+      index = (index + 1) % state().maps.length;
+    } while (index != state().currentMap);
 
     // It's a new map. Save the coordinates in user settings
     int sequence = index + 1;
@@ -550,18 +556,18 @@ public abstract class VolcanoMazeManager {
     Preferences.setString(setting, coords);
 
     // Save the squares
-    addSquares(currentMap);
-    RequestLogger.printLine(found + " total platforms seen.");
+    addSquares(state().currentMap);
+    RequestLogger.printLine(state().found + " total platforms seen.");
 
     // If we have found all the maps and we are using cached maps, we have just
     // discovered a new sequence. Log it so we can add it to volcanomaze.txt
-    if (found == CELLS) {
+    if (state().found == CELLS) {
       String printMe = "--------------------";
       RequestLogger.printLine(printMe);
       RequestLogger.updateSessionLog(printMe);
       String newSequence = String.valueOf(keyToMapSequence.size() + 1);
-      for (int i = 0; i < maps.length; ++i) {
-        VolcanoMap map = maps[i];
+      for (int i = 0; i < state().maps.length; ++i) {
+        VolcanoMap map = state().maps[i];
         printMe = newSequence + "\t" + (i + 1) + "\t" + map.coordinates;
         RequestLogger.printLine(printMe);
         RequestLogger.updateSessionLog(printMe);
@@ -573,17 +579,17 @@ public abstract class VolcanoMazeManager {
   }
 
   private static void addSquares(final int index) {
-    VolcanoMap map = maps[index];
+    VolcanoMap map = state().maps[index];
     int seq = index + 1;
     Integer[] platforms = map.getPlatforms();
-    int ofound = found;
+    int ofound = state().found;
     int pcount = platforms.length;
     RequestLogger.printLine("Map #" + seq + " has " + pcount + " platforms");
     for (int square : platforms) {
-      int old = squares[square];
+      int old = state().squares[square];
       if (old == 0) {
-        squares[square] = seq;
-        found++;
+        state().squares[square] = seq;
+        state().found++;
       } else if (old != seq) {
         // Something is wrong: we already found this
         // square elsewhere in the sequence
@@ -617,7 +623,7 @@ public abstract class VolcanoMazeManager {
       if (!"".equals(special)) {
         int squint = Integer.parseInt(square);
         if (special.equals("you")) {
-          currentLocation = squint;
+          state().currentLocation = squint;
         }
 
         // Sanity check
@@ -668,10 +674,10 @@ public abstract class VolcanoMazeManager {
         int col = Integer.parseInt(matcher.group(1));
         int row = Integer.parseInt(matcher.group(2));
         int square = row * NCOLS + col;
-        currentLocation = square;
+        state().currentLocation = square;
       }
     } catch (JSONException e) {
-      currentLocation = -1;
+      state().currentLocation = -1;
     }
 
     // "show" is an array of platforms
@@ -735,39 +741,39 @@ public abstract class VolcanoMazeManager {
   }
 
   public static final String currentCoordinates() {
-    return coordinateString(currentLocation);
+    return coordinateString(state().currentLocation);
   }
 
   public static final void printCurrentCoordinates() {
     String msg =
-        (currentLocation == -1)
+        (state().currentLocation == -1)
             ? "I don't know where you are"
-            : "Current position: " + coordinateString(currentLocation, currentMap);
+            : "Current position: " + coordinateString(state().currentLocation, state().currentMap);
     RequestLogger.printLine(msg);
   }
 
   private static boolean discoverMaps() {
     loadCurrentMaps();
-    if (found == CELLS) {
+    if (state().found == CELLS) {
       return true;
     }
 
     // Visit the cave to find out where we are
-    if (currentLocation < 0) {
+    if (state().currentLocation < 0) {
       internalVisit();
     }
 
     // Give up now if we couldn't do that.
-    if (currentLocation < 0) {
+    if (state().currentLocation < 0) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "You couldn't find the lava cave");
       return false;
     }
 
     printCurrentCoordinates();
 
-    while (found < CELLS) {
-      VolcanoMap map = maps[currentMap];
-      int me = currentLocation;
+    while (state().found < CELLS) {
+      VolcanoMap map = state().maps[state().currentMap];
+      int me = state().currentLocation;
       int next = map.pickNeighbor(me);
 
       if (next < 0) {
@@ -775,13 +781,13 @@ public abstract class VolcanoMazeManager {
         return false;
       }
 
-      RequestLogger.printLine("Move to: " + coordinateString(next, currentMap));
+      RequestLogger.printLine("Move to: " + coordinateString(next, state().currentMap));
 
-      int ofound = found;
+      int ofound = state().found;
       VolcanoMazeRequest req = new VolcanoMazeRequest(next);
       req.run();
 
-      if (ofound >= found) {
+      if (ofound >= state().found) {
         // This shouldn't happen
         KoLmafia.updateDisplay(MafiaState.ERROR, "Moving did not discover new platforms");
         return false;
@@ -823,13 +829,13 @@ public abstract class VolcanoMazeManager {
 
   public static final void displayMap() {
     loadCurrentMaps();
-    VolcanoMap map = maps[currentMap];
+    VolcanoMap map = state().maps[state().currentMap];
     if (map == null) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "We haven't seen the volcanic cave yet");
       return;
     }
 
-    map.displayHTMLMap(currentLocation);
+    map.displayHTMLMap(state().currentLocation);
   }
 
   public static final void displayMap(final int num) {
@@ -839,7 +845,7 @@ public abstract class VolcanoMazeManager {
     }
 
     loadCurrentMaps();
-    VolcanoMap map = maps[num - 1];
+    VolcanoMap map = state().maps[num - 1];
     if (map == null) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "We haven't seen map #" + num);
       return;
@@ -871,7 +877,7 @@ public abstract class VolcanoMazeManager {
       buffer.append("</b></td>");
       for (int col = 0; col < NCOLS; ++col) {
         buffer.append("<td>");
-        int map = squares[pos(row, col)];
+        int map = state().squares[pos(row, col)];
         buffer.append(map);
         buffer.append("</td>");
       }
@@ -906,14 +912,14 @@ public abstract class VolcanoMazeManager {
     // Return the URL to submit
 
     // If we don't know where we are, visit the cave and find out.
-    if (currentLocation < 0) {
+    if (state().currentLocation < 0) {
       return "/volcanomaze.php?start=1";
     }
 
     // If we have not seen all the maps, take a step and learn one
-    if (found < CELLS) {
-      VolcanoMap map = maps[currentMap];
-      int me = currentLocation;
+    if (state().found < CELLS) {
+      VolcanoMap map = state().maps[state().currentMap];
+      int me = state().currentLocation;
       int next = map.pickNeighbor(me);
       // If you are stuck, no option but to jump
       if (next < 0) {
@@ -929,7 +935,7 @@ public abstract class VolcanoMazeManager {
     }
 
     // Calculate the path from here to the goal
-    Path solution = solve(currentLocation, currentMap);
+    Path solution = solve(state().currentLocation, state().currentMap);
     printStatistics(solution);
 
     // You can't get there from here.
@@ -954,12 +960,12 @@ public abstract class VolcanoMazeManager {
     }
 
     // Sanity check
-    if (found < CELLS) {
+    if (state().found < CELLS) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "We couldn't discover all the maps");
       return;
     }
 
-    Path solution = solve(currentLocation, currentMap);
+    Path solution = solve(state().currentLocation, state().currentMap);
     printStatistics(solution);
 
     if (solution == null) {
@@ -987,7 +993,7 @@ public abstract class VolcanoMazeManager {
     loadCurrentMaps();
 
     // Sanity check
-    if (found < CELLS) {
+    if (state().found < CELLS) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "You don't know all the maps");
       return;
     }
@@ -1057,7 +1063,7 @@ public abstract class VolcanoMazeManager {
 
   public static Path solve(final int location, final int map) {
     // Can't solve unless we know all the maps
-    if (found < CELLS) {
+    if (state().found < CELLS) {
       return null;
     }
 
@@ -1073,7 +1079,7 @@ public abstract class VolcanoMazeManager {
 
     // Find the neighbors for the current location in the current
     // map. These are the first hop for all possible paths.
-    VolcanoMap current = maps[map];
+    VolcanoMap current = state().maps[map];
     Neighbors roots = current.neighbors(location);
 
     // We only need to visit any given cell once.
@@ -1098,7 +1104,7 @@ public abstract class VolcanoMazeManager {
       ++pathsExamined;
 
       Integer last = path.getLast();
-      Integer[] platforms = neighbors[last].getPlatforms();
+      Integer[] platforms = state().neighbors[last].getPlatforms();
 
       // Examine each neighbor
       for (Integer platform : platforms) {
@@ -1126,21 +1132,21 @@ public abstract class VolcanoMazeManager {
   private static void generateNeighbors() {
     for (int square = 0; square < CELLS; ++square) {
       // Calculate and store neighbors once only
-      if (neighbors[square] != null) {
+      if (state().neighbors[square] != null) {
         continue;
       }
 
       // The goal appears in every map
       if (square == goal) {
-        neighbors[square] = new Neighbors(square, null);
+        state().neighbors[square] = new Neighbors(square, null);
         continue;
       }
 
       // Otherwise, get the neighbors relative to the map
       // the square is in.
-      int index = squares[square];
-      VolcanoMap pmap = maps[index % MAPS];
-      neighbors[square] = pmap.neighbors(square);
+      int index = state().squares[square];
+      VolcanoMap pmap = state().maps[index % MAPS];
+      state().neighbors[square] = pmap.neighbors(square);
     }
   }
 
