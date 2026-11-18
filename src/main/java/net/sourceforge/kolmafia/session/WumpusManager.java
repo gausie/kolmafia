@@ -39,27 +39,35 @@ public abstract class WumpusManager {
     null, // z
   };
 
-  public static TreeMap<String, Room> rooms = new TreeMap<>();
+  public static class State {
+    private final TreeMap<String, Room> rooms = new TreeMap<>();
 
-  static {
-    // Initialize all rooms to unknown
-    for (String name : CHAMBERS) {
-      if (name != null) {
-        WumpusManager.rooms.put(name, new Room(name));
+    // Current room
+    private Room current;
+    private Room last;
+
+    // Locations of hazards
+    private Room bats1 = null;
+    private Room bats2 = null;
+    private Room pit1 = null;
+    private Room pit2 = null;
+    private Room wumpus = null;
+
+    private boolean monsterIsWumpus = false;
+
+    public State() {
+      // Initialize all rooms to unknown
+      for (String name : CHAMBERS) {
+        if (name != null) {
+          this.rooms.put(name, new Room(name));
+        }
       }
     }
   }
 
-  // Current room
-  public static Room current;
-  public static Room last;
-
-  // Locations of hazards
-  public static Room bats1 = null;
-  public static Room bats2 = null;
-  public static Room pit1 = null;
-  public static Room pit2 = null;
-  public static Room wumpus = null;
+  private static State state() {
+    return KoLmafia.characterState().wumpusManager;
+  }
 
   public static final int WARN_SAFE = 0;
   public static final int WARN_BATS = 1;
@@ -88,8 +96,6 @@ public abstract class WumpusManager {
         "possible bats, pit, or Wumpus",
       };
 
-  private static boolean monsterIsWumpus = false;
-
   public static String[] ELIMINATE_STRINGS =
       new String[] {
         "", "no bats", "no pit", "", "no Wumpus", "", "", "",
@@ -100,23 +106,23 @@ public abstract class WumpusManager {
 
   public static void reset() {
     // Reset all rooms to initial state
-    for (Room room : WumpusManager.rooms.values()) {
+    for (Room room : state().rooms.values()) {
       room.reset();
     }
 
     // We are not currently in a room
-    WumpusManager.current = null;
-    WumpusManager.last = null;
+    state().current = null;
+    state().last = null;
 
     // We don't know where any of the hazards are
-    WumpusManager.bats1 = null;
-    WumpusManager.bats2 = null;
-    WumpusManager.pit1 = null;
-    WumpusManager.pit2 = null;
-    WumpusManager.wumpus = null;
+    state().bats1 = null;
+    state().bats2 = null;
+    state().pit1 = null;
+    state().pit2 = null;
+    state().wumpus = null;
 
     // The next monster is not guaranteed to be the wumpus
-    WumpusManager.monsterIsWumpus = false;
+    state().monsterIsWumpus = false;
   }
 
   // Deductions we made from visiting this room
@@ -138,8 +144,8 @@ public abstract class WumpusManager {
   }
 
   public static void visitChoice(String text) {
-    WumpusManager.last = WumpusManager.current;
-    WumpusManager.current = null;
+    state().last = state().current;
+    state().current = null;
     WumpusManager.deductions.setLength(0);
 
     if (text == null) {
@@ -152,7 +158,7 @@ public abstract class WumpusManager {
     }
 
     String name = m.group(1).toLowerCase();
-    Room room = WumpusManager.rooms.get(name);
+    Room room = state().rooms.get(name);
     if (room == null) {
       // Internal error: unknown room name
       KoLmafia.updateDisplay(
@@ -162,7 +168,7 @@ public abstract class WumpusManager {
 
     // If we have already visited this room, nothing more to do
     if (room.visited) {
-      WumpusManager.current = room;
+      state().current = room;
       return;
     }
 
@@ -180,7 +186,7 @@ public abstract class WumpusManager {
     // Remember the room we are in. If we leave it and
     // find the Wumpus, we will not be on a choice page
     // and will need it in order to make deductions.
-    WumpusManager.current = room;
+    state().current = room;
 
     // Initialize the exits from the current room
     m = WumpusManager.LINK_PATTERN.matcher(text);
@@ -189,16 +195,16 @@ public abstract class WumpusManager {
         // Should not happen; there are always three
         // exits from a room.
         KoLmafia.updateDisplay(
-            MafiaState.ERROR, "Internal error: " + i + " exits found in " + WumpusManager.current);
+            MafiaState.ERROR, "Internal error: " + i + " exits found in " + state().current);
         return;
       }
       String ename = m.group(1).toLowerCase();
-      Room exit = WumpusManager.rooms.get(ename);
-      WumpusManager.current.setExit(i, exit);
-      exit.addExit(WumpusManager.current);
+      Room exit = state().rooms.get(ename);
+      state().current.setExit(i, exit);
+      exit.addExit(state().current);
     }
 
-    WumpusManager.printDeduction("Exits: " + WumpusManager.current.exitString());
+    WumpusManager.printDeduction("Exits: " + state().current.exitString());
 
     // Basic logic: assume all rooms have all warnings initially.
     // Remove any warnings from linked rooms that aren't present
@@ -226,14 +232,14 @@ public abstract class WumpusManager {
       warn |= WARN_WUMPUS;
     }
 
-    WumpusManager.printDeduction("Sounds: " + WumpusManager.current.listenString());
+    WumpusManager.printDeduction("Sounds: " + state().current.listenString());
 
     WumpusManager.knownSafe(Deduction.VISIT);
 
-    WumpusManager.current.setListen(warn);
+    state().current.setListen(warn);
 
     for (int i = 0; i < 3; ++i) {
-      Room exit = WumpusManager.current.getExit(i);
+      Room exit = state().current.getExit(i);
       WumpusManager.possibleHazard(exit, warn);
     }
 
@@ -307,7 +313,7 @@ public abstract class WumpusManager {
   }
 
   private static void knownSafe(final Deduction type) {
-    WumpusManager.knownSafe(WumpusManager.current, type);
+    WumpusManager.knownSafe(state().current, type);
   }
 
   private static void knownSafe(final Room room, final Deduction type) {
@@ -320,7 +326,7 @@ public abstract class WumpusManager {
   }
 
   private static void knownBats(final Deduction type) {
-    WumpusManager.knownBats(WumpusManager.current, type);
+    WumpusManager.knownBats(state().current, type);
   }
 
   private static void knownBats(final Room room, final Deduction type) {
@@ -338,21 +344,21 @@ public abstract class WumpusManager {
     WumpusManager.knownHazard(room, WARN_BATS, type);
 
     // There are exactly two bat rooms per cave
-    if (WumpusManager.bats1 == null) {
+    if (state().bats1 == null) {
       // We've just identified the first bat room
-      WumpusManager.bats1 = room;
+      state().bats1 = room;
       return;
     }
 
     // We've just identified the second bat room
-    WumpusManager.bats2 = room;
+    state().bats2 = room;
 
     // Eliminate bats from rooms that have only "possible" bats
     WumpusManager.eliminateHazard(WARN_BATS);
   }
 
   private static void knownPit(final Deduction type) {
-    WumpusManager.knownPit(WumpusManager.current, type);
+    WumpusManager.knownPit(state().current, type);
   }
 
   private static void knownPit(final Room room, final Deduction type) {
@@ -370,21 +376,21 @@ public abstract class WumpusManager {
     WumpusManager.knownHazard(room, WARN_PIT, type);
 
     // There are exactly two pit rooms per cave
-    if (WumpusManager.pit1 == null) {
+    if (state().pit1 == null) {
       // We've just identified the first pit room
-      WumpusManager.pit1 = room;
+      state().pit1 = room;
       return;
     }
 
     // We've just identified the second pit room
-    WumpusManager.pit2 = room;
+    state().pit2 = room;
 
     // Eliminate pits from rooms that have only "possible" pit
     WumpusManager.eliminateHazard(WARN_PIT);
   }
 
   private static void knownWumpus(final Deduction type) {
-    WumpusManager.knownWumpus(WumpusManager.current, type);
+    WumpusManager.knownWumpus(state().current, type);
   }
 
   private static void knownWumpus(final Room room, final Deduction type) {
@@ -402,7 +408,7 @@ public abstract class WumpusManager {
     WumpusManager.knownHazard(room, WARN_WUMPUS, type);
 
     // We've just identified the wumpus room
-    WumpusManager.wumpus = room;
+    state().wumpus = room;
 
     // Eliminate wumpus from rooms that have only "possible" wumpus
     WumpusManager.eliminateHazard(WARN_WUMPUS);
@@ -428,7 +434,7 @@ public abstract class WumpusManager {
     if ((hazards & WARN_BATS) != 0) {
       if ((warn & WARN_BATS) != 0) {
         // If we know both bat rooms, no bats in this room.
-        if (WumpusManager.bats1 != null && WumpusManager.bats2 != null) {
+        if (state().bats1 != null && state().bats2 != null) {
           warn &= ~WARN_BATS;
         } else if (++room.bat == 3) {
           WumpusManager.knownBats(room, Deduction.DEDUCTION);
@@ -443,7 +449,7 @@ public abstract class WumpusManager {
     if ((hazards & WARN_PIT) != 0) {
       if ((warn & WARN_PIT) != 0) {
         // If we know both pit rooms, no pit in this room.
-        if (WumpusManager.pit1 != null && WumpusManager.pit2 != null) {
+        if (state().pit1 != null && state().pit2 != null) {
           warn &= ~WARN_PIT;
         } else if (++room.pit == 3) {
           WumpusManager.knownPit(room, Deduction.DEDUCTION);
@@ -458,7 +464,7 @@ public abstract class WumpusManager {
     if ((hazards & WARN_WUMPUS) != 0) {
       if ((warn & WARN_WUMPUS) != 0) {
         // If we know the Wumpus room, no Wumpus in this room.
-        if (WumpusManager.wumpus != null) {
+        if (state().wumpus != null) {
           warn &= ~WARN_WUMPUS;
         } else if (++room.wumpus == 2) {
           WumpusManager.knownWumpus(room, Deduction.DEDUCTION);
@@ -513,7 +519,7 @@ public abstract class WumpusManager {
   }
 
   private static void eliminateHazard(final int hazard) {
-    for (Room room : WumpusManager.rooms.values()) {
+    for (Room room : state().rooms.values()) {
       WumpusManager.eliminateHazard(room, hazard);
     }
   }
@@ -601,30 +607,30 @@ public abstract class WumpusManager {
   }
 
   public static void takeChoice(int decision, String text) {
-    if (WumpusManager.current == null) {
+    if (state().current == null) {
       return;
     }
 
     // There can be 6 decisions - stroll into 3 rooms or charge
     // into 3 rooms.
     if (decision > 3) {
-      WumpusManager.monsterIsWumpus = false;
+      state().monsterIsWumpus = false;
       decision -= 3;
     }
 
-    Room room = WumpusManager.current.getExit(decision - 1);
+    Room room = state().current.getExit(decision - 1);
 
     if (room == null) {
       // Internal error
       KoLmafia.updateDisplay(
           MafiaState.ERROR,
-          "Internal error: unknown exit #" + decision + " from " + WumpusManager.current);
+          "Internal error: unknown exit #" + decision + " from " + state().current);
       return;
     }
 
     // Unfortunately, the wumpus was nowhere to be seen.
     if (text.contains("wumpus was nowhere to be seen")) {
-      WumpusManager.last = WumpusManager.current;
+      state().last = state().current;
       WumpusManager.eliminateHazard(room, WARN_WUMPUS);
       return;
     }
@@ -638,22 +644,22 @@ public abstract class WumpusManager {
     if (text.contains("unexpectedly, a wumpus")
         || text.contains("surprised the wumpus")
         || text.contains("darkness.gif")) {
-      WumpusManager.last = WumpusManager.current;
+      state().last = state().current;
       WumpusManager.knownWumpus(room, Deduction.VISIT);
       return;
     }
   }
 
   public static void preWumpus(int decision) {
-    WumpusManager.monsterIsWumpus = decision > 3;
+    state().monsterIsWumpus = decision > 3;
   }
 
   public static boolean isWumpus() {
-    return WumpusManager.monsterIsWumpus;
+    return state().monsterIsWumpus;
   }
 
   public static ChoiceOption[] dynamicChoiceOptions(String text) {
-    if (WumpusManager.current == null) {
+    if (state().current == null) {
       ChoiceOption[] results = new ChoiceOption[3];
       results[0] = new ChoiceOption("");
       results[1] = new ChoiceOption("");
@@ -662,7 +668,7 @@ public abstract class WumpusManager {
 
     ChoiceOption[] results = new ChoiceOption[6];
     for (int i = 0; i < 3; ++i) {
-      Room room = WumpusManager.current.getExit(i);
+      Room room = state().current.getExit(i);
       if (room == null) {
         // Internal error
         continue;
@@ -694,7 +700,7 @@ public abstract class WumpusManager {
   }
 
   public static final void decorate(final StringBuffer buffer) {
-    if (WumpusManager.current != null) {
+    if (state().current != null) {
       int index = buffer.indexOf("</table></center></td></tr>");
       if (index != -1) {
         String link = WumpusManager.getWumpinatorMap();
@@ -732,11 +738,11 @@ public abstract class WumpusManager {
   }
 
   private static Room currentRoom() {
-    if (WumpusManager.current != null) {
-      return WumpusManager.current;
+    if (state().current != null) {
+      return state().current;
     }
-    if (WumpusManager.last != null) {
-      return WumpusManager.last;
+    if (state().last != null) {
+      return state().last;
     }
     return null;
   }
@@ -779,7 +785,7 @@ public abstract class WumpusManager {
 
   public static final void printStatus() {
     // Since we use a TreeMap, rooms are in alphabetical order
-    for (Room room : WumpusManager.rooms.values()) {
+    for (Room room : state().rooms.values()) {
       String name = room.toString();
       String exits = room.shortExitString();
       String pit = room.pit == 9 ? "no pit" : room.pit == 8 ? "PIT" : String.valueOf(room.pit);
@@ -843,7 +849,7 @@ public abstract class WumpusManager {
     StringBuilder buffer = new StringBuilder();
 
     // Since we use a TreeMap, rooms are in alphabetical order
-    for (Room room : WumpusManager.rooms.values()) {
+    for (Room room : state().rooms.values()) {
       // Append code letters for each exit
       for (int i = 0; i < 3; ++i) {
         Room exit = room.getExit(i);
@@ -857,7 +863,7 @@ public abstract class WumpusManager {
 
     // Append pit groups
     buffer.append("::P");
-    for (Room room : WumpusManager.rooms.values()) {
+    for (Room room : state().rooms.values()) {
       if ((room.getListen() & WARN_PIT) == 0) {
         continue;
       }
@@ -870,7 +876,7 @@ public abstract class WumpusManager {
 
     // Append bat groups
     buffer.append("::B");
-    for (Room room : WumpusManager.rooms.values()) {
+    for (Room room : state().rooms.values()) {
       if ((room.getListen() & WARN_BATS) == 0) {
         continue;
       }
@@ -1019,7 +1025,7 @@ public abstract class WumpusManager {
 
     // We failed to generate a layout from the specified
     // room. Try again with any visited room.
-    for (Room room : WumpusManager.rooms.values()) {
+    for (Room room : state().rooms.values()) {
       if (room == current || !room.visited) {
         continue;
       }
