@@ -9,6 +9,7 @@ import static internal.helpers.Player.withFamiliar;
 import static internal.helpers.Player.withFamiliarInTerrarium;
 import static internal.helpers.Player.withNotAllowedInStandard;
 import static internal.helpers.Player.withPath;
+import static internal.helpers.Player.withPlayerId;
 import static internal.helpers.Player.withProperty;
 import static internal.helpers.Player.withRestricted;
 import static internal.helpers.Player.withSkill;
@@ -709,6 +710,36 @@ public class FamiliarDataTest {
     try (cleanups) {
       FamiliarData data = new FamiliarData(familiarId);
       assertThat(data.canEquip(), is(shouldBeAllowed));
+    }
+  }
+
+  @Nested
+  class Owner {
+    @Test
+    void newFamiliarBelongsToCurrentPlayer() {
+      try (var cleanups = withPlayerId(123)) {
+        var familiar = new FamiliarData(FamiliarPool.MOSQUITO);
+        assertThat(familiar.getOwner(), is("familiar data test"));
+        assertThat(familiar.getOwnerId(), is(123));
+      }
+    }
+
+    @Test
+    void noFamiliarHasNoOwner() {
+      try (var cleanups = withPlayerId(123)) {
+        assertThat(FamiliarData.NO_FAMILIAR.getOwner(), is(""));
+        assertThat(FamiliarData.NO_FAMILIAR.getOwnerId(), is(0));
+      }
+    }
+
+    @Test
+    void recordedOwnerIsKept() {
+      try (var cleanups = withPlayerId(123)) {
+        var familiar = new FamiliarData(FamiliarPool.MOSQUITO);
+        familiar.setOwner("someone else", 456);
+        assertThat(familiar.getOwner(), is("someone else"));
+        assertThat(familiar.getOwnerId(), is(456));
+      }
     }
   }
 }

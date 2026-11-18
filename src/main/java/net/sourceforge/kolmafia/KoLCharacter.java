@@ -591,8 +591,7 @@ public abstract class KoLCharacter {
    * @return The name of this character
    */
   public static final String getPlayerName() {
-    var state = KoLmafia.characterState();
-    return state == null ? "" : state.getPlayerName();
+    return KoLmafia.characterState().getPlayerName();
   }
 
   public static final String baseUserName() {
@@ -615,8 +614,7 @@ public abstract class KoLCharacter {
    * @return The player Id associated with this character
    */
   public static final int getPlayerId() {
-    var state = KoLmafia.characterState();
-    return state == null ? 0 : state.getPlayerId();
+    return KoLmafia.characterState().getPlayerId();
   }
 
   /**

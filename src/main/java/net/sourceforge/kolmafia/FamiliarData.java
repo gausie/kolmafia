@@ -224,7 +224,6 @@ public class FamiliarData implements Comparable<FamiliarData> {
       final int id, final String name, final int weight, final AdventureResult item) {
     this.id = id;
     this.name = name;
-    this.setOwner(KoLCharacter.getPlayerName(), KoLCharacter.getPlayerId());
     String race = FamiliarDatabase.getFamiliarName(id);
     this.race = (id == -1 || race == null) ? "(none)" : race;
     this.beeware = this.race.contains("b") || this.race.contains("B");
@@ -251,7 +250,6 @@ public class FamiliarData implements Comparable<FamiliarData> {
     FamiliarDatabase.registerFamiliar(this.id, this.race, image);
 
     this.update(dataMatcher);
-    this.setOwner(KoLCharacter.getPlayerName(), KoLCharacter.getPlayerId());
   }
 
   public FamiliarData(final int id, final String name, final int pokeLevel) {
@@ -1021,11 +1019,17 @@ public class FamiliarData implements Comparable<FamiliarData> {
   }
 
   public String getOwner() {
-    return this.owner;
+    if (this.owner != null) {
+      return this.owner;
+    }
+    return this.id == -1 ? "" : KoLCharacter.getPlayerName();
   }
 
   public int getOwnerId() {
-    return this.ownerId;
+    if (this.owner != null) {
+      return this.ownerId;
+    }
+    return this.id == -1 ? 0 : KoLCharacter.getPlayerId();
   }
 
   public String getRace() {
