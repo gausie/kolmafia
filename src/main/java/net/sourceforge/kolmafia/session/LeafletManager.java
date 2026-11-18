@@ -12,8 +12,10 @@ import net.sourceforge.kolmafia.preferences.Preferences;
 import net.sourceforge.kolmafia.request.LeafletRequest;
 import net.sourceforge.kolmafia.textui.command.CouncilCommand;
 
-public abstract class LeafletManager {
-  private static final LeafletRequest LEAFLET_REQUEST = new LeafletRequest();
+public class LeafletManager {
+  private final LeafletRequest request = new LeafletRequest();
+
+  private LeafletManager() {}
 
   private static final Pattern FOREST_PATTERN =
       Pattern.compile("Gaps in the dense, forbidding foliage lead (.*?),");
@@ -100,40 +102,41 @@ public abstract class LeafletManager {
 
   // Current location
 
-  private static int location;
+  private int location;
 
   // Items we can pick up: true if in inventory, false otherwise
 
-  private static boolean leaflet;
-  private static boolean sword;
-  private static boolean stick;
-  private static boolean boots;
-  private static boolean parchment;
-  private static boolean egg;
-  private static boolean ruby;
-  private static boolean scroll;
-  private static boolean ring;
-  private static boolean trophy;
+  private boolean leaflet;
+  private boolean sword;
+  private boolean stick;
+  private boolean boots;
+  private boolean parchment;
+  private boolean egg;
+  private boolean ruby;
+  private boolean scroll;
+  private boolean ring;
+  private boolean trophy;
 
   // Things we can manipulate
 
-  private static boolean wornboots; // true if we are wearing the boots
+  private boolean wornboots; // true if we are wearing the boots
 
-  private static boolean door; // true if door is open
-  private static boolean hedge; // true if hedge is done
-  private static boolean torch; // true if torch is lit
-  private static boolean serpent; // true if serpent is done
-  private static boolean chest; // true if chest is done
-  private static boolean fireplace; // true if fireplace is lit
-  private static String magic; // non-null if magic invoked
-  private static String exit; // non-null if in maze
-  private static boolean roadrunner; // true if roadrunner is done
-  private static boolean petunias; // true if petunias are done
-  private static boolean giant; // true if giant is done
+  private boolean door; // true if door is open
+  private boolean hedge; // true if hedge is done
+  private boolean torch; // true if torch is lit
+  private boolean serpent; // true if serpent is done
+  private boolean chest; // true if chest is done
+  private boolean fireplace; // true if fireplace is lit
+  private String magic; // non-null if magic invoked
+  private String exit; // non-null if in maze
+  private boolean roadrunner; // true if roadrunner is done
+  private boolean petunias; // true if petunias are done
+  private boolean giant; // true if giant is done
 
   public static final String locationName() {
-    String response = LeafletManager.executeCommand("inv");
-    return LeafletManager.locationName(response);
+    var manager = new LeafletManager();
+    String response = manager.executeCommand("inv");
+    return manager.locationName(response);
   }
 
   public static final String leafletWithMagic() {
@@ -145,6 +148,10 @@ public abstract class LeafletManager {
   }
 
   public static final String robStrangeLeaflet(final boolean invokeMagic) {
+    return new LeafletManager().rob(invokeMagic);
+  }
+
+  private String rob(final boolean invokeMagic) {
     // Make sure the player has the Strange Leaflet.
     if (!InventoryManager.hasItem(ItemPool.STRANGE_LEAFLET)) {
       if (KoLCharacter.getLevel() >= 9) {
@@ -157,102 +164,100 @@ public abstract class LeafletManager {
 
     try {
       // Deduce location and status of items and actions
-      LeafletManager.initialize();
+      this.initialize();
 
       // Solve the puzzles.
-      LeafletManager.solveLeaflet(invokeMagic);
+      this.solveLeaflet(invokeMagic);
     } catch (LeafletException e) {
       KoLmafia.updateDisplay(MafiaState.ERROR, e.getMessage());
     }
 
-    return LeafletManager.LEAFLET_REQUEST.responseText;
+    return this.request.responseText;
   }
 
-  private static void initialize() throws LeafletException {
+  private void initialize() throws LeafletException {
     // We know nothing about the state of the objects.
 
-    LeafletManager.door = false;
-    LeafletManager.hedge = false;
-    LeafletManager.torch = false;
-    LeafletManager.serpent = false;
-    LeafletManager.chest = false;
-    LeafletManager.fireplace = false;
-    LeafletManager.magic = null;
-    LeafletManager.exit = null;
-    LeafletManager.roadrunner = false;
-    LeafletManager.petunias = false;
-    LeafletManager.giant = false;
+    this.door = false;
+    this.hedge = false;
+    this.torch = false;
+    this.serpent = false;
+    this.chest = false;
+    this.fireplace = false;
+    this.magic = null;
+    this.exit = null;
+    this.roadrunner = false;
+    this.petunias = false;
+    this.giant = false;
 
     // Find out where we are in the leaflet by using the "inv"
     // command -- this will return your current virtual inventory
     // and also shows your current location in the page title
 
     KoLmafia.updateDisplay("Determining current leaflet progress...");
-    String response = LeafletManager.executeCommand("inv");
+    String response = this.executeCommand("inv");
 
-    LeafletManager.leaflet = response.contains("A junk mail leaflet");
-    LeafletManager.sword =
+    this.leaflet = response.contains("A junk mail leaflet");
+    this.sword =
         response.contains("An ornate sword") && !response.contains("hangs above the mantel");
-    LeafletManager.torch = response.contains("A burning torch");
-    LeafletManager.stick =
-        LeafletManager.torch
+    this.torch = response.contains("A burning torch");
+    this.stick =
+        this.torch
             || response.contains("A hefty stick") && !response.contains("lies on the ground");
-    LeafletManager.boots = response.contains("A pair of large rubber wading boots");
-    LeafletManager.wornboots = LeafletManager.boots && response.contains("boots (equipped)");
-    LeafletManager.parchment = response.contains("A piece of parchment");
-    LeafletManager.egg = response.contains("A jewel-encrusted egg");
-    LeafletManager.ruby = response.contains("A fiery ruby");
-    LeafletManager.scroll = response.contains("A rolled-up scroll");
-    LeafletManager.ring = response.contains("A giant's pinky ring");
-    LeafletManager.trophy = response.contains("A shiny bowling trophy");
+    this.boots = response.contains("A pair of large rubber wading boots");
+    this.wornboots = this.boots && response.contains("boots (equipped)");
+    this.parchment = response.contains("A piece of parchment");
+    this.egg = response.contains("A jewel-encrusted egg");
+    this.ruby = response.contains("A fiery ruby");
+    this.scroll = response.contains("A rolled-up scroll");
+    this.ring = response.contains("A giant's pinky ring");
+    this.trophy = response.contains("A shiny bowling trophy");
   }
 
-  private static void solveLeaflet(final boolean invokeMagic) throws LeafletException {
+  private void solveLeaflet(final boolean invokeMagic) throws LeafletException {
     // For completeness, get the leaflet
-    LeafletManager.getLeaflet();
+    this.getLeaflet();
 
     // Open the chest to get the house
-    LeafletManager.openChest();
+    this.openChest();
 
     // Get the grue egg from the hole
-    LeafletManager.robHole();
+    this.robHole();
 
     // Invoke the magic word, if the player wants to;
     // otherwise, retrieve the trophy in all cases.
 
-    if (!LeafletManager.invokeMagic(invokeMagic)) {
+    if (!this.invokeMagic(invokeMagic)) {
       KoLmafia.updateDisplay("Serpent-slaying quest complete.");
       return;
     }
 
     // Get the ring
-    LeafletManager.getRing();
+    this.getRing();
 
     String extra =
-        LeafletManager.trophy
-            ? " (trophy available)"
-            : LeafletManager.magic != null ? " (magic invoked)" : "";
+        this.trophy ? " (trophy available)" : this.magic != null ? " (magic invoked)" : "";
     KoLmafia.updateDisplay("Strange leaflet completed" + extra + ".");
 
     Preferences.setBoolean("leafletCompleted", true);
 
-    if (LeafletManager.magic != null) {
+    if (this.magic != null) {
       KoLCharacter.updateStatus();
     }
   }
 
-  private static String executeCommand(final String command) {
-    LeafletManager.LEAFLET_REQUEST.setCommand(command);
-    RequestThread.postRequest(LeafletManager.LEAFLET_REQUEST);
+  private String executeCommand(final String command) {
+    this.request.setCommand(command);
+    RequestThread.postRequest(this.request);
 
     // Figure out where we are
-    LeafletManager.parseLocation(LeafletManager.LEAFLET_REQUEST.responseText);
+    this.parseLocation(this.request.responseText);
 
     // Let the caller look at the results, if desired
-    return LeafletManager.LEAFLET_REQUEST.responseText;
+    return this.request.responseText;
   }
 
-  private static int getLocation(final String response) {
+  private int getLocation(final String response) {
     for (int location = 0; location < LeafletManager.LOCATIONS.length; ++location) {
       String[] names = LeafletManager.LOCATIONS[location];
       if (response.contains(names[0])) {
@@ -263,11 +268,11 @@ public abstract class LeafletManager {
     return -1;
   }
 
-  private static String locationName(final String response) {
-    return LeafletManager.locationName(LeafletManager.getLocation(response));
+  private String locationName(final String response) {
+    return this.locationName(this.getLocation(response));
   }
 
-  private static String locationName(final int location) {
+  private String locationName(final int location) {
     if (location < 0 || location >= LeafletManager.LOCATIONS.length) {
       return "Unknown";
     }
@@ -275,49 +280,49 @@ public abstract class LeafletManager {
     return LeafletManager.LOCATIONS[location][1];
   }
 
-  private static void parseLocation(final String response) {
+  private void parseLocation(final String response) {
     // Find out where we are in the leaflet
-    LeafletManager.location = LeafletManager.getLocation(response);
+    this.location = this.getLocation(response);
 
     // Assume no maze exit
-    LeafletManager.exit = null;
+    this.exit = null;
 
-    switch (LeafletManager.location) {
+    switch (this.location) {
       case HOUSE:
-        LeafletManager.fireplace = response.contains("fireplace is lit");
+        this.fireplace = response.contains("fireplace is lit");
         // You cannot close the door. "close door" =>
         // "You feel a sudden streak of malevolence and
         // decide to leave the door wide open. Serves
         // 'em right for not locking it."
-        LeafletManager.door = true;
+        this.door = true;
         break;
 
       case FIELD:
-        LeafletManager.door = !response.contains("front door is closed");
+        this.door = !response.contains("front door is closed");
         break;
 
       case PATH:
-        LeafletManager.hedge = !response.contains("thick hedge");
+        this.hedge = !response.contains("thick hedge");
         break;
 
       case CLEARING:
-        LeafletManager.hedge = true;
+        this.hedge = true;
         break;
 
       case CAVE:
-        LeafletManager.hedge = true;
-        LeafletManager.chest = response.contains("empty treasure chest");
-        LeafletManager.serpent = !response.contains("dangerous-looking serpent");
+        this.hedge = true;
+        this.chest = response.contains("empty treasure chest");
+        this.serpent = !response.contains("dangerous-looking serpent");
         break;
 
       case BANK:
-        LeafletManager.fireplace = true;
+        this.fireplace = true;
         break;
 
       case FOREST:
         Matcher matcher = LeafletManager.FOREST_PATTERN.matcher(response);
         if (matcher.find()) {
-          LeafletManager.exit = matcher.group(1);
+          this.exit = matcher.group(1);
         }
         break;
 
@@ -325,12 +330,12 @@ public abstract class LeafletManager {
         break;
 
       case TREE:
-        LeafletManager.roadrunner = !response.contains("large ruby in its beak");
-        LeafletManager.petunias = !response.contains("scroll entangled in the flowers");
+        this.roadrunner = !response.contains("large ruby in its beak");
+        this.petunias = !response.contains("scroll entangled in the flowers");
         break;
 
       case TABLE:
-        LeafletManager.giant = !response.contains("The Giant himself");
+        this.giant = !response.contains("The Giant himself");
         break;
 
       default:
@@ -338,28 +343,28 @@ public abstract class LeafletManager {
     }
   }
 
-  private static void parseMantelpiece(final String response) {
+  private void parseMantelpiece(final String response) {
     if (response.contains("brass bowling trophy")) {
       // "A brass bowling trophy sits on the mantelpiece."
-      LeafletManager.magic = null;
+      this.magic = null;
     } else if (response.contains("carved driftwood bird")) {
       // "A carved driftwood bird sits on the mantelpiece."
-      LeafletManager.magic = "plover";
+      this.magic = "plover";
     } else if (response.contains("white house")) {
       // "A ceramic model of a small white house sits on the mantelpiece."
-      LeafletManager.magic = "xyzzy";
+      this.magic = "xyzzy";
     } else if (response.contains("brick building")) {
       // "A ceramic model of a brick building sits on the mantelpiece."
-      LeafletManager.magic = "plugh";
+      this.magic = "plugh";
     } else if (response.contains("model ship")) {
       // "A model ship inside a bottle sits on the mantelpiece."
-      LeafletManager.magic = "yoho";
+      this.magic = "yoho";
     }
   }
 
-  private static void parseMagic(final String response) {
+  private void parseMagic(final String response) {
     // Bail if we didn't invoke a magic word.
-    if (LeafletManager.magic == null) {
+    if (this.magic == null) {
       return;
     }
 
@@ -373,54 +378,54 @@ public abstract class LeafletManager {
         response.contains("nothing happens")) {
       // "You chant the magic word, and nothing happens. You
       // hear thunder rumbling in the distance..."
-      LeafletManager.magic = null;
+      this.magic = null;
     }
   }
 
-  private static void getLeaflet() {
+  private void getLeaflet() {
     // Can't go back
-    if (LeafletManager.location > LeafletManager.BANK) {
+    if (this.location > LeafletManager.BANK) {
       return;
     }
 
-    if (LeafletManager.leaflet) {
+    if (this.leaflet) {
       return;
     }
 
     KoLmafia.updateDisplay("Retrieving mail...");
 
-    LeafletManager.goTo(LeafletManager.FIELD);
+    this.goTo(LeafletManager.FIELD);
 
     // We can't tell if the mailbox is already open. But, there's
     // no harm in opening it twice.
-    LeafletManager.executeCommand("open mailbox");
-    LeafletManager.executeCommand("take leaflet");
-    LeafletManager.leaflet = true;
+    this.executeCommand("open mailbox");
+    this.executeCommand("take leaflet");
+    this.leaflet = true;
   }
 
-  private static void openChest() {
+  private void openChest() {
     // Can't go back
-    if (LeafletManager.location > LeafletManager.BANK) {
+    if (this.location > LeafletManager.BANK) {
       return;
     }
 
-    if (LeafletManager.chest) {
+    if (this.chest) {
       return;
     }
 
     KoLmafia.updateDisplay("Looking for treasure...");
 
-    LeafletManager.goTo(LeafletManager.CAVE);
-    LeafletManager.killSerpent();
+    this.goTo(LeafletManager.CAVE);
+    this.killSerpent();
 
-    if (!LeafletManager.chest) {
-      LeafletManager.executeCommand("open chest");
+    if (!this.chest) {
+      this.executeCommand("open chest");
     }
   }
 
-  private static void robHole() {
+  private void robHole() {
     // Can't go back
-    if (LeafletManager.location > LeafletManager.BANK) {
+    if (this.location > LeafletManager.BANK) {
       return;
     }
 
@@ -428,30 +433,30 @@ public abstract class LeafletManager {
 
     // We can't tell if we've already done this. But, there's no
     // harm in doing it twice.
-    LeafletManager.goTo(LeafletManager.CAVE);
-    LeafletManager.executeCommand("look behind chest");
-    LeafletManager.executeCommand("look in hole");
+    this.goTo(LeafletManager.CAVE);
+    this.executeCommand("look behind chest");
+    this.executeCommand("look in hole");
   }
 
   // Returns true if should proceed, false if should stop now
-  private static boolean invokeMagic(boolean invokeMagic) {
+  private boolean invokeMagic(boolean invokeMagic) {
     // Can't go back
-    if (LeafletManager.location > LeafletManager.BANK) {
+    if (this.location > LeafletManager.BANK) {
       return true;
     }
 
-    if (LeafletManager.trophy) {
+    if (this.trophy) {
       return true;
     }
 
     KoLmafia.updateDisplay("Looking for knick-knacks...");
 
-    LeafletManager.goTo(LeafletManager.HOUSE);
-    LeafletManager.parseMantelpiece(LeafletManager.executeCommand("examine fireplace"));
+    this.goTo(LeafletManager.HOUSE);
+    this.parseMantelpiece(this.executeCommand("examine fireplace"));
 
-    if (LeafletManager.magic == null) {
-      LeafletManager.executeCommand("take trophy");
-      LeafletManager.trophy = true;
+    if (this.magic == null) {
+      this.executeCommand("take trophy");
+      this.trophy = true;
       return true;
     }
 
@@ -459,82 +464,82 @@ public abstract class LeafletManager {
       return false;
     }
 
-    LeafletManager.parseMagic(LeafletManager.executeCommand(LeafletManager.magic));
+    this.parseMagic(this.executeCommand(this.magic));
     return true;
   }
 
-  private static void getRing() {
-    if (LeafletManager.ring) {
+  private void getRing() {
+    if (this.ring) {
       return;
     }
 
-    if (LeafletManager.location < LeafletManager.BOTTOM) {
-      LeafletManager.goTo(LeafletManager.BOTTOM);
+    if (this.location < LeafletManager.BOTTOM) {
+      this.goTo(LeafletManager.BOTTOM);
     }
 
     KoLmafia.updateDisplay("Finding the giant...");
-    LeafletManager.getScroll();
+    this.getScroll();
 
-    if (LeafletManager.parchment && !KoLCharacter.hasSkill(SkillPool.CLEESH)) {
-      LeafletManager.executeCommand("GNUSTO CLEESH");
+    if (this.parchment && !KoLCharacter.hasSkill(SkillPool.CLEESH)) {
+      this.executeCommand("GNUSTO CLEESH");
       ResponseTextParser.learnSkill("CLEESH");
-      LeafletManager.parchment = false;
-      LeafletManager.scroll = false;
+      this.parchment = false;
+      this.scroll = false;
     }
 
-    LeafletManager.goTo(LeafletManager.TABLE);
+    this.goTo(LeafletManager.TABLE);
 
-    if (!LeafletManager.giant) {
-      LeafletManager.executeCommand("CLEESH giant");
+    if (!this.giant) {
+      this.executeCommand("CLEESH giant");
     }
 
-    LeafletManager.executeCommand("take ring");
-    LeafletManager.ring = true;
+    this.executeCommand("take ring");
+    this.ring = true;
   }
 
-  private static void getScroll() {
-    if (LeafletManager.scroll) {
+  private void getScroll() {
+    if (this.scroll) {
       return;
     }
 
-    LeafletManager.goTo(LeafletManager.TREE);
+    this.goTo(LeafletManager.TREE);
 
     // If it's not in the bowl of petunias, we've gotten it and memorized it
-    if (LeafletManager.petunias) {
+    if (this.petunias) {
       return;
     }
 
-    LeafletManager.getRuby();
-    LeafletManager.goTo(LeafletManager.TREE);
-    LeafletManager.executeCommand("throw ruby at petunias");
-    LeafletManager.ruby = false;
-    LeafletManager.executeCommand("read scroll");
+    this.getRuby();
+    this.goTo(LeafletManager.TREE);
+    this.executeCommand("throw ruby at petunias");
+    this.ruby = false;
+    this.executeCommand("read scroll");
   }
 
-  private static void getRuby() {
-    if (LeafletManager.ruby) {
+  private void getRuby() {
+    if (this.ruby) {
       return;
     }
 
-    LeafletManager.goTo(LeafletManager.TREE);
-    if (!LeafletManager.roadrunner) {
-      if (!LeafletManager.egg) {
-        LeafletManager.executeCommand("take egg");
+    this.goTo(LeafletManager.TREE);
+    if (!this.roadrunner) {
+      if (!this.egg) {
+        this.executeCommand("take egg");
       }
-      LeafletManager.executeCommand("throw egg at roadrunner");
-      LeafletManager.egg = false;
+      this.executeCommand("throw egg at roadrunner");
+      this.egg = false;
     }
 
-    LeafletManager.goTo(LeafletManager.BOTTOM);
-    LeafletManager.executeCommand("move leaves");
-    LeafletManager.ruby = true;
+    this.goTo(LeafletManager.BOTTOM);
+    this.executeCommand("move leaves");
+    this.ruby = true;
   }
 
-  private static void goTo(final int destination) {
+  private void goTo(final int destination) {
     // If you've already reached your destination,
     // you do not need to move.
 
-    if (LeafletManager.location == destination) {
+    if (this.location == destination) {
       return;
     }
 
@@ -543,16 +548,16 @@ public abstract class LeafletManager {
 
     switch (destination) {
       case HOUSE:
-        switch (LeafletManager.location) {
+        switch (this.location) {
           case BANK:
           case PATH:
           case CLEARING:
           case CAVE:
-            LeafletManager.goTo(LeafletManager.FIELD);
+            this.goTo(LeafletManager.FIELD);
           // Fall through
           case FIELD:
-            LeafletManager.openDoor();
-            LeafletManager.executeCommand("east");
+            this.openDoor();
+            this.executeCommand("east");
             break;
           default:
             break;
@@ -561,19 +566,19 @@ public abstract class LeafletManager {
         break;
 
       case FIELD:
-        switch (LeafletManager.location) {
+        switch (this.location) {
           case HOUSE:
-            LeafletManager.executeCommand("west");
+            this.executeCommand("west");
             break;
           case CLEARING:
           case CAVE:
-            LeafletManager.goTo(LeafletManager.PATH);
+            this.goTo(LeafletManager.PATH);
           // Fall through
           case PATH:
-            LeafletManager.executeCommand("south");
+            this.executeCommand("south");
             break;
           case BANK:
-            LeafletManager.executeCommand("north");
+            this.executeCommand("north");
             break;
           default:
             break;
@@ -582,19 +587,19 @@ public abstract class LeafletManager {
         break;
 
       case PATH:
-        switch (LeafletManager.location) {
+        switch (this.location) {
           case HOUSE:
           case BANK:
-            LeafletManager.goTo(LeafletManager.FIELD);
+            this.goTo(LeafletManager.FIELD);
           // Fall through
           case FIELD:
-            LeafletManager.executeCommand("north");
+            this.executeCommand("north");
             break;
           case CLEARING:
-            LeafletManager.executeCommand("east");
+            this.executeCommand("east");
             break;
           case CAVE:
-            LeafletManager.executeCommand("south");
+            this.executeCommand("south");
             break;
           default:
             break;
@@ -603,181 +608,181 @@ public abstract class LeafletManager {
         break;
 
       case CLEARING:
-        LeafletManager.cutHedge();
-        LeafletManager.goTo(LeafletManager.PATH);
-        LeafletManager.executeCommand("west");
+        this.cutHedge();
+        this.goTo(LeafletManager.PATH);
+        this.executeCommand("west");
         break;
 
       case CAVE:
-        LeafletManager.getTorch();
-        LeafletManager.goTo(LeafletManager.PATH);
-        LeafletManager.executeCommand("north");
+        this.getTorch();
+        this.goTo(LeafletManager.PATH);
+        this.executeCommand("north");
         break;
 
       case BANK:
-        LeafletManager.wearBoots();
-        LeafletManager.goTo(LeafletManager.FIELD);
-        LeafletManager.executeCommand("south");
+        this.wearBoots();
+        this.goTo(LeafletManager.FIELD);
+        this.executeCommand("south");
         break;
 
       // From here on we've entered the maze and can't go back
       case FOREST:
 
         // No return
-        if (LeafletManager.location > LeafletManager.FOREST) {
+        if (this.location > LeafletManager.FOREST) {
           return;
         }
-        LeafletManager.goTo(LeafletManager.BANK);
-        LeafletManager.executeCommand("south");
-        LeafletManager.executeCommand("south");
+        this.goTo(LeafletManager.BANK);
+        this.executeCommand("south");
+        this.executeCommand("south");
         break;
 
       case BOTTOM:
-        switch (LeafletManager.location) {
+        switch (this.location) {
           default:
-            LeafletManager.goTo(LeafletManager.FOREST);
+            this.goTo(LeafletManager.FOREST);
           // Fall through
           case FOREST:
             // Stumble around until we get out
             KoLmafia.updateDisplay("Navigating the forest...");
-            while (LeafletManager.exit != null) {
-              LeafletManager.executeCommand(LeafletManager.exit);
+            while (this.exit != null) {
+              this.executeCommand(this.exit);
             }
             break;
           case TABLE:
-            LeafletManager.goTo(LeafletManager.TREE);
+            this.goTo(LeafletManager.TREE);
           // Fall through
           case TREE:
-            LeafletManager.executeCommand("down");
+            this.executeCommand("down");
             break;
         }
 
         break;
 
       case TREE:
-        switch (LeafletManager.location) {
-          case BOTTOM -> LeafletManager.executeCommand("up");
-          case TABLE -> LeafletManager.executeCommand("down");
+        switch (this.location) {
+          case BOTTOM -> this.executeCommand("up");
+          case TABLE -> this.executeCommand("down");
         }
 
         break;
 
       case TABLE:
-        LeafletManager.goTo(LeafletManager.TREE);
-        LeafletManager.executeCommand("up");
+        this.goTo(LeafletManager.TREE);
+        this.executeCommand("up");
         break;
     }
   }
 
-  private static void getSword() {
-    if (LeafletManager.sword) {
+  private void getSword() {
+    if (this.sword) {
       return;
     }
 
-    LeafletManager.goTo(LeafletManager.HOUSE);
-    LeafletManager.executeCommand("take sword");
-    LeafletManager.sword = true;
+    this.goTo(LeafletManager.HOUSE);
+    this.executeCommand("take sword");
+    this.sword = true;
   }
 
-  private static void getStick() {
-    if (LeafletManager.stick || LeafletManager.torch) {
+  private void getStick() {
+    if (this.stick || this.torch) {
       return;
     }
 
-    LeafletManager.goTo(LeafletManager.PATH);
-    LeafletManager.executeCommand("take stick");
-    LeafletManager.stick = true;
+    this.goTo(LeafletManager.PATH);
+    this.executeCommand("take stick");
+    this.stick = true;
   }
 
-  private static void cutHedge() {
-    if (LeafletManager.hedge) {
+  private void cutHedge() {
+    if (this.hedge) {
       return;
     }
 
-    LeafletManager.getSword();
-    LeafletManager.goTo(LeafletManager.PATH);
+    this.getSword();
+    this.goTo(LeafletManager.PATH);
 
-    if (!LeafletManager.hedge) {
-      LeafletManager.executeCommand("cut hedge");
-    }
-  }
-
-  private static void openDoor() {
-    if (LeafletManager.door) {
-      return;
-    }
-
-    LeafletManager.goTo(LeafletManager.FIELD);
-
-    if (!LeafletManager.door) {
-      LeafletManager.executeCommand("open door");
+    if (!this.hedge) {
+      this.executeCommand("cut hedge");
     }
   }
 
-  private static void getTorch() {
-    if (LeafletManager.torch) {
+  private void openDoor() {
+    if (this.door) {
       return;
     }
 
-    LeafletManager.cutHedge();
+    this.goTo(LeafletManager.FIELD);
 
-    if (!LeafletManager.stick) {
-      LeafletManager.getStick();
-    }
-
-    LeafletManager.goTo(LeafletManager.CLEARING);
-    LeafletManager.executeCommand("light stick");
-    LeafletManager.torch = true;
-  }
-
-  private static void killSerpent() {
-    if (LeafletManager.serpent) {
-      return;
-    }
-
-    LeafletManager.goTo(LeafletManager.CAVE);
-
-    if (!LeafletManager.serpent) {
-      LeafletManager.executeCommand("kill serpent");
+    if (!this.door) {
+      this.executeCommand("open door");
     }
   }
 
-  private static void wearBoots() {
-    if (LeafletManager.wornboots) {
+  private void getTorch() {
+    if (this.torch) {
       return;
     }
 
-    LeafletManager.getBoots();
-    LeafletManager.executeCommand("wear boots");
-    LeafletManager.wornboots = true;
+    this.cutHedge();
+
+    if (!this.stick) {
+      this.getStick();
+    }
+
+    this.goTo(LeafletManager.CLEARING);
+    this.executeCommand("light stick");
+    this.torch = true;
   }
 
-  private static void getBoots() {
-    if (LeafletManager.boots) {
+  private void killSerpent() {
+    if (this.serpent) {
       return;
     }
 
-    LeafletManager.lightFire();
-    LeafletManager.executeCommand("take boots");
-    LeafletManager.boots = true;
+    this.goTo(LeafletManager.CAVE);
+
+    if (!this.serpent) {
+      this.executeCommand("kill serpent");
+    }
   }
 
-  private static void lightFire() {
-    LeafletManager.getTorch();
-    LeafletManager.goTo(LeafletManager.HOUSE);
-
-    if (LeafletManager.fireplace) {
+  private void wearBoots() {
+    if (this.wornboots) {
       return;
     }
 
-    if (!LeafletManager.parchment) {
-      LeafletManager.executeCommand("examine fireplace");
-      LeafletManager.executeCommand("examine tinder");
-      LeafletManager.parchment = true;
+    this.getBoots();
+    this.executeCommand("wear boots");
+    this.wornboots = true;
+  }
+
+  private void getBoots() {
+    if (this.boots) {
+      return;
     }
 
-    LeafletManager.executeCommand("light fireplace");
-    LeafletManager.fireplace = true;
+    this.lightFire();
+    this.executeCommand("take boots");
+    this.boots = true;
+  }
+
+  private void lightFire() {
+    this.getTorch();
+    this.goTo(LeafletManager.HOUSE);
+
+    if (this.fireplace) {
+      return;
+    }
+
+    if (!this.parchment) {
+      this.executeCommand("examine fireplace");
+      this.executeCommand("examine tinder");
+      this.parchment = true;
+    }
+
+    this.executeCommand("light fireplace");
+    this.fireplace = true;
   }
 
   private static class LeafletException extends RuntimeException {
