@@ -18,6 +18,7 @@ import net.sourceforge.kolmafia.AdventureResult;
 import net.sourceforge.kolmafia.AscensionClass;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.PastaThrallData;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.StaticEntity;
@@ -86,8 +87,15 @@ public class SkillDatabase {
   private static final Map<Integer, SkillData> skillDataById = new TreeMap<>();
   private static final Map<String, int[]> skillIdSetByName = new TreeMap<>();
   private static final Map<Category, List<String>> skillsByCategory = new EnumMap<>(Category.class);
+
   // Per-user data. Needs to be reset when log in as a new user.
-  private static final Map<Integer, Integer> castsById = new HashMap<>();
+  public static class State {
+    private final Map<Integer, Integer> castsById = new HashMap<>();
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().skillDatabase;
+  }
 
   public enum Category {
     UNKNOWN("unknown"),
@@ -256,10 +264,6 @@ public class SkillDatabase {
         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
   }
 
-  public static void resetCasts() {
-    SkillDatabase.castsById.clear();
-  }
-
   private static void addIdToName(String canonicalName, int skillId) {
     int[] idSet = SkillDatabase.skillIdSetByName.get(canonicalName);
     int[] newSet;
@@ -312,7 +316,7 @@ public class SkillDatabase {
 
     SkillDatabase.skillsByCategory.get(category).add(name);
 
-    SkillDatabase.castsById.put(skillId, 0);
+    state().castsById.put(skillId, 0);
   }
 
   public static final SkillData getSkillData(final int skillId) {
@@ -1660,12 +1664,12 @@ public class SkillDatabase {
 
   /** Method that is called when we need to update the number of casts for a given skill. */
   public static void registerCasts(int skillId, int count) {
-    Integer oldCasts = SkillDatabase.castsById.get(skillId);
+    Integer oldCasts = state().castsById.get(skillId);
     if (oldCasts == null) {
       oldCasts = 0;
     }
     int newCasts = oldCasts + count;
-    SkillDatabase.castsById.put(skillId, newCasts);
+    state().castsById.put(skillId, newCasts);
   }
 
   public static String skillString(
@@ -1773,7 +1777,7 @@ public class SkillDatabase {
    * Utility method used to get the number of times a skill has been cast in the current session.
    */
   public static int getCasts(int skillId) {
-    Integer casts = SkillDatabase.castsById.get(skillId);
+    Integer casts = state().castsById.get(skillId);
 
     if (casts == null) {
       return 0;

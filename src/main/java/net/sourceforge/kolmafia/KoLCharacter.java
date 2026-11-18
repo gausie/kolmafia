@@ -470,7 +470,6 @@ public abstract class KoLCharacter {
     EquipmentManager.resetCustomOutfits();
     GearChangePanel.clearFamiliarList();
     InventoryManager.resetInventory();
-    SkillDatabase.resetCasts();
     SpecialOutfit.forgetCheckpoints();
     StorageRequest.resetRoninStoragePulls();
     VolcanoMazeManager.reset();
