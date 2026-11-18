@@ -161,10 +161,17 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
   private String stringForm;
 
   public static final VYKEACompanionData NO_COMPANION = new VYKEACompanionData();
-  public static VYKEACompanionData currentCompanion = VYKEACompanionData.NO_COMPANION;
+
+  public static class State {
+    private VYKEACompanionData currentCompanion = VYKEACompanionData.NO_COMPANION;
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().vykeaCompanionData;
+  }
 
   public static void initialize(final boolean loadSettings) {
-    VYKEACompanionData.currentCompanion = VYKEACompanionData.NO_COMPANION;
+    state().currentCompanion = VYKEACompanionData.NO_COMPANION;
     if (loadSettings) {
       VYKEACompanionData.settingsToVYKEACompanion();
     }
@@ -172,7 +179,7 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
 
   private static void setVYKEACompanion(
       final VYKEACompanionData companion, final boolean setSettings) {
-    VYKEACompanionData.currentCompanion = companion;
+    state().currentCompanion = companion;
 
     if (setSettings) {
       Preferences.setString("_VYKEACompanionName", companion.name);
@@ -183,7 +190,7 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
   }
 
   public static VYKEACompanionData currentCompanion() {
-    return VYKEACompanionData.currentCompanion;
+    return state().currentCompanion;
   }
 
   public VYKEACompanionData() {
@@ -334,7 +341,7 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
   public static void parseCharpaneCompanion(final String string) {
     // Once you have created a companion today, you can't change it.
     // Don't waste time parsing it.
-    if (VYKEACompanionData.currentCompanion != VYKEACompanionData.NO_COMPANION) {
+    if (state().currentCompanion != VYKEACompanionData.NO_COMPANION) {
       return;
     }
 
