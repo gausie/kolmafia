@@ -466,7 +466,6 @@ public abstract class KoLCharacter {
 
     CrystalBallManager.reset();
     DisplayCaseManager.clearCache();
-    DwarfFactoryRequest.reset();
     EquipmentManager.resetEquipment();
     EquipmentManager.resetCustomOutfits();
     GearChangePanel.clearFamiliarList();

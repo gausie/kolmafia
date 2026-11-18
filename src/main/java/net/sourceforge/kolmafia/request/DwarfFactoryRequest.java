@@ -1,6 +1,7 @@
 package net.sourceforge.kolmafia.request;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -53,20 +54,24 @@ public class DwarfFactoryRequest extends GenericRequest {
         ItemPool.MINERS_HELMET, ItemPool.MINERS_PANTS, ItemPool.MATTOCK,
       };
 
-  private static DwarfNumberTranslator digits = null;
-  private static final int[] hopperCount = new int[4];
+  public static class State {
+    private DwarfNumberTranslator digits = null;
+    private final int[] hopperCount = {-1, -1, -1, -1};
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().dwarfFactoryRequest;
+  }
+
   private static final int[] inventoryCount = new int[4];
 
   public static void reset() {
-    DwarfFactoryRequest.digits = null;
-    DwarfFactoryRequest.hopperCount[0] = -1;
-    DwarfFactoryRequest.hopperCount[1] = -1;
-    DwarfFactoryRequest.hopperCount[2] = -1;
-    DwarfFactoryRequest.hopperCount[3] = -1;
+    state().digits = null;
+    Arrays.fill(state().hopperCount, -1);
   }
 
   public static boolean valid() {
-    return DwarfFactoryRequest.digits != null && DwarfFactoryRequest.digits.valid();
+    return state().digits != null && state().digits.valid();
   }
 
   public DwarfFactoryRequest() {
@@ -139,10 +144,10 @@ public class DwarfFactoryRequest extends GenericRequest {
   }
 
   public static void clearHoppers() {
-    DwarfFactoryRequest.hopperCount[0] = 0;
-    DwarfFactoryRequest.hopperCount[1] = 0;
-    DwarfFactoryRequest.hopperCount[2] = 0;
-    DwarfFactoryRequest.hopperCount[3] = 0;
+    state().hopperCount[0] = 0;
+    state().hopperCount[1] = 0;
+    state().hopperCount[2] = 0;
+    state().hopperCount[3] = 0;
   }
 
   public static final void decorate(final String urlString, final StringBuffer buffer) {
@@ -361,7 +366,7 @@ public class DwarfFactoryRequest extends GenericRequest {
 
     // See how much ore is currently in the hopper
     if (responseText.contains("It is currently empty")) {
-      hopperCount[hopper - 1] = 0;
+      state().hopperCount[hopper - 1] = 0;
       return;
     }
 
@@ -371,7 +376,7 @@ public class DwarfFactoryRequest extends GenericRequest {
     }
 
     int count = StringUtilities.parseInt(matcher.group(1));
-    hopperCount[hopper - 1] = count;
+    state().hopperCount[hopper - 1] = count;
   }
 
   public static void setOreRune(final String rune) {
@@ -464,23 +469,23 @@ public class DwarfFactoryRequest extends GenericRequest {
   }
 
   private static void setDigits() {
-    if (DwarfFactoryRequest.digits == null) {
+    if (state().digits == null) {
       return;
     }
-    String digits = DwarfFactoryRequest.digits.digitString();
+    String digits = state().digits.digitString();
     Preferences.setString("lastDwarfDigitRunes", digits);
   }
 
   public static void setDigits(String digits) {
     Preferences.setString("lastDwarfDigitRunes", digits);
-    DwarfFactoryRequest.digits = new DwarfNumberTranslator(digits);
+    state().digits = new DwarfNumberTranslator(digits);
   }
 
   public static int parseNumber(final String runes) {
-    if (DwarfFactoryRequest.digits == null) {
-      DwarfFactoryRequest.digits = new DwarfNumberTranslator();
+    if (state().digits == null) {
+      state().digits = new DwarfNumberTranslator();
     }
-    return DwarfFactoryRequest.digits.parseNumber(runes);
+    return state().digits.parseNumber(runes);
   }
 
   public static int parseNumber(final String runes, final String digits) {
@@ -761,7 +766,7 @@ public class DwarfFactoryRequest extends GenericRequest {
   }
 
   public static void checkHopper(final int hopper, final boolean use, final StringBuffer output) {
-    if (!use || DwarfFactoryRequest.hopperCount[hopper - 1] != -1) {
+    if (!use || state().hopperCount[hopper - 1] != -1) {
       return;
     }
 
@@ -784,12 +789,12 @@ public class DwarfFactoryRequest extends GenericRequest {
   public static void solve() {
     // If we don't currently have a digit translator, create one
     // from the preference
-    if (DwarfFactoryRequest.digits == null) {
-      DwarfFactoryRequest.digits = new DwarfNumberTranslator();
+    if (state().digits == null) {
+      state().digits = new DwarfNumberTranslator();
     }
 
     // If it's valid, we're golden
-    if (DwarfFactoryRequest.digits.valid()) {
+    if (state().digits.valid()) {
       return;
     }
 
@@ -798,27 +803,27 @@ public class DwarfFactoryRequest extends GenericRequest {
     // Step 0: get the unlaminated numbers
     String[] unlaminated = getUnlaminatedNumbers();
     for (String s : unlaminated) {
-      DwarfFactoryRequest.digits.addNumber(s);
+      state().digits.addNumber(s);
     }
 
     // Step 1: try to deduce what we can from the laminated items
     String[] laminated = getLaminatedNumbers();
     for (String s : laminated) {
-      DwarfFactoryRequest.digits.addNumber(s);
+      state().digits.addNumber(s);
     }
-    DwarfFactoryRequest.digits.analyzeNumbers();
+    state().digits.analyzeNumbers();
 
     // Step 2: iterate over saved dice rules, deducing what we can
     String[] rolls = DwarfFactoryRequest.getDiceRolls();
     for (String roll : rolls) {
-      DwarfFactoryRequest.digits.addRoll(roll);
+      state().digits.addRoll(roll);
     }
-    DwarfFactoryRequest.digits.analyzeRolls();
+    state().digits.analyzeRolls();
 
     // Save the current digit string, complete or not
     DwarfFactoryRequest.setDigits();
 
-    if (DwarfFactoryRequest.digits.valid()) {
+    if (state().digits.valid()) {
       KoLmafia.updateDisplay("Dwarf digit code solved!");
     } else {
       RequestLogger.printLine("Unable to solve digit code. Get more data!");
@@ -891,10 +896,10 @@ public class DwarfFactoryRequest extends GenericRequest {
 
   public static void report() {
     DwarfFactoryRequest.solve();
-    if (DwarfFactoryRequest.digits == null) {
+    if (state().digits == null) {
       return;
     }
-    DwarfFactoryRequest.report(DwarfFactoryRequest.digits);
+    DwarfFactoryRequest.report(state().digits);
   }
 
   public static void report(final String digits) {
@@ -1911,13 +1916,13 @@ public class DwarfFactoryRequest extends GenericRequest {
       if (hopper < 0 || hopper > 3) {
         return "";
       }
-      String hcount = String.valueOf(DwarfFactoryRequest.hopperCount[hopper]);
+      String hcount = String.valueOf(state().hopperCount[hopper]);
       String icount = String.valueOf(DwarfFactoryRequest.inventoryCount[hopper]);
       return hcount + " (H)/" + icount + " (I)";
     }
 
     public int getOreOnHand(final int hopper) {
-      int hcount = DwarfFactoryRequest.hopperCount[hopper];
+      int hcount = state().hopperCount[hopper];
       int icount = DwarfFactoryRequest.inventoryCount[hopper];
       return hcount + icount;
     }
