@@ -6,6 +6,7 @@ import net.sourceforge.kolmafia.AdventureResult;
 import net.sourceforge.kolmafia.CoinmasterData;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.combat.MonsterStatusTracker;
@@ -63,19 +64,6 @@ public class IslandManager {
           "(?:The last time I saw my|muttering something about a(?: pair of)?) (.*?)(?:, it was|, they were| and) (.*?)[.<]",
           Pattern.DOTALL);
 
-  // Data about current fight
-  private static boolean fratboy = false;
-  private static int lastFratboysDefeated = 0;
-  private static int lastHippiesDefeated = 0;
-
-  private static int fratboyImage = 0;
-  private static int fratboyMin = 0;
-  private static int fratboyMax = 0;
-
-  private static int hippyImage = 0;
-  private static int hippyMin = 0;
-  private static int hippyMax = 0;
-
   public enum Quest {
     NONE,
     JUNKYARD,
@@ -116,7 +104,26 @@ public class IslandManager {
     }
   }
 
-  private static Quest quest = Quest.NONE;
+  public static class State {
+    // Data about current fight
+    private boolean fratboy = false;
+    private int lastFratboysDefeated = 0;
+    private int lastHippiesDefeated = 0;
+
+    private int fratboyImage = 0;
+    private int fratboyMin = 0;
+    private int fratboyMax = 0;
+
+    private int hippyImage = 0;
+    private int hippyMin = 0;
+    private int hippyMax = 0;
+
+    private Quest quest = Quest.NONE;
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().islandManager;
+  }
 
   // Crowther spaded how many kills it takes to display an image in:
   // http://jick-nerfed.us/forums/viewtopic.php?p=58270#58270
@@ -158,15 +165,15 @@ public class IslandManager {
   };
 
   public static final boolean fratboy() {
-    return IslandManager.fratboy;
+    return state().fratboy;
   }
 
   public static final int lastFratboysDefeated() {
-    return IslandManager.lastFratboysDefeated;
+    return state().lastFratboysDefeated;
   }
 
   public static final int lastHippiesDefeated() {
-    return IslandManager.lastHippiesDefeated;
+    return state().lastHippiesDefeated;
   }
 
   public static final int fratboysDefeated() {
@@ -194,16 +201,16 @@ public class IslandManager {
           IslandManager.sideSummary(
               side,
               Preferences.getInteger("fratboysDefeated"),
-              IslandManager.fratboyImage,
-              IslandManager.fratboyMin,
-              IslandManager.fratboyMax);
+              state().fratboyImage,
+              state().fratboyMin,
+              state().fratboyMax);
       case "hippies" ->
           IslandManager.sideSummary(
               side,
               Preferences.getInteger("hippiesDefeated"),
-              IslandManager.hippyImage,
-              IslandManager.hippyMin,
-              IslandManager.hippyMax);
+              state().hippyImage,
+              state().hippyMin,
+              state().hippyMax);
       default -> "";
     };
   }
@@ -763,7 +770,7 @@ public class IslandManager {
     int delta = current - last;
     String side;
 
-    if (IslandManager.fratboy) {
+    if (state().fratboy) {
       side = delta == 1 ? "frat boy" : "frat boys";
     } else {
       side = delta == 1 ? "hippy" : "hippies";
@@ -786,7 +793,7 @@ public class IslandManager {
     }
 
     final String[] areas =
-        IslandManager.fratboy ? IslandManager.HIPPY_AREA_UNLOCK : IslandManager.FRATBOY_AREA_UNLOCK;
+        state().fratboy ? IslandManager.HIPPY_AREA_UNLOCK : IslandManager.FRATBOY_AREA_UNLOCK;
     for (int i = 0; i < IslandManager.AREA_UNLOCK.length; ++i) {
       int threshold = IslandManager.AREA_UNLOCK[i];
       if (last < threshold && current >= threshold) {
@@ -823,8 +830,7 @@ public class IslandManager {
       return null;
     }
 
-    final String[] heroes =
-        IslandManager.fratboy ? IslandManager.FRATBOY_HERO : IslandManager.HIPPY_HERO;
+    final String[] heroes = state().fratboy ? IslandManager.FRATBOY_HERO : IslandManager.HIPPY_HERO;
 
     for (int i = 0; i < IslandManager.HERO_UNLOCK.length; ++i) {
       int threshold = IslandManager.HERO_UNLOCK[i];
@@ -921,21 +927,20 @@ public class IslandManager {
 
     // Decide whether we defeated a hippy or a fratboy warrior
     if (IslandManager.isFratboyBattlefieldMonster(monster)) {
-      IslandManager.fratboy = false;
+      state().fratboy = false;
     } else if (IslandManager.isHippyBattlefieldMonster(monster)) {
-      IslandManager.fratboy = true;
+      state().fratboy = true;
     } else {
       // Known but unexpected monster on battlefield.
       RequestLogger.updateSessionLog("Unexpected monster found on battlefield: " + monsterName);
       return;
     }
 
-    IslandManager.lastFratboysDefeated = Preferences.getInteger("fratboysDefeated");
-    IslandManager.lastHippiesDefeated = Preferences.getInteger("hippiesDefeated");
+    state().lastFratboysDefeated = Preferences.getInteger("fratboysDefeated");
+    state().lastHippiesDefeated = Preferences.getInteger("hippiesDefeated");
 
     // Figure out how many enemies were defeated
-    String[][] table =
-        IslandManager.fratboy ? IslandManager.FRAT_MESSAGES : IslandManager.HIPPY_MESSAGES;
+    String[][] table = state().fratboy ? IslandManager.FRAT_MESSAGES : IslandManager.HIPPY_MESSAGES;
 
     int delta = 1;
     int test = 2;
@@ -962,11 +967,11 @@ public class IslandManager {
     int last;
     int current;
 
-    if (IslandManager.fratboy) {
-      last = IslandManager.lastFratboysDefeated;
+    if (state().fratboy) {
+      last = state().lastFratboysDefeated;
       current = Preferences.increment("fratboysDefeated", delta, max, false);
     } else {
-      last = IslandManager.lastHippiesDefeated;
+      last = state().lastHippiesDefeated;
       current = Preferences.increment("hippiesDefeated", delta, max, false);
     }
 
@@ -1005,9 +1010,9 @@ public class IslandManager {
     IslandManager.parseBattlefield(responseText);
 
     // Deduce things about quests
-    IslandManager.quest = IslandManager.parseQuest(location);
+    state().quest = IslandManager.parseQuest(location);
 
-    switch (IslandManager.quest) {
+    switch (state().quest) {
       case ARENA -> IslandManager.parseArena(responseText);
       case JUNKYARD -> IslandManager.parseJunkyard(responseText);
       case ORCHARD -> IslandManager.parseOrchard(responseText);
@@ -1056,40 +1061,40 @@ public class IslandManager {
       return;
     }
 
-    IslandManager.fratboyImage = StringUtilities.parseInt(matcher.group(1));
-    IslandManager.hippyImage = StringUtilities.parseInt(matcher.group(2));
+    state().fratboyImage = StringUtilities.parseInt(matcher.group(1));
+    state().hippyImage = StringUtilities.parseInt(matcher.group(2));
 
-    if (IslandManager.fratboyImage >= 0 && IslandManager.fratboyImage <= 32) {
-      IslandManager.fratboyMin = IslandManager.IMAGES[IslandManager.fratboyImage];
-      if (IslandManager.fratboyMin == 1000) {
-        IslandManager.fratboyMax = 1000;
+    if (state().fratboyImage >= 0 && state().fratboyImage <= 32) {
+      state().fratboyMin = IslandManager.IMAGES[state().fratboyImage];
+      if (state().fratboyMin == 1000) {
+        state().fratboyMax = 1000;
       } else {
-        IslandManager.fratboyMax = IslandManager.IMAGES[IslandManager.fratboyImage + 1] - 1;
+        state().fratboyMax = IslandManager.IMAGES[state().fratboyImage + 1] - 1;
       }
     }
 
-    if (IslandManager.hippyImage >= 0 && IslandManager.hippyImage <= 32) {
-      IslandManager.hippyMin = IslandManager.IMAGES[IslandManager.hippyImage];
-      if (IslandManager.hippyMin == 1000) {
-        IslandManager.hippyMax = 1000;
+    if (state().hippyImage >= 0 && state().hippyImage <= 32) {
+      state().hippyMin = IslandManager.IMAGES[state().hippyImage];
+      if (state().hippyMin == 1000) {
+        state().hippyMax = 1000;
       } else {
-        IslandManager.hippyMax = IslandManager.IMAGES[IslandManager.hippyImage + 1] - 1;
+        state().hippyMax = IslandManager.IMAGES[state().hippyImage + 1] - 1;
       }
     }
 
     // Consistency check settings against map
     int currentFratboys = Preferences.getInteger("fratboysDefeated");
-    if (currentFratboys < IslandManager.fratboyMin) {
-      Preferences.setInteger("fratboysDefeated", IslandManager.fratboyMin);
-    } else if (currentFratboys > IslandManager.fratboyMax) {
-      Preferences.setInteger("fratboysDefeated", IslandManager.fratboyMax);
+    if (currentFratboys < state().fratboyMin) {
+      Preferences.setInteger("fratboysDefeated", state().fratboyMin);
+    } else if (currentFratboys > state().fratboyMax) {
+      Preferences.setInteger("fratboysDefeated", state().fratboyMax);
     }
 
     int currentHippies = Preferences.getInteger("hippiesDefeated");
-    if (currentHippies < IslandManager.hippyMin) {
-      Preferences.setInteger("hippiesDefeated", IslandManager.hippyMin);
-    } else if (currentHippies > IslandManager.hippyMax) {
-      Preferences.setInteger("hippiesDefeated", IslandManager.hippyMax);
+    if (currentHippies < state().hippyMin) {
+      Preferences.setInteger("hippiesDefeated", state().hippyMin);
+    } else if (currentHippies > state().hippyMax) {
+      Preferences.setInteger("hippiesDefeated", state().hippyMax);
     }
   }
 
@@ -1326,9 +1331,9 @@ public class IslandManager {
     IslandManager.deduceWinner(responseText);
 
     // Deduce things about quests
-    IslandManager.quest = IslandManager.parseQuest(location);
+    state().quest = IslandManager.parseQuest(location);
 
-    switch (IslandManager.quest) {
+    switch (state().quest) {
       case ARENA -> IslandManager.parseArena(responseText);
       case NUNS -> IslandManager.parseNunnery(responseText);
     }

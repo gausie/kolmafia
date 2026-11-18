@@ -9,6 +9,7 @@ import net.sourceforge.kolmafia.request.RelayRequest;
 import net.sourceforge.kolmafia.request.UntinkerRequest;
 import net.sourceforge.kolmafia.session.DvorakManager;
 import net.sourceforge.kolmafia.session.EquipmentManager;
+import net.sourceforge.kolmafia.session.IslandManager;
 import net.sourceforge.kolmafia.session.LocketManager;
 import net.sourceforge.kolmafia.session.ResultProcessor;
 import net.sourceforge.kolmafia.session.RumpleManager;
@@ -53,4 +54,5 @@ public class CharacterState {
   public final ArcadeRequest.State arcadeRequest = new ArcadeRequest.State();
   public final BasementRequest.State basementRequest = new BasementRequest.State();
   public final KoLAdventure.State kolAdventure = new KoLAdventure.State();
+  public final IslandManager.State islandManager = new IslandManager.State();
 }
