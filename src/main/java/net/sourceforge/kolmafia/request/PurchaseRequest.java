@@ -132,16 +132,16 @@ public abstract class PurchaseRequest extends GenericRequest
     buffer.append(this.item.getName());
     buffer.append(" (");
 
-    if (this.quantity == PurchaseRequest.MAX_QUANTITY) {
+    if (this.getQuantity() == PurchaseRequest.MAX_QUANTITY) {
       buffer.append("unlimited");
-    } else if (this.quantity < 0) {
+    } else if (this.getQuantity() < 0) {
       buffer.append("unknown");
     } else {
-      buffer.append(KoLConstants.COMMA_FORMAT.format(this.quantity));
+      buffer.append(KoLConstants.COMMA_FORMAT.format(this.getQuantity()));
 
-      if (this.limit < this.quantity) {
+      if (this.getLimit() < this.getQuantity()) {
         buffer.append(" limit ");
-        buffer.append(KoLConstants.COMMA_FORMAT.format(this.limit));
+        buffer.append(KoLConstants.COMMA_FORMAT.format(this.getLimit()));
       }
     }
 
@@ -166,11 +166,13 @@ public abstract class PurchaseRequest extends GenericRequest
   }
 
   public boolean canPurchase() {
-    return this.canPurchase && this.getAvailableMeat() >= this.getPrice();
+    return this.canPurchaseIgnoringMeat() && this.getAvailableMeat() >= this.getPrice();
   }
 
   public String color() {
-    return this.canPurchase && this.getAvailableMeat() >= this.getPrice() ? null : "gray";
+    return this.canPurchaseIgnoringMeat() && this.getAvailableMeat() >= this.getPrice()
+        ? null
+        : "gray";
   }
 
   public boolean canPurchaseIgnoringMeat() {
@@ -197,7 +199,7 @@ public abstract class PurchaseRequest extends GenericRequest
    */
   @Override
   public void run() {
-    if (this.limit < 1 || !this.canPurchase()) {
+    if (this.getLimit() < 1 || !this.canPurchase()) {
       return;
     }
 
@@ -212,7 +214,7 @@ public abstract class PurchaseRequest extends GenericRequest
 
     // Make sure we have enough Meat to buy what we want.
 
-    if (this.getAvailableMeat() < (long) this.limit * this.getPrice()) {
+    if (this.getAvailableMeat() < (long) this.getLimit() * this.getPrice()) {
       return;
     }
 
@@ -242,11 +244,11 @@ public abstract class PurchaseRequest extends GenericRequest
         "Purchasing "
             + this.item.getName()
             + " ("
-            + KoLConstants.COMMA_FORMAT.format(this.limit)
+            + KoLConstants.COMMA_FORMAT.format(this.getLimit())
             + " @ "
             + this.getPriceString()
-            + (this.limit > 1
-                ? " = " + KoLConstants.COMMA_FORMAT.format((long) this.limit * getPrice())
+            + (this.getLimit() > 1
+                ? " = " + KoLConstants.COMMA_FORMAT.format((long) this.getLimit() * getPrice())
                 : "")
             + ")"
             + shopName

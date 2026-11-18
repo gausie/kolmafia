@@ -229,7 +229,7 @@ public class NPCPurchaseRequest extends PurchaseRequest {
 
   @Override
   public void run() {
-    this.addFormField(this.quantityField, String.valueOf(this.limit));
+    this.addFormField(this.quantityField, String.valueOf(this.getLimit()));
 
     super.run();
   }
