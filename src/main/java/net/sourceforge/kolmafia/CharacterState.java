@@ -8,6 +8,7 @@ import net.sourceforge.kolmafia.request.UntinkerRequest;
 import net.sourceforge.kolmafia.session.EquipmentManager;
 import net.sourceforge.kolmafia.session.LocketManager;
 import net.sourceforge.kolmafia.session.ResultProcessor;
+import net.sourceforge.kolmafia.session.RumpleManager;
 import net.sourceforge.kolmafia.session.VolcanoMazeManager;
 import net.sourceforge.kolmafia.session.WumpusManager;
 
@@ -44,4 +45,5 @@ public class CharacterState {
   public final EquipmentManager.State equipmentManager = new EquipmentManager.State();
   public final UntinkerRequest.State untinkerRequest = new UntinkerRequest.State();
   public final NPCPurchaseRequest.State npcPurchaseRequest = new NPCPurchaseRequest.State();
+  public final RumpleManager.State rumpleManager = new RumpleManager.State();
 }

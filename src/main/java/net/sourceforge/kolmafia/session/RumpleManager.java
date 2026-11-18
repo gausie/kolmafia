@@ -2,6 +2,7 @@ package net.sourceforge.kolmafia.session;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.objectpool.ItemPool;
 import net.sourceforge.kolmafia.preferences.Preferences;
@@ -66,8 +67,6 @@ public abstract class RumpleManager {
   private static final String MOTHER = "the mother";
   private static final String BOTH = "both parents";
 
-  private static String parent = RumpleManager.NEITHER;
-
   private static final String NONE = "good nature";
   private static final String GREED = "inherent greed";
   private static final String GLUTTONY = "gluttony";
@@ -76,17 +75,22 @@ public abstract class RumpleManager {
   private static final String LUSTFULNESS = "lustfulness";
   private static final String VIOLENCE = "violent nature";
 
-  private static String sin = RumpleManager.NONE;
+  public static class State {
+    private String parent = RumpleManager.NEITHER;
+    private String sin = RumpleManager.NONE;
+    private final String[][] sins = new String[3][];
+    private Phase phase = Phase.CLOSED;
+  }
 
-  private static final String[][] sins = new String[3][];
+  private static State state() {
+    return KoLmafia.characterState().rumpleManager;
+  }
 
-  private enum State {
+  private enum Phase {
     CLOSED,
     STARTED,
     ENDED
   }
-
-  private static State state = State.CLOSED;
 
   private static final Pattern RUMPLE_MATERIAL_PATTERN =
       Pattern.compile("alt=\"(.*?)\"></td><td valign=center>(\\d+)<");
@@ -267,10 +271,10 @@ public abstract class RumpleManager {
   public static final void reset(final int choice) {
     if (choice == 4) {
       // No matter what the previous state was, it is started now
-      RumpleManager.state = State.STARTED;
+      state().phase = Phase.STARTED;
     }
     // If this quest is currently closed, nothing to do
-    if (RumpleManager.state == State.CLOSED) {
+    if (state().phase == Phase.CLOSED) {
       return;
     }
 
@@ -318,15 +322,15 @@ public abstract class RumpleManager {
 
     // If the zone wasn't just started, it is now closed
     if (choice != 4) {
-      RumpleManager.state = State.CLOSED;
+      state().phase = Phase.CLOSED;
     }
   }
 
   public static final void resetSins() {
-    RumpleManager.parent = RumpleManager.NEITHER;
-    RumpleManager.sins[0] = null;
-    RumpleManager.sins[1] = null;
-    RumpleManager.sins[2] = null;
+    state().parent = RumpleManager.NEITHER;
+    state().sins[0] = null;
+    state().sins[1] = null;
+    state().sins[2] = null;
   }
 
   public static final void spyOnParents(final String responseText) {
@@ -337,9 +341,9 @@ public abstract class RumpleManager {
     }
 
     String guts = gutsMatcher.group(1);
-    RumpleManager.sins[0] = RumpleManager.detectSins(RumpleManager.PATTERN1, guts);
-    RumpleManager.sins[1] = RumpleManager.detectSins(RumpleManager.PATTERN2, guts);
-    RumpleManager.sins[2] = RumpleManager.detectSins(RumpleManager.PATTERN3, guts);
+    state().sins[0] = RumpleManager.detectSins(RumpleManager.PATTERN1, guts);
+    state().sins[1] = RumpleManager.detectSins(RumpleManager.PATTERN2, guts);
+    state().sins[2] = RumpleManager.detectSins(RumpleManager.PATTERN3, guts);
   }
 
   private static String[] detectSins(final Pattern pattern, final String text) {
@@ -568,12 +572,12 @@ public abstract class RumpleManager {
 
   public static final void pickParent(final int choice) {
     switch (choice) {
-      case 1 -> RumpleManager.parent = RumpleManager.FATHER;
-      case 2 -> RumpleManager.parent = RumpleManager.MOTHER;
-      case 3 -> RumpleManager.parent = RumpleManager.BOTH;
+      case 1 -> state().parent = RumpleManager.FATHER;
+      case 2 -> state().parent = RumpleManager.MOTHER;
+      case 3 -> state().parent = RumpleManager.BOTH;
       case 4 -> {
         if (Preferences.getInteger("rumpelstiltskinTurnsUsed") == 30) {
-          RumpleManager.state = State.ENDED;
+          state().phase = Phase.ENDED;
         }
         RumpleManager.resetSins();
       }
@@ -582,15 +586,15 @@ public abstract class RumpleManager {
 
   public static final void pickSin(final int choice) {
     switch (choice) {
-      case 1 -> RumpleManager.sin = RumpleManager.GREED;
-      case 2 -> RumpleManager.sin = RumpleManager.GLUTTONY;
-      case 3 -> RumpleManager.sin = RumpleManager.VANITY;
-      case 4 -> RumpleManager.sin = RumpleManager.LAZINESS;
-      case 5 -> RumpleManager.sin = RumpleManager.LUSTFULNESS;
-      case 6 -> RumpleManager.sin = RumpleManager.VIOLENCE;
+      case 1 -> state().sin = RumpleManager.GREED;
+      case 2 -> state().sin = RumpleManager.GLUTTONY;
+      case 3 -> state().sin = RumpleManager.VANITY;
+      case 4 -> state().sin = RumpleManager.LAZINESS;
+      case 5 -> state().sin = RumpleManager.LUSTFULNESS;
+      case 6 -> state().sin = RumpleManager.VIOLENCE;
       default ->
           // There should be no other choice options
-          RumpleManager.sin = RumpleManager.NONE;
+          state().sin = RumpleManager.NONE;
     }
   }
 
@@ -616,9 +620,9 @@ public abstract class RumpleManager {
 
     String message =
         "Appealing to the "
-            + RumpleManager.sin
+            + state().sin
             + " of "
-            + RumpleManager.parent
+            + state().parent
             + " allowed you to rescue "
             + kids
             + " "
@@ -661,7 +665,7 @@ public abstract class RumpleManager {
     // If you have been through the portal 5 times, you can still
     // access the workshop to craft things for use in tinkering,
     // but the parents are no longer an issue.
-    if (RumpleManager.state == State.ENDED) {
+    if (state().phase == Phase.ENDED) {
       return;
     }
 
@@ -680,10 +684,10 @@ public abstract class RumpleManager {
     int turns = Preferences.getInteger("rumpelstiltskinTurnsUsed");
     if (turns > 0 && (turns % 6) == 0) {
       // The portal is open
-      if (RumpleManager.sins[0] == null) {
+      if (state().sins[0] == null) {
         output.append("<font color=red>Go spy on the parents to get clues about their sins</font>");
       } else {
-        for (String[] sin : RumpleManager.sins) {
+        for (String[] sin : state().sins) {
           if (sin != null) {
             String parent = sin[0];
             String sin1 = sin[1];
