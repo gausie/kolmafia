@@ -222,6 +222,33 @@ class NPCPurchaseRequestTest {
     }
   }
 
+  @Test
+  public void limitedNpcPurchasesResetForNextAscension() {
+    var cleanups =
+        new Cleanups(
+            withNPCStoreReset(),
+            withMeat(50000),
+            withItem(ItemPool.ZEPPELIN_TICKET, 0),
+            withQuestProgress(QuestDatabase.Quest.MACGUFFIN, "finished"),
+            withNextResponse(200, html("request/test_npc_purchase_zeppelin_ticket.html")));
+
+    try (cleanups) {
+      var ticket = ItemPool.get(ItemPool.ZEPPELIN_TICKET);
+      var results = MallPriceManager.searchNPCs(ticket);
+      KoLmafia.makePurchases(results, results.toArray(new PurchaseRequest[0]), 1, false, 0);
+
+      var purchase = MallPriceManager.searchNPCs(ticket).get(0);
+      assertEquals(0, purchase.getQuantity());
+
+      KoLCharacter.reset(false);
+
+      purchase = MallPriceManager.searchNPCs(ticket).get(0);
+      assertTrue(purchase.canPurchaseIgnoringMeat());
+      assertEquals(1, purchase.getQuantity());
+      assertEquals(1, purchase.getLimit());
+    }
+  }
+
   @Nested
   class WereProfessor {
     @Test

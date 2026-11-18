@@ -76,6 +76,7 @@ import net.sourceforge.kolmafia.request.FloristRequest;
 import net.sourceforge.kolmafia.request.GenericRequest;
 import net.sourceforge.kolmafia.request.GenericRequest.TopMenuStyle;
 import net.sourceforge.kolmafia.request.MallPurchaseRequest;
+import net.sourceforge.kolmafia.request.NPCPurchaseRequest;
 import net.sourceforge.kolmafia.request.PurchaseRequest;
 import net.sourceforge.kolmafia.request.StandardRequest;
 import net.sourceforge.kolmafia.request.coinmaster.HermitRequest;
@@ -2763,9 +2764,9 @@ public class Player {
   }
 
   public static Cleanups withNPCStoreReset() {
-    NPCStoreDatabase.reset();
+    NPCPurchaseRequest.resetAvailability();
 
-    return new Cleanups(NPCStoreDatabase::reset);
+    return new Cleanups(NPCPurchaseRequest::resetAvailability);
   }
 
   public static Cleanups withOverrideModifiers(ModifierType type, String key, String value) {

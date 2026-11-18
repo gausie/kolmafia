@@ -2,6 +2,7 @@ package net.sourceforge.kolmafia;
 
 import net.sourceforge.kolmafia.persistence.SkillDatabase;
 import net.sourceforge.kolmafia.request.DwarfFactoryRequest;
+import net.sourceforge.kolmafia.request.NPCPurchaseRequest;
 import net.sourceforge.kolmafia.request.RelayRequest;
 import net.sourceforge.kolmafia.request.StorageRequest;
 import net.sourceforge.kolmafia.request.UntinkerRequest;
@@ -47,4 +48,5 @@ public class CharacterState {
   public final ResultProcessor.State resultProcessor = new ResultProcessor.State();
   public final EquipmentManager.State equipmentManager = new EquipmentManager.State();
   public final UntinkerRequest.State untinkerRequest = new UntinkerRequest.State();
+  public final NPCPurchaseRequest.State npcPurchaseRequest = new NPCPurchaseRequest.State();
 }

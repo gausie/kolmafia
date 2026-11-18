@@ -1,6 +1,9 @@
 package net.sourceforge.kolmafia.request;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.sourceforge.kolmafia.AdventureResult;
@@ -50,6 +53,63 @@ public class NPCPurchaseRequest extends PurchaseRequest {
   private final String npcStoreId;
   private final String quantityField;
   private final int row;
+
+  public static class State {
+    private final Map<NPCPurchaseRequest, Availability> availability =
+        Collections.synchronizedMap(new IdentityHashMap<>());
+  }
+
+  private static class Availability {
+    private int quantity;
+    private int limit;
+    private boolean canPurchase;
+
+    private Availability(final int quantity, final int limit, final boolean canPurchase) {
+      this.quantity = quantity;
+      this.limit = limit;
+      this.canPurchase = canPurchase;
+    }
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().npcPurchaseRequest;
+  }
+
+  public static void resetAvailability() {
+    state().availability.clear();
+  }
+
+  private Availability availability() {
+    return state()
+        .availability
+        .computeIfAbsent(this, r -> new Availability(r.quantity, r.limit, r.canPurchase));
+  }
+
+  @Override
+  public void setQuantity(final int quantity) {
+    this.availability().quantity = quantity;
+  }
+
+  @Override
+  public int getLimit() {
+    return this.availability().limit;
+  }
+
+  @Override
+  public void setLimit(final int limit) {
+    var availability = this.availability();
+    availability.limit = Math.min(availability.quantity, limit);
+  }
+
+  @Override
+  public void setCanPurchase(final boolean canPurchase) {
+    this.availability().canPurchase = canPurchase;
+  }
+
+  @Override
+  public boolean canPurchaseIgnoringMeat() {
+    return this.availability().canPurchase;
+  }
 
   /** Constructs a new <code>NPCPurchaseRequest</code> which retrieves things from NPC stores. */
   public NPCPurchaseRequest(
@@ -129,7 +189,7 @@ public class NPCPurchaseRequest extends PurchaseRequest {
   @Override
   public int getQuantity() {
     var possibleQuantity = NPCStoreDatabase.getQuantity(this.getItemId());
-    return possibleQuantity.orElseGet(super::getQuantity);
+    return possibleQuantity.orElseGet(() -> this.availability().quantity);
   }
 
   /**
