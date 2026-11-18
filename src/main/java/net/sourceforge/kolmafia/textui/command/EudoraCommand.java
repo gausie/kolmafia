@@ -85,7 +85,9 @@ public class EudoraCommand extends AbstractCommand {
     }
 
     String requestString =
-        "account.php?am=1&action=whichpenpal&ajax=1&pwd=" + GenericRequest.passwordHash + "&value=";
+        "account.php?am=1&action=whichpenpal&ajax=1&pwd="
+            + GenericRequest.getPasswordHash()
+            + "&value=";
 
     GenericRequest request = new GenericRequest(requestString + correspondent.getId());
     request.run();

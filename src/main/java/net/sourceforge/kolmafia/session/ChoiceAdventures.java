@@ -6984,7 +6984,7 @@ public abstract class ChoiceAdventures {
     return "<form style='margin: 0px 0px 0px 0px;' name=choiceform"
         + num
         + " action=choice.php method=post><input type=hidden name=pwd value='"
-        + GenericRequest.passwordHash
+        + GenericRequest.getPasswordHash()
         + "'><input type=hidden name=whichchoice value=1562><input type=hidden name=option value="
         + num
         + "><input "

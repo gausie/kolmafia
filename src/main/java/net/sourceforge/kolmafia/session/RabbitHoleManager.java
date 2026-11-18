@@ -992,7 +992,7 @@ public abstract class RabbitHoleManager {
             + ","
             + row
             + "&pwd="
-            + GenericRequest.passwordHash;
+            + GenericRequest.getPasswordHash();
 
     RelayRequest.redirectedCommandURL = URL;
   }
@@ -1028,7 +1028,7 @@ public abstract class RabbitHoleManager {
               + ","
               + row
               + "&pwd="
-              + GenericRequest.passwordHash;
+              + GenericRequest.getPasswordHash();
       GenericRequest req = new GenericRequest(url, false);
       req.run();
       response = req.responseText;
@@ -1149,24 +1149,25 @@ public abstract class RabbitHoleManager {
     span.append("<center><table cols=2><tr>");
 
     StringBuilder stepButton = new StringBuilder();
-    String url = "/KoLmafia/redirectedCommand?cmd=chess+step&pwd=" + GenericRequest.passwordHash;
+    String url =
+        "/KoLmafia/redirectedCommand?cmd=chess+step&pwd=" + GenericRequest.getPasswordHash();
     stepButton.append("<td>");
     stepButton.append("<form name=stepform action='").append(url).append("' method=post>");
     stepButton
         .append("<input type=hidden name=pwd value='")
-        .append(GenericRequest.passwordHash)
+        .append(GenericRequest.getPasswordHash())
         .append("'>");
     stepButton.append("<input class=button type=submit value=\"Step\">").append("</form>");
     stepButton.append("</td>");
     span.append(stepButton);
 
     StringBuilder solveButton = new StringBuilder();
-    url = "/KoLmafia/specialCommand?cmd=chess+solve&pwd=" + GenericRequest.passwordHash;
+    url = "/KoLmafia/specialCommand?cmd=chess+solve&pwd=" + GenericRequest.getPasswordHash();
     solveButton.append("<td>");
     solveButton.append("<form name=solveform action='").append(url).append("' method=post>");
     solveButton
         .append("<input type=hidden name=pwd value='")
-        .append(GenericRequest.passwordHash)
+        .append(GenericRequest.getPasswordHash())
         .append("'>");
     solveButton.append("<input class=button type=submit value=\"Solve!\">").append("</form>");
     solveButton.append("</td>");
@@ -1204,7 +1205,7 @@ public abstract class RabbitHoleManager {
     index += ADVENTURE_AGAIN.length();
     String link =
         "<a href=\"inv_use.php?pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&whichitem=4509\">Use another reflection of a map</a><p>";
     buffer.insert(index, link);
   }
@@ -1259,7 +1260,7 @@ public abstract class RabbitHoleManager {
     buffer.delete(index, Integer.MAX_VALUE);
     buffer.append(
         "Hat the player: <select onChange=\"singleUse('inv_equip.php', 'which=2&action=equip&pwd=");
-    buffer.append(GenericRequest.passwordHash);
+    buffer.append(GenericRequest.getPasswordHash());
     buffer.append("&ajax=1&whichitem=' + this.options[this.selectedIndex].value);\">");
     for (String option : options.values()) {
       buffer.append(option);

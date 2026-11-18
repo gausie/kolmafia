@@ -205,7 +205,7 @@ public class MayamCommand extends AbstractCommand {
 
   private void use() {
     GenericRequest useRequest = new GenericRequest("inv_use.php");
-    useRequest.addFormField("pwd", GenericRequest.passwordHash);
+    useRequest.addFormField("pwd", GenericRequest.getPasswordHash());
     useRequest.addFormField("whichitem", String.valueOf(ItemPool.MAYAM_CALENDAR));
     RequestThread.postRequest(useRequest);
   }
@@ -216,7 +216,7 @@ public class MayamCommand extends AbstractCommand {
     request.addFormField("option", "2");
     request.addFormField("r", String.valueOf(ring));
     request.addFormField("p", String.valueOf(pos));
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
     RequestThread.postRequest(request);
   }
 
@@ -224,7 +224,7 @@ public class MayamCommand extends AbstractCommand {
     var request = new GenericRequest("choice.php");
     request.addFormField("whichchoice", "1527");
     request.addFormField("option", "1");
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
     RequestThread.postRequest(request);
   }
 }

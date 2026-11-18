@@ -25,7 +25,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -43,6 +42,7 @@ import net.sourceforge.kolmafia.KoLConstants.MafiaState;
 import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.KoLmafiaASH;
 import net.sourceforge.kolmafia.KoLmafiaCLI;
+import net.sourceforge.kolmafia.LoginSession;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.RequestThread;
@@ -135,8 +135,6 @@ public class GenericRequest implements Runnable {
     NORMAL
   }
 
-  public static TopMenuStyle topMenuStyle = TopMenuStyle.UNKNOWN;
-
   public static final String[] SERVERS = {"dev.kingdomofloathing.com", "www.kingdomofloathing.com"};
 
   public static String KOL_HOST = GenericRequest.SERVERS[1];
@@ -170,17 +168,10 @@ public class GenericRequest implements Runnable {
   private HttpRequest request;
   protected HttpResponse<InputStream> response;
 
-  // Per-login data
-
   private static String userAgent = "";
-  public static final Set<ServerCookie> serverCookies = new LinkedHashSet<>();
-  public static String sessionId = null;
-  public static String passwordHash = "";
-  public static String passwordHashValue = "";
 
   // *** static class variables are always suspect
   public static boolean isRatQuest = false;
-  public static boolean ascending = false;
   public static String itemMonster = null;
   private static boolean suppressUpdate = false;
   private static boolean ignoreChatRequest = false;
@@ -218,7 +209,7 @@ public class GenericRequest implements Runnable {
   private Builder getRequestBuilder(URI uri) {
     var builder = HttpRequest.newBuilder(uri);
 
-    if (!this.isExternalRequest && GenericRequest.sessionId != null) {
+    if (!this.isExternalRequest && this.connection().getSessionId() != null) {
       builder.header("Cookie", this.getCookies());
     }
 
@@ -228,21 +219,49 @@ public class GenericRequest implements Runnable {
     return builder;
   }
 
+  protected LoginSession.Connection connection() {
+    return KoLmafia.loginSession().connection();
+  }
+
   public static void reset() {
     GenericRequest.setUserAgent();
-    GenericRequest.serverCookies.clear();
-    GenericRequest.sessionId = null;
-    GenericRequest.passwordHash = "";
-    GenericRequest.passwordHashValue = "";
+    KoLmafia.loginSession().setConnection(new LoginSession.Connection());
+  }
+
+  public static String getSessionId() {
+    return KoLmafia.loginSession().connection().getSessionId();
+  }
+
+  public static void setSessionId(final String sessionId) {
+    KoLmafia.loginSession().connection().setSessionId(sessionId);
+  }
+
+  public static String getPasswordHash() {
+    return KoLmafia.loginSession().connection().getPasswordHash();
+  }
+
+  public static String getPasswordHashValue() {
+    return KoLmafia.loginSession().connection().getPasswordHashValue();
   }
 
   public static void setPasswordHash(final String hash) {
-    GenericRequest.passwordHash = hash;
-    if ("".equals(hash)) {
-      GenericRequest.passwordHashValue = "";
-    } else {
-      GenericRequest.passwordHashValue = "=" + hash;
-    }
+    KoLmafia.loginSession().connection().setPasswordHash(hash);
+  }
+
+  public static Set<ServerCookie> getServerCookies() {
+    return KoLmafia.loginSession().connection().getServerCookies();
+  }
+
+  public static TopMenuStyle getTopMenuStyle() {
+    return KoLmafia.loginSession().getTopMenuStyle();
+  }
+
+  public static void setTopMenuStyle(final TopMenuStyle topMenuStyle) {
+    KoLmafia.loginSession().setTopMenuStyle(topMenuStyle);
+  }
+
+  public static boolean isAscending() {
+    return KoLmafia.loginSession().isAscending();
   }
 
   /**
@@ -478,7 +497,7 @@ public class GenericRequest implements Runnable {
   public String getURLString() {
     return this.data.isEmpty()
         ? StringUtilities.singleStringReplace(
-            this.formURLString, GenericRequest.passwordHashValue, "")
+            this.formURLString, this.connection().getPasswordHashValue(), "")
         : this.formURLString + "?" + this.getDisplayDataString();
   }
 
@@ -852,14 +871,14 @@ public class GenericRequest implements Runnable {
       }
     }
 
-    if (hashField != null && !GenericRequest.passwordHash.equals("")) {
+    if (hashField != null && !this.connection().getPasswordHash().equals("")) {
       if (dataBuffer.length() > 0) {
         dataBuffer.append('&');
       }
 
       dataBuffer.append(hashField);
       dataBuffer.append('=');
-      dataBuffer.append(GenericRequest.passwordHash);
+      dataBuffer.append(this.connection().getPasswordHash());
     }
 
     return dataBuffer.toString();
@@ -1156,7 +1175,7 @@ public class GenericRequest implements Runnable {
    */
   @Override
   public void run() {
-    if (GenericRequest.sessionId == null
+    if (this.connection().getSessionId() == null
         && !(this instanceof LoginRequest)
         && !(this instanceof LogoutRequest)) {
       return;
@@ -1410,10 +1429,10 @@ public class GenericRequest implements Runnable {
     }
 
     if (urlString.startsWith("ascend.php") && urlString.contains("action=ascend")) {
-      GenericRequest.ascending = true;
+      KoLmafia.loginSession().setAscending(true);
       KoLmafia.forceContinue();
       ValhallaManager.preAscension();
-      GenericRequest.ascending = false;
+      KoLmafia.loginSession().setAscending(false);
 
       // If the preAscension script explicitly aborted, don't
       // jump into the gash. Let the user fix the problem.
@@ -1521,8 +1540,9 @@ public class GenericRequest implements Runnable {
 
     boolean delim = false;
 
-    synchronized (GenericRequest.serverCookies) {
-      for (ServerCookie cookie : GenericRequest.serverCookies) {
+    var serverCookies = this.connection().getServerCookies();
+    synchronized (serverCookies) {
+      for (ServerCookie cookie : serverCookies) {
         if (cookie.validPath(path)) {
           if (delim) {
             cookies.append("; ");
@@ -1537,7 +1557,9 @@ public class GenericRequest implements Runnable {
   }
 
   public void setCookies() {
-    synchronized (GenericRequest.serverCookies) {
+    var connection = this.connection();
+    var serverCookies = connection.getServerCookies();
+    synchronized (serverCookies) {
       // Field: Set-Cookie = [PHPSESSID=i9tr5te1hhk7084d7do6s877h3; path=/,
       // AWSALB=1HOUaMRO89JYkb8nBfrsK6maRGcdoJpTOmxa/LEVbQsBnwi1jPq7jvG2jw1m4p1SR7Y35Wq/dUKVBG5RcvMu7Zw89U1RAeBkZlIkGP/8hVnXCmkWUxfEvuveJZfB; Expires=Fri, 16-Sep-2016 15:43:04 GMT; Path=/]
 
@@ -1560,11 +1582,11 @@ public class GenericRequest implements Runnable {
           if (GenericRequest.specialCookie(name)) {
             // We've defined cookie equality as same name
             // Since the value has changed, remove the old cookie first
-            GenericRequest.serverCookies.remove(serverCookie);
-            GenericRequest.serverCookies.add(serverCookie);
+            serverCookies.remove(serverCookie);
+            serverCookies.add(serverCookie);
 
             if (name.equals("PHPSESSID")) {
-              GenericRequest.sessionId = serverCookie.toString();
+              connection.setSessionId(serverCookie.toString());
             }
           }
 
@@ -1925,7 +1947,7 @@ public class GenericRequest implements Runnable {
       // If we want to resubmit a request that contains a  password hash,
       // we'll have to replace the old one with the new one.
 
-      String oldpwd = GenericRequest.passwordHash;
+      String oldpwd = this.connection().getPasswordHash();
 
       if (LoginRequest.executeTimeInRequest(this.getURLString(), this.redirectLocation)) {
         if (this.data.isEmpty()) {
@@ -1941,7 +1963,7 @@ public class GenericRequest implements Runnable {
             }
           }
           if (!oldpwd.equals("")) {
-            String newpwd = GenericRequest.passwordHash;
+            String newpwd = this.connection().getPasswordHash();
             this.formURLString =
                 StringUtilities.singleStringReplace(this.formURLString, oldpwd, newpwd);
           }

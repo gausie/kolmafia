@@ -53,8 +53,8 @@ public class ClearSharedStateBefore implements BeforeAllCallback {
     KoLmafia.lastMessage = KoLmafia.NO_MESSAGE;
     KoLmafia.forceContinue();
     StaticEntity.overrideRevision(null);
-    GenericRequest.sessionId = null;
-    GenericRequest.passwordHash = "";
+    GenericRequest.setSessionId(null);
+    GenericRequest.setPasswordHash("");
     RelayRequest.reset();
     StandardRequest.reset();
     KoLConstants.activeEffects.clear();

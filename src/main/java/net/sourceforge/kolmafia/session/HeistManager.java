@@ -114,7 +114,7 @@ public class HeistManager {
       request.addFormField("whichchoice", "1320");
       request.addFormField("option", "1");
       request.addFormField("st:" + monsterId + ":" + itemId, itemName);
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
     }
 

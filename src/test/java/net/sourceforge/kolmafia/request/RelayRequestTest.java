@@ -287,7 +287,7 @@ public class RelayRequestTest {
     }
 
     private RelayRequest makeApiRequest(String bodyString) {
-      return makeApiRequest(bodyString, GenericRequest.passwordHash);
+      return makeApiRequest(bodyString, GenericRequest.getPasswordHash());
     }
 
     @BeforeAll

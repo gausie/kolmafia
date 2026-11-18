@@ -7456,7 +7456,7 @@ public abstract class RuntimeLibrary {
   }
 
   public static Value my_hash(ScriptRuntime controller) {
-    return new Value(GenericRequest.passwordHash);
+    return new Value(GenericRequest.getPasswordHash());
   }
 
   public static Value my_sign(ScriptRuntime controller) {
@@ -8144,7 +8144,7 @@ public abstract class RuntimeLibrary {
             }
           }
         }
-        request.addFormField("pwd", GenericRequest.passwordHash);
+        request.addFormField("pwd", GenericRequest.getPasswordHash());
         request.run();
         response = request.responseText;
       }

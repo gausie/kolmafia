@@ -169,10 +169,10 @@ public class AccountRequest extends PasswordHashRequest {
 
   private static void parseInterfaceOptions(final String responseText) {
     // Top Menu Style
-    GenericRequest.topMenuStyle =
+    GenericRequest.setTopMenuStyle(
         responseText.contains(fancyMenuStyle)
             ? TopMenuStyle.FANCY
-            : responseText.contains(compactMenuStyle) ? TopMenuStyle.COMPACT : TopMenuStyle.NORMAL;
+            : responseText.contains(compactMenuStyle) ? TopMenuStyle.COMPACT : TopMenuStyle.NORMAL);
 
     boolean checked;
     checked = AccountRequest.getCheckbox("flag_compactchar", responseText);
@@ -280,13 +280,13 @@ public class AccountRequest extends PasswordHashRequest {
       // account.php?pwd&action=menu&value=fancy&ajax=1
       // account.php?pwd&action=menu&value=compact&ajax=1
       // account.php?pwd&action=menu&value=normal&ajax=1
-      GenericRequest.topMenuStyle =
+      GenericRequest.setTopMenuStyle(
           switch (valueString) {
             case "fancy" -> TopMenuStyle.FANCY;
             case "compact" -> TopMenuStyle.COMPACT;
             case "normal" -> TopMenuStyle.NORMAL;
             default -> TopMenuStyle.UNKNOWN;
-          };
+          });
       return;
     }
 
@@ -485,12 +485,11 @@ public class AccountRequest extends PasswordHashRequest {
     /*
     // This is currently busted
     int topmenu = flags.getIntValue( "topmenu" );
-    GenericRequest.topMenuStyle =
-      (topmenu == 2 ) ?
+    GenericRequest.setTopMenuStyle((topmenu == 2 ) ?
       TopMenuStyle.MENU_FANCY :
       (topmenu == 1 ) ?
       TopMenuStyle.MENU_COMPACT :
-      TopMenuStyle.MENU_NORMAL;
+      TopMenuStyle.MENU_NORMAL);
     */
 
     checked = flags.getIntValue("compactchar") == 1;

@@ -160,7 +160,7 @@ public abstract class ChoiceManager {
         }
       }
     }
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
     request.run();
 
     if (tryToAutomate) {
@@ -219,7 +219,7 @@ public abstract class ChoiceManager {
       request.responseText = responseText;
     }
 
-    if (GenericRequest.passwordHash.equals("")) {
+    if (GenericRequest.getPasswordHash().equals("")) {
       return;
     }
 
@@ -415,7 +415,7 @@ public abstract class ChoiceManager {
         }
       }
     }
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
 
     request.run();
 
@@ -523,7 +523,7 @@ public abstract class ChoiceManager {
 
     request.addFormField("whichchoice", String.valueOf(choice));
     request.addFormField("option", decision);
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
     request.run();
 
     ChoiceManager.lastResponseText = request.responseText;
@@ -2186,7 +2186,7 @@ public abstract class ChoiceManager {
 
     // Build a "Goal" button
     StringBuilder button = new StringBuilder();
-    String url = "/KoLmafia/specialCommand?cmd=choice-goal&pwd=" + GenericRequest.passwordHash;
+    String url = "/KoLmafia/specialCommand?cmd=choice-goal&pwd=" + GenericRequest.getPasswordHash();
     button.append("<form name=goalform action='").append(url).append("' method=post>");
     button.append("<input class=button type=submit value=\"Go To Goal\">");
 

@@ -685,7 +685,7 @@ public class StationaryButtonDecorator {
     actionBuffer.append("&option=");
     actionBuffer.append(decision);
     actionBuffer.append("&pwd=");
-    actionBuffer.append(GenericRequest.passwordHash);
+    actionBuffer.append(GenericRequest.getPasswordHash());
 
     for (Map.Entry<String, String> extra : extras.entrySet()) {
       actionBuffer.append("&");
@@ -862,7 +862,7 @@ public class StationaryButtonDecorator {
         AdventureResult drumMachine = ItemPool.get(ItemPool.DRUM_MACHINE, 1);
         if (KoLConstants.inventory.contains(drumMachine)) {
           return "inv_use.php?pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&which=3&whichitem="
               + ItemPool.DRUM_MACHINE;
         }
@@ -873,7 +873,7 @@ public class StationaryButtonDecorator {
 
       if (monsterName.equals("scary pirate")) {
         return "inv_use.php?pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&which=3&whichitem="
             + ItemPool.CURSED_PIECE_OF_THIRTEEN;
       }

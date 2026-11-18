@@ -100,7 +100,7 @@ public class TimeSpinnerCommand extends AbstractCommand {
       GenericRequest request = new GenericRequest("inv_use.php");
       request.addFormField("whichitem", String.valueOf(ItemPool.TIME_SPINNER));
       request.addFormField("ajax", "1");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
 
       // Redirect to:
@@ -113,7 +113,7 @@ public class TimeSpinnerCommand extends AbstractCommand {
       request = new GenericRequest("choice.php");
       request.addFormField("whichchoice", "1195");
       request.addFormField("option", "2");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
 
       // choice.php?pwd&whichchoice=1197&option=1&foodid=2527
@@ -121,7 +121,7 @@ public class TimeSpinnerCommand extends AbstractCommand {
       request.addFormField("whichchoice", "1197");
       request.addFormField("option", "1");
       request.addFormField("foodid", foodIdString);
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
 
       // Redirect to:
@@ -130,7 +130,7 @@ public class TimeSpinnerCommand extends AbstractCommand {
       // request.addFormField( "whichitem", foodIdString );
       // request.addFormField( "ajax", "1" );
       // request.addFormField( "ts", "1" );
-      // request.addFormField( "pwd", GenericRequest.passwordHash );
+      // request.addFormField( "pwd", GenericRequest.getPasswordHash() );
       // RequestThread.postRequest( request );
       return;
     }
@@ -152,19 +152,19 @@ public class TimeSpinnerCommand extends AbstractCommand {
       GenericRequest request = new GenericRequest("inv_use.php");
       request.addFormField("whichitem", String.valueOf(ItemPool.TIME_SPINNER));
       request.addFormField("ajax", "1");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
 
       request = new GenericRequest("choice.php");
       request.addFormField("whichchoice", "1195");
       request.addFormField("option", "5");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
 
       request = new GenericRequest("choice.php");
       request.addFormField("whichchoice", "1198");
       request.addFormField("option", "1");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       request.addFormField("pl", target);
       if (message != null) {
         request.addFormField("th", message);
@@ -180,7 +180,7 @@ public class TimeSpinnerCommand extends AbstractCommand {
       request = new GenericRequest("choice.php");
       request.addFormField("whichchoice", "1198");
       request.addFormField("option", "2");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
 
       return;

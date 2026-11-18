@@ -11,7 +11,7 @@ public class HelpCommandTest extends AbstractCommandTestBase {
   @BeforeEach
   public void initEach() {
     // Stop requests from actually running
-    GenericRequest.sessionId = null;
+    GenericRequest.setSessionId(null);
   }
 
   public HelpCommandTest() {

@@ -303,6 +303,11 @@ public abstract class KoLCharacter {
   }
 
   public static final void reset(final String newPlayerName) {
+    KoLCharacter.reset(newPlayerName, new LoginSession.Connection());
+  }
+
+  public static final void reset(
+      final String newPlayerName, final LoginSession.Connection connection) {
     if (newPlayerName.equals(KoLCharacter.getPlayerName())) {
       return;
     }
@@ -319,7 +324,7 @@ public abstract class KoLCharacter {
       return;
     }
 
-    KoLmafia.startLoginSession(newPlayerName);
+    KoLmafia.startLoginSession(newPlayerName, connection);
     Preferences.reset(newPlayerName);
     KoLCharacter.reset(true);
   }
@@ -692,7 +697,7 @@ public abstract class KoLCharacter {
     // is meaningless), or are not logged in (ditto), nothing to do
     if (state().gender != Gender.UNKNOWN
         || CharPaneRequest.inValhalla()
-        || GenericRequest.passwordHash.isEmpty()) {
+        || GenericRequest.getPasswordHash().isEmpty()) {
       return state().gender;
     }
 

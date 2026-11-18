@@ -201,7 +201,7 @@ public class ValhallaDecorator {
       buffer
           .append(
               "<nobr><a href=\"javascript:if(confirm('Are you sure you want to discard your Instant Karma?')) {singleUse('inventory.php?which=1&action=discard&pwd=")
-          .append(GenericRequest.passwordHash)
+          .append(GenericRequest.getPasswordHash())
           .append("&whichitem=")
           .append(ItemPool.INSTANT_KARMA)
           .append(
@@ -222,7 +222,7 @@ public class ValhallaDecorator {
     if (InventoryManager.hasItem(ItemPool.DEAD_MIMIC)) {
       buffer
           .append("<nobr><a href=\"javascript:singleUse('inv_use.php?&pwd=")
-          .append(GenericRequest.passwordHash)
+          .append(GenericRequest.getPasswordHash())
           .append("&which=3&whichitem=")
           .append(ItemPool.DEAD_MIMIC)
           .append("&ajax=1')\">use your dead mimic</a></nobr><br>");
@@ -238,7 +238,7 @@ public class ValhallaDecorator {
       buffer
           .append(
               "<nobr><a href=\"/KoLmafia/redirectedCommand?cmd=create+1+aerated+diving+helmet&pwd=")
-          .append(GenericRequest.passwordHash)
+          .append(GenericRequest.getPasswordHash())
           .append("\">make an aerated diving helmet</a></nobr><br>");
     }
 
@@ -333,7 +333,7 @@ public class ValhallaDecorator {
         .append("+")
         .append(StringUtilities.getURLEncode(keyType))
         .append("+key+lime&pwd=")
-        .append(GenericRequest.passwordHash)
+        .append(GenericRequest.getPasswordHash())
         .append("\">make a ")
         .append(keyType)
         .append(" key lime</a></nobr><br />");
@@ -363,7 +363,7 @@ public class ValhallaDecorator {
         .append("+to+")
         .append(developer)
         .append("&pwd=")
-        .append(GenericRequest.passwordHash)
+        .append(GenericRequest.getPasswordHash())
         .append("\">send your ")
         .append(plural)
         .append(" to ")
@@ -382,7 +382,7 @@ public class ValhallaDecorator {
         .append("+use+")
         .append(seedsEncoded)
         .append("&pwd=")
-        .append(GenericRequest.passwordHash)
+        .append(GenericRequest.getPasswordHash())
         .append("\">")
         .append(seedsShort)
         .append("</option>");
@@ -532,7 +532,7 @@ public class ValhallaDecorator {
           .append("value=\"/KoLmafia/redirectedCommand?cmd=eudora+")
           .append(correspondent.getSlug())
           .append("&pwd=")
-          .append(GenericRequest.passwordHash)
+          .append(GenericRequest.getPasswordHash())
           .append("\">")
           .append(correspondent.getItem())
           .append("</option>");
@@ -598,7 +598,7 @@ public class ValhallaDecorator {
         String enchantments = mods != null ? mods.getString(StringModifier.MODIFIERS) : "none";
         builder
             .append("<nobr><a href=\"inventory.php?action=docodpiece&pwd=")
-            .append(GenericRequest.passwordHash)
+            .append(GenericRequest.getPasswordHash())
             .append("\" title=\"Change from ")
             .append(enchantments)
             .append("\">")
@@ -646,7 +646,7 @@ public class ValhallaDecorator {
       if (familiar.getId() != FamiliarPool.CAT_BURGLAR) {
         catHeistBuffer
             .append("<nobr><a href=\"familiar.php?action=newfam&newfam=267&pwd=")
-            .append(GenericRequest.passwordHash);
+            .append(GenericRequest.getPasswordHash());
       } else {
         catHeistBuffer.append("<nobr><a href=\"main.php?heist=1");
       }
@@ -807,7 +807,7 @@ public class ValhallaDecorator {
             .append(";+use+")
             .append(name.replaceAll(" ", "+"))
             .append("&pwd=")
-            .append(GenericRequest.passwordHash)
+            .append(GenericRequest.getPasswordHash())
             .append("\">")
             .append(name)
             .append("</option>");
@@ -846,7 +846,7 @@ public class ValhallaDecorator {
             .append(";+use+")
             .append(name.replaceAll(" ", "+"))
             .append("&pwd=")
-            .append(GenericRequest.passwordHash)
+            .append(GenericRequest.getPasswordHash())
             .append("\">")
             .append(name)
             .append("</option>");
@@ -931,7 +931,7 @@ public class ValhallaDecorator {
                   + "+"
                   + StringUtilities.getURLEncode(itemName)
                   + "&pwd="
-                  + GenericRequest.passwordHash;
+                  + GenericRequest.getPasswordHash();
       pullBuffer
           .append("<li>")
           .append("<a href=\"")

@@ -36,7 +36,7 @@ class MoodCommandTest extends AbstractCommandTestBase {
     }
 
     // Stop requests from actually running
-    GenericRequest.sessionId = null;
+    GenericRequest.setSessionId(null);
   }
 
   @AfterEach

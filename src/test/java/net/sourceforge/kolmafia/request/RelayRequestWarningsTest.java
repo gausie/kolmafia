@@ -80,7 +80,7 @@ public class RelayRequestWarningsTest {
   @BeforeAll
   public static void beforeAll() {
     // Simulate logging out and back in again.
-    GenericRequest.passwordHash = "";
+    GenericRequest.setPasswordHash("");
     KoLCharacter.reset("");
     KoLCharacter.reset("relay request warnings user");
   }

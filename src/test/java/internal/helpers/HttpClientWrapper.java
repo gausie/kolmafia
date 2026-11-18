@@ -19,7 +19,7 @@ public class HttpClientWrapper {
   }
 
   public static void setupFakeClient() {
-    GenericRequest.sessionId = "real"; // do "send" requests
+    GenericRequest.setSessionId("real"); // do "send" requests
     HttpUtilities.setClientBuilder(() -> fakeClientBuilder);
     GenericRequest.resetClient();
     fakeClientBuilder.client.clear();

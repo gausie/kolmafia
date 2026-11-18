@@ -1338,7 +1338,7 @@ public class RequestEditorKit extends HTMLEditorKit {
       if (InventoryManager.hasItem(ItemPool.DOLPHIN_WHISTLE)) {
         String message =
             "<br><font size=1>[<a href=\"inv_use.php?pwd="
-                + GenericRequest.passwordHash
+                + GenericRequest.getPasswordHash()
                 + "&which=3&whichitem=3997\">use dolphin whistle</a>]</font><br>";
         dolphinIndex = buffer.indexOf("<p>", dolphinIndex);
         buffer.replace(dolphinIndex, dolphinIndex + 3, message);
@@ -1412,7 +1412,7 @@ public class RequestEditorKit extends HTMLEditorKit {
       if (InventoryManager.hasItem(ItemPool.DOLPHIN_WHISTLE)) {
         String message =
             "<br><font size=1>[<a href=\"inv_use.php?pwd="
-                + GenericRequest.passwordHash
+                + GenericRequest.getPasswordHash()
                 + "&which=3&whichitem=3997\">use dolphin whistle</a>]</font><br>";
         dolphinIndex = buffer.indexOf("<p>", dolphinIndex);
         buffer.replace(dolphinIndex, dolphinIndex + 3, message);
@@ -1705,7 +1705,7 @@ public class RequestEditorKit extends HTMLEditorKit {
             + monsterName
             + " redirect"
             + "&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "\">read it</a>]</font>";
     StringUtilities.singleStringReplace(buffer, find, replace);
   }
@@ -2029,7 +2029,7 @@ public class RequestEditorKit extends HTMLEditorKit {
             buffer,
             "It's actually a book.  Read it.",
             "It's actually a book. <font size=1>[<a href=\"inv_use.php?pwd="
-                + GenericRequest.passwordHash
+                + GenericRequest.getPasswordHash()
                 + "&which=3&whichitem=818\">read it</a>]</font>");
         break;
 
@@ -2108,7 +2108,7 @@ public class RequestEditorKit extends HTMLEditorKit {
               "<a href=\"javascript:singleUse('inv_use.php','which=3&whichitem="
                   + itemId
                   + "&pwd="
-                  + GenericRequest.passwordHash
+                  + GenericRequest.getPasswordHash()
                   + "&ajax=1');void(0);\">Use another "
                   + name
                   + "</a>";
@@ -2137,7 +2137,7 @@ public class RequestEditorKit extends HTMLEditorKit {
               "<a href=\"javascript:singleUse('inv_use.php','which=3&whichitem="
                   + itemId
                   + "&pwd="
-                  + GenericRequest.passwordHash
+                  + GenericRequest.getPasswordHash()
                   + "&ajax=1');void(0);\">Use another "
                   + name
                   + "</a>";
@@ -2327,7 +2327,7 @@ public class RequestEditorKit extends HTMLEditorKit {
         "javascript:singleUse('inv_equip.php','which=2&action=equip&whichitem="
             + itemId
             + "&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);";
 
     StringUtilities.singleStringReplace(buffer, "Just sayin'.<p>", "Just sayin'.");
@@ -2421,7 +2421,7 @@ public class RequestEditorKit extends HTMLEditorKit {
 
     String link =
         "<p><a href=\"javascript:singleUse('inv_use.php','which=3&whichitem=1963&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);\">Use another dance card</a>";
     buffer.insert(index, link);
   }
@@ -2488,7 +2488,7 @@ public class RequestEditorKit extends HTMLEditorKit {
         buffer,
         "play ball!",
         "<a href=\"inventory.php?action=pball&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "\">play ball!</a>");
   }
 

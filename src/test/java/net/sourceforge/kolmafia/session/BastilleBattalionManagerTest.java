@@ -32,7 +32,7 @@ public class BastilleBattalionManagerTest {
   @BeforeAll
   public static void beforeAll() {
     // Simulate logging out and back in again.
-    GenericRequest.passwordHash = "";
+    GenericRequest.setPasswordHash("");
     KoLCharacter.reset("");
     KoLCharacter.reset("bastille battalion user");
   }

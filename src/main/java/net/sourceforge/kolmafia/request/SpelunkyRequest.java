@@ -899,7 +899,7 @@ public class SpelunkyRequest extends GenericRequest {
     String section =
         "<a href=\""
             + "inv_use.php?pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&which=3&whichitem=8063"
             + "\">"
             + "Read another copy of Tales of Spelunking"

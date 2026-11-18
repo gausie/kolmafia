@@ -536,7 +536,7 @@ public class MallSearchRequest extends GenericRequest {
               + "[<a href=\"mallstore.php?buying=1&quantity=1&whichitem="
               + storeString
               + "&ajax=1&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&whichstore="
               + whichstore
               + "\" class=\"buyone\">buy</a>]"
@@ -544,7 +544,7 @@ public class MallSearchRequest extends GenericRequest {
               + "[<a href=\"#\" rel =\"mallstore.php?buying=1&whichitem="
               + storeString
               + "&ajax=1&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&whichstore="
               + whichstore
               + "&quantity=\" class=\"buysome\">buy&nbsp;some</a>]"

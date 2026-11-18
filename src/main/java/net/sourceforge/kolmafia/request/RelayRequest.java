@@ -786,7 +786,7 @@ public class RelayRequest extends PasswordHashRequest {
     if (RelayRequest.builtinRelayFile(filename)) {
       if (replyBuffer.indexOf("MAFIAHIT") != -1) {
         StringUtilities.globalStringReplace(
-            replyBuffer, "MAFIAHIT", "pwd=" + GenericRequest.passwordHash);
+            replyBuffer, "MAFIAHIT", "pwd=" + GenericRequest.getPasswordHash());
       } else if (!filename.endsWith(".html")) {
         setLastModified(override);
       }
@@ -1200,13 +1200,13 @@ public class RelayRequest extends PasswordHashRequest {
         "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
             + weapon.getItemId()
             + "&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);\"",
         "/images/closet.gif",
         "\"#\" onClick=\"singleUse('fillcloset.php','action=closetpush&whichitem="
             + weapon.getItemId()
             + "&qty=all&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);\"");
 
     return true;
@@ -1385,7 +1385,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.SURVIVAL_KNIFE
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"",
           null,
           null);
@@ -1451,7 +1451,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.DOWSING_ROD
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"",
           null,
           null);
@@ -1475,7 +1475,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.UV_RESISTANT_COMPASS
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"",
           null,
           null);
@@ -1571,7 +1571,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + itemId
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"",
           null,
           null);
@@ -1767,7 +1767,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.MOHAWK_WIG
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"",
           null,
           null);
@@ -1860,7 +1860,7 @@ public class RelayRequest extends PasswordHashRequest {
         "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&slot=3&whichitem="
             + ItemPool.SPRING_SHOES
             + "&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);\"",
         null,
         null);
@@ -1916,7 +1916,7 @@ public class RelayRequest extends PasswordHashRequest {
         "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&slot=3&whichitem="
             + ItemPool.RING_OF_DETECT_BORING_DOORS
             + "&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);\"",
         null,
         null);
@@ -1975,7 +1975,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.STAFF_OF_FATS
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"";
     } else if (!KoLCharacter.hasEquipped(ItemPool.ED_STAFF, Slot.WEAPON)
         && InventoryManager.hasItem(ItemPool.ED_STAFF)) {
@@ -1984,7 +1984,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.ED_STAFF
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"";
     } else if (!KoLCharacter.hasEquipped(ItemPool.ED_FATS_STAFF, Slot.WEAPON)
         && InventoryManager.hasItem(ItemPool.ED_FATS_STAFF)) {
@@ -1993,7 +1993,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.ED_FATS_STAFF
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"";
     } else if (!KoLCharacter.hasEquipped(ItemPool.POOL_CUE, Slot.WEAPON)
         && InventoryManager.hasItem(ItemPool.POOL_CUE)) {
@@ -2002,7 +2002,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.POOL_CUE
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"";
     }
 
@@ -2014,7 +2014,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_use.php','which=3&whichitem="
               + ItemPool.HAND_CHALK
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"";
     }
 
@@ -2166,7 +2166,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_use.php','which=3&whichitem="
               + ItemPool.MORTAR_DISSOLVING_RECIPE
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"";
 
       this.sendOptionalWarning(
@@ -2189,7 +2189,7 @@ public class RelayRequest extends PasswordHashRequest {
         "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&slot=3&whichitem="
             + ItemPool.SPOOKYRAVEN_SPECTACLES
             + "&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);\"";
 
     this.sendOptionalWarning(
@@ -2294,7 +2294,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
               + ItemPool.UNSTABLE_FULMINATE
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"",
           null,
           null);
@@ -2338,7 +2338,7 @@ public class RelayRequest extends PasswordHashRequest {
               + "&b="
               + ItemPool.BLASTING_SODA
               + "&qty=1&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"",
           null,
           null);
@@ -2374,7 +2374,7 @@ public class RelayRequest extends PasswordHashRequest {
           "\"#\" onClick=\"singleUse('inv_use.php','which=3&whichitem="
               + ItemPool.RANGE
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1');void(0);\"",
           null,
           null);
@@ -2646,7 +2646,7 @@ public class RelayRequest extends PasswordHashRequest {
 
     warning.append(
         "<a style=\"text-decoration: none\" href=\"/KoLmafia/redirectedCommand?cmd=unequip+weapon;unequip+offhand&pwd=");
-    warning.append(GenericRequest.passwordHash);
+    warning.append(GenericRequest.getPasswordHash());
     warning.append("\">");
     warning.append("<img src=\"/images/itemimages/hand.gif");
     warning.append("\" width=30 height=30 border=0>");
@@ -2833,7 +2833,7 @@ public class RelayRequest extends PasswordHashRequest {
         "getObject(\"mcd2\").style.border = (current == default2) ? \"1px dashed blue\" : \"1px dashed white\"; ");
     warning.append(
         "top.charpane.location.href = \"/KoLmafia/sideCommand?cmd=mcd+\" + current + \"&pwd=");
-    warning.append(GenericRequest.passwordHash);
+    warning.append(GenericRequest.getPasswordHash());
     warning.append("\"; } </script>");
 
     warning.append(
@@ -3106,13 +3106,13 @@ public class RelayRequest extends PasswordHashRequest {
         "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&whichitem="
             + ItemPool.DRUNKULA_WINEGLASS
             + "&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);\"",
         "/images/closet.gif",
         "\"#\" onClick=\"singleUse('fillcloset.php','action=closetpush&whichitem="
             + ItemPool.DRUNKULA_WINEGLASS
             + "&qty=all&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1');void(0);\"");
 
     return true;
@@ -3452,7 +3452,7 @@ public class RelayRequest extends PasswordHashRequest {
     // popup along the way.
 
     String pwd = this.getFormField("pwd");
-    if (pwd == null || !pwd.equals((GenericRequest.passwordHash))) {
+    if (pwd == null || !pwd.equals((GenericRequest.getPasswordHash()))) {
       this.pseudoResponse("HTTP/1.1 401 Unauthorized", "");
       return;
     }
@@ -3615,7 +3615,7 @@ public class RelayRequest extends PasswordHashRequest {
       return false;
     }
 
-    String refreshURL = "/KoLmafia/" + type + "?cmd=wait&pwd=" + GenericRequest.passwordHash;
+    String refreshURL = "/KoLmafia/" + type + "?cmd=wait&pwd=" + GenericRequest.getPasswordHash();
     String buffer =
         "<html><head>"
             + "<meta http-equiv=\"refresh\" content=\"1; URL="
@@ -4462,7 +4462,7 @@ public class RelayRequest extends PasswordHashRequest {
             "\"#\" onClick=\"singleUse('inv_equip.php','which=2&action=equip&slot=3&whichitem="
                 + ItemPool.I_VOTED_STICKER
                 + "&pwd="
-                + GenericRequest.passwordHash
+                + GenericRequest.getPasswordHash()
                 + "&ajax=1');void(0);\"",
             null,
             null);

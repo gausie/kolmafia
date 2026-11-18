@@ -300,7 +300,7 @@ public class PandamoniumRequest extends GenericRequest {
 
     form.append("<form name=bandcamp action='");
     form.append("/KoLmafia/parameterizedCommand?cmd=sven&pwd=");
-    form.append(GenericRequest.passwordHash);
+    form.append(GenericRequest.getPasswordHash());
     form.append("' method=post>");
 
     form.append("<table>");

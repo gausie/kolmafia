@@ -24,7 +24,7 @@ public class ToggleCommand extends AbstractCommand {
             EffectPool.get(EffectPool.SUPERFICIALLY_INTERESTED))) {
       GenericRequest request = new CharSheetRequest();
       request.addFormField("action", "newyouinterest");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
     } else {
       KoLmafia.updateDisplay(MafiaState.ERROR, "You don't have an effect to toggle.");

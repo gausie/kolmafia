@@ -136,14 +136,16 @@ public abstract class KoLmafia {
   public static final String NO_MESSAGE = "";
   public static String lastMessage = NO_MESSAGE;
 
-  private static volatile LoginSession loginSession = new LoginSession("");
+  private static volatile LoginSession loginSession =
+      new LoginSession("", new LoginSession.Connection());
 
   public static LoginSession loginSession() {
     return loginSession;
   }
 
-  public static void startLoginSession(final String playerName) {
-    loginSession = new LoginSession(playerName);
+  public static void startLoginSession(
+      final String playerName, final LoginSession.Connection connection) {
+    loginSession = new LoginSession(playerName, connection);
   }
 
   public static CharacterState characterState() {

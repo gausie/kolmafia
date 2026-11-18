@@ -74,7 +74,7 @@ class TopMenuDecoratorTest {
         String output = RequestEditorKit.getFeatureRichHTML(location, input);
 
         // We detected that we have an awesomemenu
-        assertEquals(TopMenuStyle.FANCY, GenericRequest.topMenuStyle);
+        assertEquals(TopMenuStyle.FANCY, GenericRequest.getTopMenuStyle());
 
         // We inserted a "quick scripts" dropdown
         assertTrue(output.contains("scriptbar"));
@@ -102,7 +102,7 @@ class TopMenuDecoratorTest {
         String output = RequestEditorKit.getFeatureRichHTML(location, input);
 
         // We did not change the topmenu style
-        assertEquals(TopMenuStyle.FANCY, GenericRequest.topMenuStyle);
+        assertEquals(TopMenuStyle.FANCY, GenericRequest.getTopMenuStyle());
 
         // We inserted nothing
         assertEquals(output, input);
@@ -214,7 +214,7 @@ class TopMenuDecoratorTest {
         var log = RequestLoggerOutput.stopStream();
 
         // Verify that we have detected and corrected the topmenu style
-        assertEquals(actualStyle, GenericRequest.topMenuStyle);
+        assertEquals(actualStyle, GenericRequest.getTopMenuStyle());
 
         // Verify that if we changed it, we logged the correction
         String expected =

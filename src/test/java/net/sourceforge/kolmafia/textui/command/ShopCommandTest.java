@@ -26,7 +26,7 @@ class ShopCommandTest extends AbstractCommandTestBase {
     KoLCharacter.reset("shoppy");
     KoLCharacter.reset(true);
     // Stop requests from actually running
-    GenericRequest.sessionId = null;
+    GenericRequest.setSessionId(null);
   }
 
   @AfterEach

@@ -59,7 +59,7 @@ public class SaberCommand extends AbstractCommand {
     request = new GenericRequest("choice.php");
     request.addFormField("whichchoice", "1386");
     request.addFormField("option", Integer.toString(upgrade));
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
     RequestThread.postRequest(request);
 
     KoLCharacter.updateStatus();

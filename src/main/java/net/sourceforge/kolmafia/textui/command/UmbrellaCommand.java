@@ -81,7 +81,7 @@ public class UmbrellaCommand extends AbstractCommand implements ModeCommand {
     request = new GenericRequest("choice.php");
     request.addFormField("whichchoice", "1466");
     request.addFormField("option", Integer.toString(mode.getId()));
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
     RequestThread.postRequest(request);
 
     KoLCharacter.updateStatus();

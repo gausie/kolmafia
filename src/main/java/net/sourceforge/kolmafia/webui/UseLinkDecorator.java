@@ -313,7 +313,7 @@ public abstract class UseLinkDecorator {
           buffer,
           "</center></blockquote>",
           "<p><center><a href=\"inv_use.php?pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&which=2&whichitem="
               + specialLinkId
               + "\">["
@@ -1949,7 +1949,7 @@ public abstract class UseLinkDecorator {
       }
       case ItemPool.HACIENDA_KEY -> {
         useType = String.valueOf(InventoryManager.getCount(itemId));
-        useLocation = "volcanoisland.php?action=tniat&pwd=" + GenericRequest.passwordHash;
+        useLocation = "volcanoisland.php?action=tniat&pwd=" + GenericRequest.getPasswordHash();
       }
       case ItemPool.NOSTRIL_OF_THE_SERPENT -> {
         if (!InventoryManager.hasItem(ItemPool.STONE_WOOL) || KoLCharacter.inGLover()) {
@@ -2200,7 +2200,7 @@ public abstract class UseLinkDecorator {
           && !this.useLocation.startsWith("diary.php")
           && !this.useLocation.startsWith("volcanoisland.php")
           && !this.useLocation.startsWith("cobbsknob.php")) {
-        this.useLocation += "&pwd=" + GenericRequest.passwordHash;
+        this.useLocation += "&pwd=" + GenericRequest.getPasswordHash();
       }
     }
 

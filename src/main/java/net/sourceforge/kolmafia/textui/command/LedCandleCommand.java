@@ -62,7 +62,7 @@ public class LedCandleCommand extends AbstractCommand implements ModeCommand {
 
     RequestThread.postRequest(
         new GenericRequest(
-            "inventory.php?action=tweakjill&pwd=" + GenericRequest.passwordHash, false));
+            "inventory.php?action=tweakjill&pwd=" + GenericRequest.getPasswordHash(), false));
     RequestThread.postRequest(new GenericRequest("choice.php?whichchoice=1509&option=" + tweak));
   }
 }

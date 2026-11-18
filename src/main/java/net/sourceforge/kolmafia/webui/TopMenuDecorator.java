@@ -32,19 +32,19 @@ public abstract class TopMenuDecorator {
               ? TopMenuStyle.FANCY
               : buffer.indexOf("Function:") != -1 ? TopMenuStyle.COMPACT : TopMenuStyle.NORMAL;
 
-      if (style != GenericRequest.topMenuStyle) {
+      if (style != GenericRequest.getTopMenuStyle()) {
         String message =
             "We think topmenu style is "
-                + GenericRequest.topMenuStyle
+                + GenericRequest.getTopMenuStyle()
                 + " but it is actually "
                 + style;
         RequestLogger.printLine(message);
         RequestLogger.updateSessionLog(message);
-        GenericRequest.topMenuStyle = style;
+        GenericRequest.setTopMenuStyle(style);
       }
     }
 
-    switch (GenericRequest.topMenuStyle) {
+    switch (GenericRequest.getTopMenuStyle()) {
       case NORMAL ->
           // "normal" (links) style of topmenu.php
           TopMenuDecorator.addScriptMenus(buffer, location);
@@ -60,7 +60,7 @@ public abstract class TopMenuDecorator {
 
     // Send any logout link through KoLmafia's logout command so we clean up the GUI
     StringUtilities.singleStringReplace(
-        buffer, "logout.php", "/KoLmafia/logout?pwd=" + GenericRequest.passwordHash);
+        buffer, "logout.php", "/KoLmafia/logout?pwd=" + GenericRequest.getPasswordHash());
   }
 
   private static final String MOBILE_CHAT_ITEM = "class=\"menuitem chat\"";
@@ -191,7 +191,7 @@ public abstract class TopMenuDecorator {
     buffer.append("var script = document.getElementById( 'scriptbar' ).value; ");
     buffer.append(
         "parent.charpane.location = '/KoLmafia/sideCommand?cmd=' + escape(script) + '&pwd=");
-    buffer.append(GenericRequest.passwordHash);
+    buffer.append(GenericRequest.getPasswordHash());
     buffer.append("'; void(0);");
     buffer.append("\">");
 

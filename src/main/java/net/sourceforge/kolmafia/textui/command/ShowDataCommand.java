@@ -126,8 +126,8 @@ public class ShowDataCommand extends AbstractCommand {
 
     if (desiredData.equals("session")) {
       desiredStream.println("Player: " + KoLCharacter.getPlayerName());
-      desiredStream.println("Session Id: " + GenericRequest.sessionId);
-      desiredStream.println("Password Hash: " + GenericRequest.passwordHash);
+      desiredStream.println("Session Id: " + GenericRequest.getSessionId());
+      desiredStream.println("Password Hash: " + GenericRequest.getPasswordHash());
       desiredStream.println("Current Server: " + GenericRequest.getRootHostName());
       desiredStream.println();
       return;

@@ -76,7 +76,7 @@ public class SpoonCommand extends AbstractCommand {
         "inv_use.php?whichitem="
             + spoonId
             + "&pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&doit=96&whichsign="
             + sign.getId();
     RequestThread.postRequest(new GenericRequest(buf));

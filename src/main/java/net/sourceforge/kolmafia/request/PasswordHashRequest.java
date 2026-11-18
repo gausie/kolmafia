@@ -17,7 +17,7 @@ public class PasswordHashRequest extends GenericRequest {
   public void processResults() {
     super.processResults();
 
-    if (!GenericRequest.passwordHash.equals("")) {
+    if (!GenericRequest.getPasswordHash().equals("")) {
       return;
     }
 

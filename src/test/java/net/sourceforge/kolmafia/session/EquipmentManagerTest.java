@@ -44,7 +44,7 @@ public class EquipmentManagerTest {
   @BeforeAll
   public static void beforeAll() {
     // Simulate logging out and back in again.
-    GenericRequest.passwordHash = "";
+    GenericRequest.setPasswordHash("");
     KoLCharacter.reset("");
     KoLCharacter.reset("equipment manager test");
   }

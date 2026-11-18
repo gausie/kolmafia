@@ -244,11 +244,11 @@ public class TestCommand extends AbstractCommand {
     }
 
     if (command.equals("cookies")) {
-      if (GenericRequest.serverCookies.size() == 0) {
+      if (GenericRequest.getServerCookies().size() == 0) {
         RequestLogger.printLine("No server cookies");
         return;
       }
-      for (ServerCookie cookie : GenericRequest.serverCookies) {
+      for (ServerCookie cookie : GenericRequest.getServerCookies()) {
         RequestLogger.printLine(cookie.toString());
       }
       return;

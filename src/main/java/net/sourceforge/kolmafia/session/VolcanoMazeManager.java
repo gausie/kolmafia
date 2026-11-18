@@ -440,7 +440,9 @@ public abstract class VolcanoMazeManager {
     span.append(stepButton);
 
     StringBuilder solveButton = new StringBuilder();
-    url = "/KoLmafia/polledredirectedCommand?cmd=volcano+solve&pwd=" + GenericRequest.passwordHash;
+    url =
+        "/KoLmafia/polledredirectedCommand?cmd=volcano+solve&pwd="
+            + GenericRequest.getPasswordHash();
     solveButton.append("<td>");
     solveButton.append("<form name=solveform action='").append(url).append("' method=post>");
     solveButton.append("<input class=button type=submit value=\"Solve!\"");

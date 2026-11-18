@@ -54,7 +54,7 @@ class AccountRequestTest {
         request.run();
 
         // Verify that we have detected and set the topmenu style
-        assertEquals(GenericRequest.topMenuStyle, nameToStyle(styleName));
+        assertEquals(GenericRequest.getTopMenuStyle(), nameToStyle(styleName));
       }
     }
 
@@ -73,7 +73,7 @@ class AccountRequestTest {
         request.run();
 
         // Verify that we have detected and set the topmenu style
-        assertEquals(GenericRequest.topMenuStyle, nameToStyle(styleName));
+        assertEquals(GenericRequest.getTopMenuStyle(), nameToStyle(styleName));
       }
     }
   }

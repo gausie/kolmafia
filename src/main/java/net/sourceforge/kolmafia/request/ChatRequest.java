@@ -96,7 +96,7 @@ public class ChatRequest extends GenericRequest {
     }
 
     newURLString.append("pwd=");
-    newURLString.append(GenericRequest.passwordHash);
+    newURLString.append(GenericRequest.getPasswordHash());
 
     newURLString.append("&playerid=");
     newURLString.append(KoLCharacter.getPlayerId());

@@ -22,7 +22,7 @@ public class ReminisceCommandTest extends AbstractCommandTestBase {
     Preferences.reset("ReminisceCommandTest");
 
     // Stop requests from actually running
-    GenericRequest.sessionId = null;
+    GenericRequest.setSessionId(null);
   }
 
   @BeforeEach

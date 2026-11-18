@@ -261,7 +261,7 @@ public class RelayAgent extends Thread {
 
     // All other pages need either no password hash
     // or a valid password hash.
-    if (pwd != null && !pwd.equals(GenericRequest.passwordHash)) {
+    if (pwd != null && !pwd.equals(GenericRequest.getPasswordHash())) {
       if (debugging) {
         RequestLogger.updateDebugLog("Password hash mismatch: " + this.path);
       }

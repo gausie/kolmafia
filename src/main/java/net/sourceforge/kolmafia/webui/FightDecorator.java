@@ -411,7 +411,7 @@ public class FightDecorator {
         // inv_use.php?whichitem=9104&pwd
         String link =
             "<center><a href=\"inv_use.php?whichitem=9104&pwd="
-                + GenericRequest.passwordHash
+                + GenericRequest.getPasswordHash()
                 + "\">Back to your Time-Spinner</a></center><br>";
         buffer.insert(inventoryLink, link);
       }
@@ -428,7 +428,7 @@ public class FightDecorator {
         // inv_use.php?whichitem=7204&pwd
         String link =
             "<p><a href=\"inv_use.php?whichitem=7204&pwd="
-                + GenericRequest.passwordHash
+                + GenericRequest.getPasswordHash()
                 + "\">Use another lynyrd snare ("
                 + uses
                 + "/3 lynyrds fought today)</a>";

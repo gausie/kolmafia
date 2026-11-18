@@ -36,7 +36,7 @@ public class AlliedRadioRequest extends GenericRequest {
       handheld = false;
       GenericRequest radioReq =
           new GenericRequest(
-              "inventory.php?action=requestdrop&pwd=" + GenericRequest.passwordHash, false);
+              "inventory.php?action=requestdrop&pwd=" + GenericRequest.getPasswordHash(), false);
       radioReq.run();
     } else if (InventoryManager.getCount(ItemPool.HANDHELD_ALLIED_RADIO) > 0) {
       handheld = true;

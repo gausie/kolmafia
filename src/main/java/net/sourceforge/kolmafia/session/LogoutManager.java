@@ -71,7 +71,7 @@ public class LogoutManager {
 
     // It we submitted a request during rollover, we are already
     // logged out and cannot do game actions
-    if (GenericRequest.sessionId != null) {
+    if (GenericRequest.getSessionId() != null) {
       // Run on-logout scripts
       String scriptSetting = Preferences.getString("logoutScript");
       if (!scriptSetting.equals("")) {

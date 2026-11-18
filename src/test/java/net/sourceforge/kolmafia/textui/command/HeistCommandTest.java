@@ -19,7 +19,7 @@ public class HeistCommandTest extends AbstractCommandTestBase {
     new HeistCommandFakeRequest().register("heistFake");
 
     // Stop requests from actually running
-    GenericRequest.sessionId = null;
+    GenericRequest.setSessionId(null);
   }
 
   public HeistCommandTest() {

@@ -9,7 +9,7 @@ import net.sourceforge.kolmafia.session.InventoryManager;
 
 public class ForeseeRequest extends GenericRequest {
   public ForeseeRequest() {
-    super("inventory.php?action=foresee&pwd=" + GenericRequest.passwordHash, false);
+    super("inventory.php?action=foresee&pwd=" + GenericRequest.getPasswordHash(), false);
   }
 
   public ForeseeRequest(final String target) {

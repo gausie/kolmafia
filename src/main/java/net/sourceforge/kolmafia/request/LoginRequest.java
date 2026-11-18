@@ -2,6 +2,7 @@ package net.sourceforge.kolmafia.request;
 
 import net.sourceforge.kolmafia.KoLConstants.MafiaState;
 import net.sourceforge.kolmafia.KoLmafia;
+import net.sourceforge.kolmafia.LoginSession;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.StaticEntity;
 import net.sourceforge.kolmafia.listener.NamedListenerRegistry;
@@ -21,6 +22,7 @@ public class LoginRequest extends GenericRequest {
 
   private final String username;
   private final String password;
+  private LoginSession.Connection connection = new LoginSession.Connection();
   private boolean stealthy = false;
 
   public static int playersOnline = 0;
@@ -42,6 +44,11 @@ public class LoginRequest extends GenericRequest {
     Preferences.setString(this.username, "displayName", this.username);
 
     this.password = password;
+  }
+
+  @Override
+  protected LoginSession.Connection connection() {
+    return this.connection;
   }
 
   @Override
@@ -67,7 +74,8 @@ public class LoginRequest extends GenericRequest {
   public void run() {
     LoginRequest.completedLogin = false;
 
-    GenericRequest.reset();
+    GenericRequest.setUserAgent();
+    this.connection = new LoginSession.Connection();
     RelayAgent.reset();
 
     if (Preferences.getBoolean("saveStateActive")) {
@@ -229,10 +237,11 @@ public class LoginRequest extends GenericRequest {
       name = name.substring(0, name.length() - 2).trim();
     }
 
+    var connection = request.connection();
     if (LoginRequest.isTimingIn) {
-      LoginManager.timein(name);
+      LoginManager.timein(name, connection);
     } else {
-      LoginManager.login(name);
+      LoginManager.login(name, connection);
     }
   }
 }

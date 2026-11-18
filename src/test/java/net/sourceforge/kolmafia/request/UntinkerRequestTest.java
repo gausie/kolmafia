@@ -35,8 +35,10 @@ public class UntinkerRequestTest {
       KoLCharacter.reset("");
       KoLCharacter.reset("UntinkerRequestTest");
 
-      assertThat(UntinkerRequest.canUntinker(), is(true));
-      assertThat(client.getRequests(), hasSize(2));
+      try (var newConnection = withHttpClientBuilder(builder)) {
+        assertThat(UntinkerRequest.canUntinker(), is(true));
+        assertThat(client.getRequests(), hasSize(2));
+      }
     }
   }
 }

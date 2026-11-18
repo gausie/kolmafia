@@ -18,7 +18,7 @@ public class UntinkerCommand extends AbstractCommand {
   private GenericRequest constructUnscrewRequest(AdventureResult item, boolean all) {
     var url =
         "inv_use.php?pwd="
-            + GenericRequest.passwordHash
+            + GenericRequest.getPasswordHash()
             + "&ajax=1&whichitem="
             + ItemPool.LOATHING_LEGION_UNIVERSAL_SCREWDRIVER
             + "&action=screw&dowhichitem="

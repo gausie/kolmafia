@@ -49,7 +49,7 @@ class PlayCommandTest extends AbstractCommandTestBase {
   public void initializeState() {
     KoLCharacter.reset("PlayCommandTestUser");
     StaticEntity.setContinuationState(KoLConstants.MafiaState.CONTINUE);
-    GenericRequest.sessionId = null;
+    GenericRequest.setSessionId(null);
   }
 
   // These tests check for cases where user input is being checked

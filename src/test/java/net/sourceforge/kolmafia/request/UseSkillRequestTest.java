@@ -208,8 +208,8 @@ class UseSkillRequestTest {
   class DesignerSweatpants {
     @BeforeEach
     public void initializeState() {
-      HttpClientWrapper.setupFakeClient();
       KoLCharacter.reset("DesignerSweatpants");
+      HttpClientWrapper.setupFakeClient();
       Preferences.reset("DesignerSweatpants");
     }
 
@@ -402,8 +402,8 @@ class UseSkillRequestTest {
   class CinchoDeMayo {
     @BeforeEach
     public void initializeState() {
-      HttpClientWrapper.setupFakeClient();
       KoLCharacter.reset("CinchoDeMayo");
+      HttpClientWrapper.setupFakeClient();
       Preferences.reset("CinchoDeMayo");
     }
 
@@ -653,8 +653,8 @@ class UseSkillRequestTest {
   class AdditionalEffects {
     @BeforeEach
     public void initializeState() {
-      HttpClientWrapper.setupFakeClient();
       KoLCharacter.reset("AdditionalEffects");
+      HttpClientWrapper.setupFakeClient();
       Preferences.reset("AdditionalEffects");
     }
 

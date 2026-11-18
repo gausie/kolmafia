@@ -85,7 +85,7 @@ public class GuzzlrCommand extends AbstractCommand {
     GenericRequest request = new GenericRequest("choice.php");
     request.addFormField("whichchoice", "1412");
     request.addFormField("option", option.toString());
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
     RequestThread.postRequest(request);
   }
 }

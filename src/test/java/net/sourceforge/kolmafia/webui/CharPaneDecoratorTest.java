@@ -28,7 +28,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 public class CharPaneDecoratorTest {
   @BeforeEach
   public void beforeEach() {
-    GenericRequest.passwordHash = "abc123";
+    GenericRequest.setPasswordHash("abc123");
     KoLCharacter.reset("Test Character");
     Preferences.reset("Test Character");
     CharPaneRequest.reset();
@@ -85,7 +85,7 @@ public class CharPaneDecoratorTest {
           containsString(
               prefix
                   + "(<a target=mainpane href=\"inventory.php?action=distill&pwd="
-                  + GenericRequest.passwordHash
+                  + GenericRequest.getPasswordHash()
                   + "\" title=\""
                   + drams
                   + " drams\">distill</a>)"));

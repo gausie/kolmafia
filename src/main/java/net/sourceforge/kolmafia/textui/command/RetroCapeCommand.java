@@ -84,7 +84,7 @@ public class RetroCapeCommand extends AbstractCommand implements ModeCommand {
       request = new GenericRequest("choice.php");
       request.addFormField("whichchoice", "1437");
       request.addFormField("option", Integer.toString(washingInstruction));
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
     }
 
@@ -92,26 +92,26 @@ public class RetroCapeCommand extends AbstractCommand implements ModeCommand {
       request = new GenericRequest("choice.php");
       request.addFormField("whichchoice", "1437");
       request.addFormField("option", "1");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
 
       request = new GenericRequest("choice.php");
       request.addFormField("whichchoice", "1438");
       request.addFormField("option", Integer.toString(superhero));
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
 
       request = new GenericRequest("choice.php");
       request.addFormField("whichchoice", "1438");
       request.addFormField("option", "4");
-      request.addFormField("pwd", GenericRequest.passwordHash);
+      request.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(request);
     }
 
     request = new GenericRequest("choice.php");
     request.addFormField("whichchoice", "1437");
     request.addFormField("option", "6");
-    request.addFormField("pwd", GenericRequest.passwordHash);
+    request.addFormField("pwd", GenericRequest.getPasswordHash());
     RequestThread.postRequest(request);
   }
 }

@@ -171,7 +171,7 @@ public class FoldItemCommand extends AbstractCommand {
           "inventory.php?action=twisthorns&slot="
               + (slot == Slot.HAT ? "hat" : "familiarequip")
               + "&pwd="
-              + GenericRequest.passwordHash;
+              + GenericRequest.getPasswordHash();
       GenericRequest request = new GenericRequest(buf, false);
       RequestThread.postRequest(request);
       return;
@@ -200,7 +200,7 @@ public class FoldItemCommand extends AbstractCommand {
       String buf =
           "inventory.php?action=togglebutt"
               + "&slot=familiarequip&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "&ajax=1";
       GenericRequest request = new GenericRequest(buf, false);
       RequestThread.postRequest(request);
@@ -244,7 +244,7 @@ public class FoldItemCommand extends AbstractCommand {
     if (targetName.startsWith("Loathing Legion")) {
       StringBuilder buf = new StringBuilder();
       buf.append("inv_use.php?pwd=");
-      buf.append(GenericRequest.passwordHash);
+      buf.append(GenericRequest.getPasswordHash());
       buf.append("&switch=1");
       buf.append("&whichitem=");
       buf.append(source.getItemId());
@@ -316,14 +316,14 @@ public class FoldItemCommand extends AbstractCommand {
       }
 
       GenericRequest useRequest = new GenericRequest("inv_use.php");
-      useRequest.addFormField("pwd", GenericRequest.passwordHash);
+      useRequest.addFormField("pwd", GenericRequest.getPasswordHash());
       useRequest.addFormField("whichitem", String.valueOf(tote));
       RequestThread.postRequest(useRequest);
 
       GenericRequest choiceRequest = new GenericRequest("choice.php");
       choiceRequest.addFormField("whichchoice", "1275");
       choiceRequest.addFormField("option", String.valueOf(targetIndex));
-      choiceRequest.addFormField("pwd", GenericRequest.passwordHash);
+      choiceRequest.addFormField("pwd", GenericRequest.getPasswordHash());
       RequestThread.postRequest(choiceRequest);
 
       return;

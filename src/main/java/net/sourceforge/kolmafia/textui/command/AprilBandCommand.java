@@ -150,7 +150,7 @@ public class AprilBandCommand extends AbstractCommand {
             "inventory.php?action=aprilplay&iid="
                 + instrument
                 + "&pwd="
-                + GenericRequest.passwordHash,
+                + GenericRequest.getPasswordHash(),
             false);
     RequestThread.postRequest(request);
 

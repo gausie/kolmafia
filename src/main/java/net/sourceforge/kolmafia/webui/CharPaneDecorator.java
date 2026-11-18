@@ -232,7 +232,7 @@ public class CharPaneDecorator {
               + "\" href=\"/KoLmafia/sideCommand?cmd=restore+"
               + stat
               + "&pwd="
-              + GenericRequest.passwordHash
+              + GenericRequest.getPasswordHash()
               + "\">"
               + matcher.group(4)
               + "</a>";
@@ -415,7 +415,7 @@ public class CharPaneDecorator {
     if (item.getItemId() == ItemPool.STILLSUIT) {
       buffer
           .append("(<a target=mainpane href=\"inventory.php?action=distill&pwd=")
-          .append(GenericRequest.passwordHash)
+          .append(GenericRequest.getPasswordHash())
           .append("\" title=\"")
           .append(Preferences.getInteger("familiarSweat"))
           .append(" drams\">distill</a>)");
@@ -978,7 +978,7 @@ public class CharPaneDecorator {
     }
 
     buffer.append("&pwd=");
-    buffer.append(GenericRequest.passwordHash);
+    buffer.append(GenericRequest.getPasswordHash());
     buffer.append("\" style=\"color:");
     buffer.append(fontColor);
     buffer.append("\">");
@@ -1086,7 +1086,7 @@ public class CharPaneDecorator {
             StringUtilities.getURLEncode(MoodManager.getDefaultAction("lose_effect", effectName)));
 
         buffer.append("&pwd=");
-        buffer.append(GenericRequest.passwordHash);
+        buffer.append(GenericRequest.getPasswordHash());
         buffer.append("\" title=\"Increase rounds of ");
         buffer.append(escapedEffectName);
         buffer.append("\"><img src=\"/images/redup.gif\" border=0></a></td></tr>");
@@ -1213,7 +1213,7 @@ public class CharPaneDecorator {
         buffer.append("<a href=\"/KoLmafia/sideCommand?cmd=");
         buffer.append(StringUtilities.getURLEncode(removeAction));
         buffer.append("&pwd=");
-        buffer.append(GenericRequest.passwordHash);
+        buffer.append(GenericRequest.getPasswordHash());
         buffer.append("\" title=\"");
 
         if (isTimer) {
@@ -1273,7 +1273,7 @@ public class CharPaneDecorator {
         buffer.append("&nbsp;<a href=\"/KoLmafia/sideCommand?cmd=");
         buffer.append(StringUtilities.getURLEncode(upkeepAction));
         buffer.append("&pwd=");
-        buffer.append(GenericRequest.passwordHash);
+        buffer.append(GenericRequest.getPasswordHash());
         buffer.append("\" title=\"Increase rounds of ");
         buffer.append(escapedEffectName);
         buffer.append("\"><img src=\"/images/");
@@ -1382,7 +1382,7 @@ public class CharPaneDecorator {
       buffer.append("(<a href=\"/KoLmafia/sideCommand?cmd=counters+deletehash+");
       buffer.append(System.identityHashCode(current));
       buffer.append("&pwd=");
-      buffer.append(GenericRequest.passwordHash);
+      buffer.append(GenericRequest.getPasswordHash());
       buffer.append("\">");
       buffer.append(current.getTurnsRemaining());
       buffer.append("</a>)");
@@ -1410,7 +1410,7 @@ public class CharPaneDecorator {
       buffer.append(" (<a href=\"/KoLmafia/sideCommand?cmd=counters+deletehash+");
       buffer.append(System.identityHashCode(current));
       buffer.append("&pwd=");
-      buffer.append(GenericRequest.passwordHash);
+      buffer.append(GenericRequest.getPasswordHash());
       buffer.append("\">");
       buffer.append(current.getTurnsRemaining());
       buffer.append("</a>)</td></tr>");

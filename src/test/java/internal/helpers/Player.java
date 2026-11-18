@@ -2074,11 +2074,11 @@ public class Player {
     var old = HttpUtilities.getClientBuilder();
     HttpUtilities.setClientBuilder(() -> builder);
     GenericRequest.resetClient();
-    GenericRequest.sessionId = "TEST"; // we fake the client, so "run" the requests
+    GenericRequest.setSessionId("TEST"); // we fake the client, so "run" the requests
 
     return new Cleanups(
         () -> {
-          GenericRequest.sessionId = null;
+          GenericRequest.setSessionId(null);
           HttpUtilities.setClientBuilder(() -> old);
           GenericRequest.resetClient();
         });
@@ -2091,7 +2091,7 @@ public class Player {
    * @return restores previous passwordHash
    */
   public static Cleanups withPasswordHash(String passwordHash) {
-    var old = GenericRequest.passwordHash;
+    var old = GenericRequest.getPasswordHash();
     GenericRequest.setPasswordHash(passwordHash);
     return new Cleanups(() -> GenericRequest.setPasswordHash(old));
   }
@@ -2139,7 +2139,7 @@ public class Player {
     var builder = new FakeHttpClientBuilder();
     HttpUtilities.setClientBuilder(() -> builder);
     GenericRequest.resetClient();
-    GenericRequest.sessionId = "TEST"; // we fake the client, so "run" the requests
+    GenericRequest.setSessionId("TEST"); // we fake the client, so "run" the requests
 
     for (FakeHttpResponse<String> fakeHttpResponse : fakeHttpResponses) {
       builder.client.addResponse(fakeHttpResponse);
@@ -2147,7 +2147,7 @@ public class Player {
 
     return new Cleanups(
         () -> {
-          GenericRequest.sessionId = null;
+          GenericRequest.setSessionId(null);
           HttpUtilities.setClientBuilder(() -> old);
           GenericRequest.resetClient();
         });
@@ -2165,13 +2165,13 @@ public class Player {
     var builder = new FakeHttpClientBuilder();
     HttpUtilities.setClientBuilder(() -> builder);
     GenericRequest.resetClient();
-    GenericRequest.sessionId = "TEST"; // we fake the client, so "run" the requests
+    GenericRequest.setSessionId("TEST"); // we fake the client, so "run" the requests
 
     builder.client.setResponseFunc(r -> responseMap.get(r.uri().toString()));
 
     return new Cleanups(
         () -> {
-          GenericRequest.sessionId = null;
+          GenericRequest.setSessionId(null);
           HttpUtilities.setClientBuilder(() -> old);
           GenericRequest.resetClient();
         });
@@ -2190,13 +2190,13 @@ public class Player {
     var builder = new FakeHttpClientBuilder();
     HttpUtilities.setClientBuilder(() -> builder);
     GenericRequest.resetClient();
-    GenericRequest.sessionId = "TEST"; // we fake the client, so "run" the requests
+    GenericRequest.setSessionId("TEST"); // we fake the client, so "run" the requests
 
     builder.client.setResponseFunc(responseFunc);
 
     return new Cleanups(
         () -> {
-          GenericRequest.sessionId = null;
+          GenericRequest.setSessionId(null);
           HttpUtilities.setClientBuilder(() -> old);
           GenericRequest.resetClient();
         });
@@ -2812,9 +2812,9 @@ public class Player {
    * @return Returns value to previous value
    */
   public static Cleanups withTopMenuStyle(final TopMenuStyle style) {
-    var oldStyle = GenericRequest.topMenuStyle;
-    GenericRequest.topMenuStyle = style;
-    return new Cleanups(() -> GenericRequest.topMenuStyle = oldStyle);
+    var oldStyle = GenericRequest.getTopMenuStyle();
+    GenericRequest.setTopMenuStyle(style);
+    return new Cleanups(() -> GenericRequest.setTopMenuStyle(oldStyle));
   }
 
   /**

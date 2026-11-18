@@ -40,10 +40,10 @@ public class MoonPhaseRequest extends GenericRequest {
     String text = this.responseText;
 
     // We can no longer count on knowing the menu style from api.php
-    GenericRequest.topMenuStyle =
+    GenericRequest.setTopMenuStyle(
         text.contains("awesomemenu.php")
             ? TopMenuStyle.FANCY
-            : text.contains("Function:") ? TopMenuStyle.COMPACT : TopMenuStyle.NORMAL;
+            : text.contains("Function:") ? TopMenuStyle.COMPACT : TopMenuStyle.NORMAL);
 
     // Get current phase of Ronald and Grimace
     if (text.contains("minimoon")) {

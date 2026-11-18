@@ -4,6 +4,7 @@ import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.KoLmafiaCLI;
+import net.sourceforge.kolmafia.LoginSession;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.SpecialOutfit;
@@ -44,20 +45,26 @@ public class LoginManager {
   private LoginManager() {}
 
   public static void login(String username) {
+    LoginManager.login(username, KoLmafia.loginSession().connection());
+  }
+
+  public static void login(String username, final LoginSession.Connection connection) {
     try {
       if (!KoLmafia.acquireFileLock(Preferences.baseUserName(username))) {
         // acquireFileLock should call updateDisplay with a more detailed error message.
         return;
       }
       KoLmafia.forceContinue();
-      LoginManager.doLogin(username);
+      LoginManager.doLogin(username, connection);
     } catch (Exception e) {
       // What should we do here?
       StaticEntity.printStackTrace(e, "Error during session initialization");
     }
   }
 
-  public static void timein(final String username) {
+  public static void timein(final String username, final LoginSession.Connection connection) {
+    KoLmafia.loginSession().setConnection(connection);
+
     // Save the current user settings to disk
     Preferences.reset(null);
 
@@ -93,13 +100,13 @@ public class LoginManager {
     KoLmafia.makeMainRequest();
   }
 
-  private static void doLogin(String username) {
+  private static void doLogin(String username, final LoginSession.Connection connection) {
     LoginRequest.isLoggingIn(true);
 
     try {
       PreferenceListenerRegistry.deferPreferenceListeners(true);
       ConcoctionDatabase.deferRefresh(true);
-      LoginManager.initialize(username);
+      LoginManager.initialize(username, connection);
     } finally {
       LoginRequest.isLoggingIn(false);
       ConcoctionDatabase.deferRefresh(false);
@@ -166,7 +173,7 @@ public class LoginManager {
    * notify that the login was successful, the user-specific settings should be loaded, and the user
    * can begin adventuring.
    */
-  public static void initialize(final String username) {
+  public static void initialize(final String username, final LoginSession.Connection connection) {
     // Load the JSON string first, so we can use it, if necessary.
     ActionBarManager.loadJSONString();
 
@@ -176,7 +183,7 @@ public class LoginManager {
     // Do this first to reset per-player item aliases
     ItemDatabase.reset();
 
-    KoLCharacter.reset(username);
+    KoLCharacter.reset(username, connection);
 
     // Get rid of cached password hashes in KoLAdventures
     AdventureDatabase.refreshAdventureList();
@@ -232,7 +239,7 @@ public class LoginManager {
     // If the password hash is empty, then that means you
     // might be mid-transition.
 
-    if (GenericRequest.passwordHash.equals("")) {
+    if (GenericRequest.getPasswordHash().equals("")) {
       PasswordHashRequest request = new PasswordHashRequest("lchat.php");
       RequestThread.postRequest(request);
     }

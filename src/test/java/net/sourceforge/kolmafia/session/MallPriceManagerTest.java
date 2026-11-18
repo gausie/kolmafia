@@ -151,7 +151,7 @@ public class MallPriceManagerTest {
     KoLCharacter.reset("MallPriceManager");
     MallPriceManager.reset();
     MallPriceDatabase.reset();
-    GenericRequest.sessionId = null;
+    GenericRequest.setSessionId(null);
     MallPriceDatabase.savePricesToFile = false;
   }
 

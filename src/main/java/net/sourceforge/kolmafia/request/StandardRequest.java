@@ -39,7 +39,8 @@ public class StandardRequest extends GenericRequest {
 
   public static void initialize(final boolean force) {
     // If we are not logged or are under a Limitmode, don't do this.
-    if (GenericRequest.passwordHash.equals("") || KoLCharacter.getLimitMode() != LimitMode.NONE) {
+    if (GenericRequest.getPasswordHash().equals("")
+        || KoLCharacter.getLimitMode() != LimitMode.NONE) {
       return;
     }
 
