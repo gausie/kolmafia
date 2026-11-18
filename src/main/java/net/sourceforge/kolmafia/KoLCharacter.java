@@ -197,7 +197,6 @@ public abstract class KoLCharacter {
   private static String title = "";
   private static AscensionClass ascensionClass = AscensionClass.UNKNOWN;
   private static Gender gender = Gender.UNKNOWN;
-  public static int AWOLtattoo = 0;
 
   private static int currentLevel = 1;
 
@@ -438,7 +437,6 @@ public abstract class KoLCharacter {
     KoLCharacter.stillsAvailable = -1;
     KoLCharacter.tripleReagent = false;
     KoLCharacter.guildStoreStateKnown = false;
-    KoLCharacter.AWOLtattoo = 0;
 
     KoLCharacter.ascensions = 0;
     KoLCharacter.ascensionSign = ZodiacSign.NONE;
