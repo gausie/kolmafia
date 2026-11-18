@@ -743,7 +743,7 @@ public abstract class KoLmafia {
       }
 
       // No spurious adventure logging
-      KoLAdventure.locationLogged = true;
+      KoLAdventure.setLocationLogged(true);
 
       // If storage was not refreshed earlier, but should have been
       if (!refreshStorage

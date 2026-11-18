@@ -277,7 +277,7 @@ public class CrystalBallManagerTest {
 
       var adventure = AdventureDatabase.getAdventure(406);
       KoLAdventure.setLastAdventure(adventure);
-      KoLAdventure.lastZoneName = adventure.getAdventureName();
+      KoLAdventure.setLastZoneName(adventure.getAdventureName());
 
       CrystalBallManager.updateCrystalBallPredictions();
 
@@ -305,7 +305,7 @@ public class CrystalBallManagerTest {
       request.run();
 
       assertEquals("Throne Room", KoLAdventure.lastVisitedLocation().getAdventureName());
-      assertEquals("Cobb's Knob Harem", KoLAdventure.lastZoneName);
+      assertEquals("Cobb's Knob Harem", KoLAdventure.getLastZoneName());
     }
   }
 
@@ -328,7 +328,7 @@ public class CrystalBallManagerTest {
       request.run();
 
       assertEquals("Throne Room", KoLAdventure.lastVisitedLocation().getAdventureName());
-      assertEquals("Cobb's Knob Harem", KoLAdventure.lastZoneName);
+      assertEquals("Cobb's Knob Harem", KoLAdventure.getLastZoneName());
     }
   }
 
@@ -363,7 +363,7 @@ public class CrystalBallManagerTest {
       // Mafia does not track the cake arena
       assertEquals("Cobb's Knob Harem", KoLAdventure.lastVisitedLocation().getAdventureName());
       // KoL does track the cake arena for purposes of crystal ball prediction
-      assertEquals("The Cake-Shaped Arena", KoLAdventure.lastZoneName);
+      assertEquals("The Cake-Shaped Arena", KoLAdventure.getLastZoneName());
     }
   }
 
@@ -405,14 +405,14 @@ public class CrystalBallManagerTest {
       assertThat(
           "crystalBallPredictions", isSetTo("291:The Hidden Office Building:pygmy headhunter"));
 
-      assertEquals("The Hidden Office Building", KoLAdventure.lastZoneName);
+      assertEquals("The Hidden Office Building", KoLAdventure.getLastZoneName());
       assertEquals(
           "The Hidden Office Building", KoLAdventure.lastVisitedLocation().getAdventureName());
 
       new GenericRequest("adventure.php?snarfblat=348").run();
       new GenericRequest("choice.php?pwd&whichchoice=785&option=2").run();
 
-      assertEquals("An Overgrown Shrine (Northeast)", KoLAdventure.lastZoneName);
+      assertEquals("An Overgrown Shrine (Northeast)", KoLAdventure.getLastZoneName());
 
       assertThat("crystalBallPredictions", isSetTo(""));
     }
@@ -454,7 +454,7 @@ public class CrystalBallManagerTest {
 
       new GenericRequest("adventure.php?snarfblat=407").run();
 
-      assertEquals("The Middle Chamber", KoLAdventure.lastZoneName);
+      assertEquals("The Middle Chamber", KoLAdventure.getLastZoneName());
       assertEquals("The Middle Chamber", KoLAdventure.lastVisitedLocation().getAdventureName());
       assertThat("crystalBallPredictions", isSetTo("522:The Middle Chamber:tomb rat"));
     }

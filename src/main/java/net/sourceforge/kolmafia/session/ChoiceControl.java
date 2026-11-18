@@ -6676,7 +6676,7 @@ public abstract class ChoiceControl {
       case 1522 -> {
         // The Antiscientific Method
         {
-          var location = KoLAdventure.lastVisitedLocation;
+          var location = KoLAdventure.lastVisitedLocation();
           if (location != null && text.contains("smashed scientific equipment")) {
             String value = Preferences.getString("antiScientificMethod").trim();
             String name = location.getAdventureName();
@@ -8851,7 +8851,7 @@ public abstract class ChoiceControl {
               "_perilLocations",
               (locations) ->
                   Stream.concat(
-                          Stream.of(KoLAdventure.lastVisitedLocation.getAdventureId()),
+                          Stream.of(KoLAdventure.lastVisitedLocation().getAdventureId()),
                           Arrays.stream(locations.split(",")))
                       .filter(Predicate.not(String::isBlank))
                       .map(StringUtilities::parseInt)

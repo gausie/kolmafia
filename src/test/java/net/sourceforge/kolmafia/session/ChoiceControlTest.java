@@ -984,7 +984,7 @@ class ChoiceControlTest {
               withChoice((url, req) -> ChoiceControl.preChoice(req), 804, 3, "whichhouse=2", ""));
 
       try (cleanups) {
-        assertThat(KoLAdventure.lastVisitedLocation, nullValue());
+        assertThat(KoLAdventure.lastVisitedLocation(), nullValue());
       }
     }
   }

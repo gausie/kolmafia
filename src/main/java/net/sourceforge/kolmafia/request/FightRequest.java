@@ -2190,8 +2190,8 @@ public class FightRequest extends GenericRequest {
 
       // Unleash Your Inner Wolf
       FightRequest.innerWolf =
-          KoLAdventure.lastLocationName != null
-              && KoLAdventure.lastLocationName.equals("Unleash Your Inner Wolf");
+          KoLAdventure.getLastLocationName() != null
+              && KoLAdventure.getLastLocationName().equals("Unleash Your Inner Wolf");
 
       // Adventuring in the Deep Machine Tunnels
       FightRequest.machineElf = adventure == AdventurePool.DEEP_MACHINE_TUNNELS;
@@ -3059,7 +3059,7 @@ public class FightRequest extends GenericRequest {
     }
 
     // If this was an item-generated monster, reset
-    KoLAdventure.setNextAdventure(KoLAdventure.lastVisitedLocation);
+    KoLAdventure.setNextAdventure(KoLAdventure.lastVisitedLocation());
 
     if (stillInBattle) {
       // The fight is not over, we do not need to update the final round data
@@ -3468,7 +3468,7 @@ public class FightRequest extends GenericRequest {
       LatteRequest.parseFight(locationName, responseText);
     }
 
-    AdventureSpentDatabase.addTurn(KoLAdventure.lastLocationName);
+    AdventureSpentDatabase.addTurn(KoLAdventure.getLastLocationName());
 
     int adventure = KoLAdventure.lastAdventureId();
 
@@ -4515,7 +4515,7 @@ public class FightRequest extends GenericRequest {
 
     // <a href="fight.php" id="againlink">The barrier between world is torn...</a>
     if (FightRequest.inMultiFight && responseText.contains("The barrier between world")) {
-      KoLAdventure.lastLocationName = "Eldritch Attunement";
+      KoLAdventure.setLastLocationName("Eldritch Attunement");
     }
   }
 
@@ -5949,8 +5949,9 @@ public class FightRequest extends GenericRequest {
       boolean isBatfellow = (this.limitmode == LimitMode.BATMAN);
       this.name = isBatfellow ? "Batfellow" : KoLCharacter.getPlayerName();
 
-      this.location = KoLAdventure.lastLocationName == null ? "" : KoLAdventure.lastLocationName;
-      this.adventure = KoLAdventure.lastVisitedLocation;
+      this.location =
+          KoLAdventure.getLastLocationName() == null ? "" : KoLAdventure.getLastLocationName();
+      this.adventure = KoLAdventure.lastVisitedLocation();
       this.grimstone = GrimstoneManager.isGrimstoneAdventure(this.adventure);
     }
 
@@ -8366,7 +8367,7 @@ public class FightRequest extends GenericRequest {
 
   private static boolean handleEvilometerLovebug(final String text) {
     if (text.contains("Evilometer beeps once")) {
-      String setting = CryptManager.evilZoneProperty(KoLAdventure.lastLocationName);
+      String setting = CryptManager.evilZoneProperty(KoLAdventure.getLastLocationName());
       if (setting != null) {
         int evilness = 1;
         // If you have a gravy boat and Lovebugs, the gravy boat message ends up in the same node as
@@ -10838,7 +10839,7 @@ public class FightRequest extends GenericRequest {
             if (responseText.contains(
                     "The chill of the refrigerant quickly replaces some of the chill of evil in the air")
                 || skillSuccess) {
-              String setting = CryptManager.evilZoneProperty(KoLAdventure.lastLocationName);
+              String setting = CryptManager.evilZoneProperty(KoLAdventure.getLastLocationName());
               if (setting != null) {
                 CryptManager.decreaseEvilness(setting, 10);
               }

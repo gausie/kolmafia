@@ -707,7 +707,7 @@ public class QuestManager {
 
   private static void handleFarmChange(final String location, final String responseText) {
     if (responseText.contains("There are no more ducks here")) {
-      KoLAdventure adventure = KoLAdventure.lastVisitedLocation;
+      KoLAdventure adventure = KoLAdventure.lastVisitedLocation();
       if (adventure != null) {
         StringBuilder buffer = new StringBuilder(Preferences.getString("duckAreasCleared"));
         if (buffer.length() != 0) {

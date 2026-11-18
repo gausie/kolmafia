@@ -1066,7 +1066,7 @@ public class BasementRequest extends AdventureRequest {
     }
 
     state().basementLevel = StringUtilities.parseInt(levelMatcher.group(1));
-    KoLAdventure.lastLocationName = BasementRequest.getBasementLevelName();
+    KoLAdventure.setLastLocationName(BasementRequest.getBasementLevelName());
   }
 
   public static final void checkBasement() {

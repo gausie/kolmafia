@@ -2417,8 +2417,8 @@ public class Player {
   }
 
   public static Cleanups withLastLocation(final KoLAdventure lastLocation) {
-    var old = KoLAdventure.lastVisitedLocation;
-    var oldVanilla = KoLAdventure.lastZoneName;
+    var old = KoLAdventure.lastVisitedLocation();
+    var oldVanilla = KoLAdventure.getLastZoneName();
 
     var clearProperties =
         new Cleanups(
@@ -2430,17 +2430,17 @@ public class Player {
 
     if (lastLocation == null) {
       KoLAdventure.setLastAdventure("None");
-      KoLAdventure.lastZoneName = null;
+      KoLAdventure.setLastZoneName(null);
     } else {
       KoLAdventure.setLastAdventure(lastLocation);
-      KoLAdventure.lastZoneName = lastLocation.getAdventureName();
+      KoLAdventure.setLastZoneName(lastLocation.getAdventureName());
     }
 
     var cleanups =
         new Cleanups(
             () -> {
               KoLAdventure.setLastAdventure(old);
-              KoLAdventure.lastZoneName = oldVanilla;
+              KoLAdventure.setLastZoneName(oldVanilla);
             });
     cleanups.add(clearProperties);
     return cleanups;

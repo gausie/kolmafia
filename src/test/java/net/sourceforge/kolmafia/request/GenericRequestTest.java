@@ -400,8 +400,8 @@ public class GenericRequestTest {
         request.run();
 
         assertThat(KoLAdventure.lastVisitedLocation(), nullValue());
-        assertThat(KoLAdventure.lastLocationName, nullValue());
-        assertThat(KoLAdventure.lastLocationURL, nullValue());
+        assertThat(KoLAdventure.getLastLocationName(), nullValue());
+        assertThat(KoLAdventure.getLastLocationURL(), nullValue());
         assertThat("lastAdventure", isSetTo("None"));
         assertThat("nextAdventure", isSetTo("None"));
       }

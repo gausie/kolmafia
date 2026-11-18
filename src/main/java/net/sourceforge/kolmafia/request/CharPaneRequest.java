@@ -1098,7 +1098,7 @@ public class CharPaneRequest extends GenericRequest {
       final String adventureName,
       final String adventureURL,
       final String container) {
-    KoLAdventure.lastZoneName = adventureName;
+    KoLAdventure.setLastZoneName(adventureName);
     CrystalBallManager.updateCrystalBallPredictions();
 
     if (KoLCharacter.inFight()) {
@@ -1107,7 +1107,7 @@ public class CharPaneRequest extends GenericRequest {
 
     if (AdventureSpentDatabase.getNoncombatEncountered()
         && KoLCharacter.getCurrentRun() > AdventureSpentDatabase.getLastTurnUpdated()) {
-      AdventureSpentDatabase.addTurn(KoLAdventure.lastLocationName);
+      AdventureSpentDatabase.addTurn(KoLAdventure.getLastLocationName());
     }
     AdventureSpentDatabase.setNoncombatEncountered(false);
     AdventureSpentDatabase.setLastTurnUpdated(KoLCharacter.getCurrentRun());

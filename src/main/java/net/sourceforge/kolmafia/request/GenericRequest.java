@@ -1028,7 +1028,7 @@ public class GenericRequest implements Runnable {
       // battle actions are not hindered.
       KoLmafia.forceContinue();
 
-      KoLAdventure current = KoLAdventure.lastVisitedLocation;
+      KoLAdventure current = KoLAdventure.lastVisitedLocation();
       int oldTurns = KoLCharacter.getCurrentRun();
 
       String[] arguments =
@@ -2341,7 +2341,7 @@ public class GenericRequest implements Runnable {
         Matcher matcher = ADVENTURE_AGAIN.matcher(this.responseText);
 
         if (matcher.find()) {
-          KoLAdventure.lastZoneName = matcher.group(1);
+          KoLAdventure.setLastZoneName(matcher.group(1));
           CrystalBallManager.updateCrystalBallPredictions();
         }
       }

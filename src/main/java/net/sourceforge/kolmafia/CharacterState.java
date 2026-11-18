@@ -52,4 +52,5 @@ public class CharacterState {
   public final DvorakManager.State dvorakManager = new DvorakManager.State();
   public final ArcadeRequest.State arcadeRequest = new ArcadeRequest.State();
   public final BasementRequest.State basementRequest = new BasementRequest.State();
+  public final KoLAdventure.State kolAdventure = new KoLAdventure.State();
 }

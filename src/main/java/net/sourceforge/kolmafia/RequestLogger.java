@@ -1314,7 +1314,7 @@ public class RequestLogger extends NullStream {
   }
 
   public static void registerLastLocation() {
-    String location = KoLAdventure.lastLocationName;
+    String location = KoLAdventure.getLastLocationName();
 
     if (location == null) {
       location =

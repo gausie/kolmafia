@@ -336,7 +336,7 @@ public class IslandRequest extends GenericRequest {
         // Remember that this counts as a battlefield fight,
         // even if the player just went somewhere else.
 
-        KoLAdventure.lastVisitedLocation = location;
+        KoLAdventure.setLastVisitedLocation(location);
         RequestLogger.registerLocation(headquarters);
         return true;
       }

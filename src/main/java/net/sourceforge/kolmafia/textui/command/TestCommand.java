@@ -600,12 +600,12 @@ public class TestCommand extends AbstractCommand {
       for (int i = 1; i < split.length; ++i) {
         String urlString = split[i];
         request.constructURLString(urlString);
-        KoLAdventure.lastVisitedLocation = null;
-        KoLAdventure.locationLogged = false;
-        KoLAdventure.lastLocationName = null;
-        KoLAdventure.lastLocationURL = null;
+        KoLAdventure.setLastVisitedLocation(null);
+        KoLAdventure.setLocationLogged(false);
+        KoLAdventure.setLastLocationName(null);
+        KoLAdventure.setLastLocationURL(null);
         RequestLogger.registerRequest(request, urlString);
-        if (KoLAdventure.lastLocationName != null) {
+        if (KoLAdventure.getLastLocationName() != null) {
           KoLAdventure.recordToSession(urlString, "Response text");
         }
       }
@@ -1143,10 +1143,10 @@ public class TestCommand extends AbstractCommand {
       request.responseText = TestCommand.contents;
       TestCommand.contents = null;
 
-      KoLAdventure.lastVisitedLocation = null;
-      KoLAdventure.locationLogged = false;
-      KoLAdventure.lastLocationName = null;
-      KoLAdventure.lastLocationURL = null;
+      KoLAdventure.setLastVisitedLocation(null);
+      KoLAdventure.setLocationLogged(false);
+      KoLAdventure.setLastLocationName(null);
+      KoLAdventure.setLastLocationURL(null);
 
       RequestLogger.registerRequest(request, urlString);
       AdventureRequest.registerEncounter(request);

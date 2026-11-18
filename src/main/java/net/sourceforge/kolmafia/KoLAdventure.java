@@ -82,12 +82,18 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
 
   public static final AdventureResult BEATEN_UP = EffectPool.get(EffectPool.BEATEN_UP, 4);
 
-  public static KoLAdventure lastVisitedLocation = null;
-  public static boolean locationLogged = false;
-  // [Last Adventure] name as reported by KoL, unedited by mafia
-  public static String lastZoneName = null;
-  public static String lastLocationName = null;
-  public static String lastLocationURL = null;
+  public static class State {
+    private KoLAdventure lastVisitedLocation = null;
+    private boolean locationLogged = false;
+    // [Last Adventure] name as reported by KoL, unedited by mafia
+    private String lastZoneName = null;
+    private String lastLocationName = null;
+    private String lastLocationURL = null;
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().kolAdventure;
+  }
 
   private final boolean hasWanderers;
   private final String zone, parentZone, rootZone;
@@ -3588,9 +3594,9 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
   public static void setLastAdventure(final String adventureName) {
     KoLAdventure adventure = AdventureDatabase.getAdventure(adventureName);
     if (adventure == null) {
-      KoLAdventure.lastVisitedLocation = null;
-      KoLAdventure.lastLocationName = null;
-      KoLAdventure.lastLocationURL = null;
+      state().lastVisitedLocation = null;
+      state().lastLocationName = null;
+      state().lastLocationURL = null;
       Preferences.setString("lastAdventure", adventureName);
       KoLCharacter.updateSelectedLocation(null);
       return;
@@ -3607,9 +3613,9 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
     String adventureName = adventure.adventureName;
     String adventureURL = adventure.formSource;
 
-    KoLAdventure.lastVisitedLocation = adventure;
-    KoLAdventure.lastLocationName = adventure.getPrettyAdventureName(adventureURL);
-    KoLAdventure.lastLocationURL = adventureURL;
+    state().lastVisitedLocation = adventure;
+    state().lastLocationName = adventure.getPrettyAdventureName(adventureURL);
+    state().lastLocationURL = adventureURL;
     Preferences.setString("lastAdventure", adventureName);
 
     // If you were able to access some hidden city areas you must have unlocked them so update quest
@@ -3655,12 +3661,48 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
     KoLAdventure.setNextAdventure("None");
   }
 
+  public static void setLastVisitedLocation(final KoLAdventure value) {
+    state().lastVisitedLocation = value;
+  }
+
+  public static boolean isLocationLogged() {
+    return state().locationLogged;
+  }
+
+  public static void setLocationLogged(final boolean value) {
+    state().locationLogged = value;
+  }
+
+  public static String getLastZoneName() {
+    return state().lastZoneName;
+  }
+
+  public static void setLastZoneName(final String value) {
+    state().lastZoneName = value;
+  }
+
+  public static String getLastLocationName() {
+    return state().lastLocationName;
+  }
+
+  public static void setLastLocationName(final String value) {
+    state().lastLocationName = value;
+  }
+
+  public static String getLastLocationURL() {
+    return state().lastLocationURL;
+  }
+
+  public static void setLastLocationURL(final String value) {
+    state().lastLocationURL = value;
+  }
+
   public static KoLAdventure lastVisitedLocation() {
-    return KoLAdventure.lastVisitedLocation;
+    return state().lastVisitedLocation;
   }
 
   public static int lastAdventureId() {
-    KoLAdventure location = KoLAdventure.lastVisitedLocation;
+    KoLAdventure location = state().lastVisitedLocation;
     if (location == null) {
       return 0;
     }
@@ -3677,7 +3719,7 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
   }
 
   public static String lastAdventureIdString() {
-    KoLAdventure location = KoLAdventure.lastVisitedLocation;
+    KoLAdventure location = state().lastVisitedLocation;
     return location == null ? "" : location.adventureId;
   }
 
@@ -3707,10 +3749,10 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
       }
 
       adventure.prepareToAdventure(urlString);
-      KoLAdventure.lastVisitedLocation = adventure;
-      KoLAdventure.lastLocationName = adventure.getPrettyAdventureName(urlString);
-      KoLAdventure.lastLocationURL = urlString;
-      KoLAdventure.locationLogged = false;
+      state().lastVisitedLocation = adventure;
+      state().lastLocationName = adventure.getPrettyAdventureName(urlString);
+      state().lastLocationURL = urlString;
+      state().locationLogged = false;
       return true;
     }
 
@@ -3724,10 +3766,10 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
       return true;
     }
 
-    KoLAdventure.lastVisitedLocation = null;
-    KoLAdventure.lastLocationName = location;
-    KoLAdventure.lastLocationURL = urlString;
-    KoLAdventure.locationLogged = false;
+    state().lastVisitedLocation = null;
+    state().lastLocationName = location;
+    state().lastLocationURL = urlString;
+    state().locationLogged = false;
 
     return true;
   }
@@ -4519,19 +4561,19 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
     }
 
     // Only do this once per adventure attempt.
-    if (KoLAdventure.locationLogged) {
+    if (state().locationLogged) {
       return true;
     }
 
-    String location = KoLAdventure.lastLocationName;
+    String location = state().lastLocationName;
     if (location == null) {
       return false;
     }
 
     // Only do this once per adventure attempt.
-    KoLAdventure.locationLogged = true;
+    state().locationLogged = true;
 
-    String lastURL = KoLAdventure.lastLocationURL;
+    String lastURL = state().lastLocationURL;
 
     if (lastURL.equals("basement.php")) {
       return true;
@@ -4549,11 +4591,11 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
       // See if there is an "adventure again" link, and if
       // so, whether it points to where we thought we went.
       KoLAdventure again = KoLAdventure.findAdventureAgain(responseText);
-      if (again != null && again != KoLAdventure.lastVisitedLocation) {
+      if (again != null && again != state().lastVisitedLocation) {
         location = again.getPrettyAdventureName(urlString);
-        KoLAdventure.lastVisitedLocation = again;
-        KoLAdventure.lastLocationName = location;
-        KoLAdventure.lastLocationURL = urlString;
+        state().lastVisitedLocation = again;
+        state().lastLocationName = location;
+        state().lastLocationURL = urlString;
       }
     } else if (urlString.equals("cove.php")) {
       // Redirected from Pirate Cove to the cove map
@@ -4567,10 +4609,10 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
       // autoattack one-hit-kills the foe, the adventure
       // again link will tell us where you were.
       KoLAdventure again = KoLAdventure.findAdventureAgain(responseText);
-      if (again != null && again != lastVisitedLocation) {
+      if (again != null && again != state().lastVisitedLocation) {
         location = again.adventureName;
-        KoLAdventure.lastVisitedLocation = again;
-        KoLAdventure.lastLocationName = location;
+        state().lastVisitedLocation = again;
+        state().lastLocationName = location;
       }
     } else if (urlString.startsWith("choice.php")) {
       // Redirected to a choice. We may or may not be
@@ -4583,8 +4625,8 @@ public class KoLAdventure implements Comparable<KoLAdventure>, Runnable {
     // Update selected adventure information in order to
     // keep the GUI synchronized.
 
-    KoLAdventure.setLastAdventure(KoLAdventure.lastVisitedLocation);
-    KoLAdventure.setNextAdventure(KoLAdventure.lastVisitedLocation);
+    KoLAdventure.setLastAdventure(state().lastVisitedLocation);
+    KoLAdventure.setNextAdventure(state().lastVisitedLocation);
     KoLAdventure.registerAdventure();
     EncounterManager.registerAdventure(location);
 

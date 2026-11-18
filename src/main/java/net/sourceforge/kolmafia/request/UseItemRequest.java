@@ -6857,11 +6857,11 @@ public class UseItemRequest extends GenericRequest {
     switch (itemId) {
       case ItemPool.REFLECTION_OF_MAP -> {
         useString = "[" + KoLAdventure.getAdventureCount() + "] Reflection of a Map";
-        KoLAdventure.locationLogged = true;
+        KoLAdventure.setLocationLogged(true);
       }
       case ItemPool.DREADSCROLL -> {
         useString = "[" + KoLAdventure.getAdventureCount() + "] Mer-kin dreadscroll";
-        KoLAdventure.locationLogged = true;
+        KoLAdventure.setLocationLogged(true);
       }
       case ItemPool.JACKING_MAP -> {
         UseItemRequest.lastFruit = null;
