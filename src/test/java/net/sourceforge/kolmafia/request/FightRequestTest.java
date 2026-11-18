@@ -52,7 +52,6 @@ import net.sourceforge.kolmafia.persistence.ModifierDatabase;
 import net.sourceforge.kolmafia.persistence.MonsterDatabase;
 import net.sourceforge.kolmafia.persistence.SkillDatabase;
 import net.sourceforge.kolmafia.preferences.Preferences;
-import net.sourceforge.kolmafia.session.CrystalBallManager;
 import net.sourceforge.kolmafia.session.EquipmentManager;
 import net.sourceforge.kolmafia.session.GoalManager;
 import net.sourceforge.kolmafia.session.GreyYouManager;
@@ -453,7 +452,6 @@ public class FightRequestTest {
               withEquipped(Slot.FAMILIAR, ItemPool.MINIATURE_CRYSTAL_BALL));
 
       try (cleanups) {
-        CrystalBallManager.reset();
         parseCombatData("request/test_fight_crystal_ball_neverending_party.html");
         assertThat("crystalBallPredictions", isSetTo("0:The Neverending Party:party girl"));
       }
@@ -471,7 +469,6 @@ public class FightRequestTest {
               withEquipped(Slot.FAMILIAR, ItemPool.MINIATURE_CRYSTAL_BALL));
 
       try (cleanups) {
-        CrystalBallManager.reset();
         parseCombatData("request/test_fight_crystal_ball_neverending_party.html");
         assertThat("crystalBallPredictions", isSetTo("1:The Neverending Party:party girl"));
       }
@@ -489,7 +486,6 @@ public class FightRequestTest {
               withEquipped(Slot.FAMILIAR, ItemPool.MINIATURE_CRYSTAL_BALL));
 
       try (cleanups) {
-        CrystalBallManager.reset();
         parseCombatData("request/test_fight_crystal_ball_neverending_party.html");
         assertThat("crystalBallPredictions", isSetTo("0:The Neverending Party:party girl"));
       }
@@ -506,7 +502,6 @@ public class FightRequestTest {
               withFight(0));
 
       try (cleanups) {
-        CrystalBallManager.reset();
         parseCombatData("request/test_fight_crystal_ball_zeppelin.html");
         assertThat(
             "crystalBallPredictions",

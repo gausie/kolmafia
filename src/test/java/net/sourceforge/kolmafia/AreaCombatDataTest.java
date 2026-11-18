@@ -41,7 +41,6 @@ import net.sourceforge.kolmafia.persistence.MonsterDatabase;
 import net.sourceforge.kolmafia.persistence.QuestDatabase;
 import net.sourceforge.kolmafia.persistence.QuestDatabase.Quest;
 import net.sourceforge.kolmafia.preferences.Preferences;
-import net.sourceforge.kolmafia.session.CrystalBallManager;
 import net.sourceforge.kolmafia.session.ResultProcessor;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -150,7 +149,6 @@ public class AreaCombatDataTest {
       // Should override a crystal ball prediction
       Preferences.setString(
           "crystalBallPredictions", "0:" + SMUT_ORC_CAMP.getZone() + ":smut orc jacker");
-      CrystalBallManager.reset();
 
       Map<MonsterData, Double> appearanceRates = SMUT_ORC_CAMP.getMonsterData(true);
 
@@ -177,7 +175,6 @@ public class AreaCombatDataTest {
     try (cleanups) {
       Preferences.setString(
           "crystalBallPredictions", "0:" + SMUT_ORC_CAMP.getZone() + ":smut orc nailer");
-      CrystalBallManager.reset();
 
       Map<MonsterData, Double> appearanceRates = SMUT_ORC_CAMP.getMonsterData(true);
 
@@ -204,7 +201,6 @@ public class AreaCombatDataTest {
     try (cleanups) {
       Preferences.setString(
           "crystalBallPredictions", "0:" + SMUT_ORC_CAMP.getZone() + ":smut orc nailer");
-      CrystalBallManager.reset();
       Preferences.setInteger("smutOrcNoncombatProgress", 15);
 
       Map<MonsterData, Double> appearanceRates = SMUT_ORC_CAMP.getMonsterData(true);

@@ -51,7 +51,6 @@ public class CrystalBallManagerTest {
     Preferences.setString(
         "crystalBallPredictions",
         "0:The Smut Orc Logging Camp:smut orc nailer|0:The Defiled Nook:party skelteon");
-    CrystalBallManager.reset();
   }
 
   @Test
@@ -108,7 +107,6 @@ public class CrystalBallManagerTest {
             withEquipped(Slot.FAMILIAR, "miniature crystal ball"),
             withProperty("crystalBallPredictions", "0:The Defiled Nook:" + predictionMonster));
     try (cleanups) {
-      CrystalBallManager.reset();
       // From String
       assertEquals(
           Boolean.parseBoolean(result),
@@ -158,7 +156,6 @@ public class CrystalBallManagerTest {
             withProperty("crystalBallPredictions", "0:Twin Peak:Creepy Ginger Twin"));
 
     try (cleanups) {
-      CrystalBallManager.reset();
       String html = html("request/test_ponder_orb_one_prediction.html");
       CrystalBallManager.parsePonder(html);
       assertThat("crystalBallPredictions", isSetTo("0:Twin Peak:Creepy Ginger Twin"));
@@ -240,7 +237,6 @@ public class CrystalBallManagerTest {
             withProperty("crystalBallPredictions", "0:The Smut Orc Logging Camp:smut orc nailer"),
             withLastLocation("The Smut Orc Logging Camp"));
     try (cleanups) {
-      CrystalBallManager.reset();
       KoLCharacter.setCurrentRun(2);
 
       CrystalBallManager.updateCrystalBallPredictions();
@@ -259,7 +255,6 @@ public class CrystalBallManagerTest {
             withLastLocation("The Middle Chamber"),
             withProperty("crystalBallPredictions", "0:The Smut Orc Logging Camp:smut orc nailer"));
     try (cleanups) {
-      CrystalBallManager.reset();
       KoLAdventure.setLastAdventure(AdventureDatabase.getAdventure(406));
 
       CrystalBallManager.updateCrystalBallPredictions();
@@ -278,7 +273,6 @@ public class CrystalBallManagerTest {
             withLastLocation("The Smut Orc Logging Camp"),
             withProperty("crystalBallPredictions", "0:The Smut Orc Logging Camp:smut orc nailer"));
     try (cleanups) {
-      CrystalBallManager.reset();
       KoLCharacter.setCurrentRun(2);
 
       var adventure = AdventureDatabase.getAdventure(406);
@@ -405,7 +399,6 @@ public class CrystalBallManagerTest {
             withCurrentRun(0));
 
     try (cleanups) {
-      CrystalBallManager.reset();
 
       ApiRequest.updateStatus(true);
 
@@ -454,7 +447,6 @@ public class CrystalBallManagerTest {
             withCurrentRun(0));
 
     try (cleanups) {
-      CrystalBallManager.reset();
 
       ApiRequest.updateStatus(true);
 
