@@ -11,18 +11,24 @@ import net.sourceforge.kolmafia.request.RelayRequest;
 import net.sourceforge.kolmafia.utilities.StringUtilities;
 
 public abstract class DvorakManager {
-  private static final char[][] tiles = new char[7][9];
-  private static int currentRow = 0;
-  private static String lastResponse = "";
+  public static class State {
+    private final char[][] tiles = new char[7][9];
+    private int currentRow = 0;
+    private String lastResponse = "";
+    private String currentSolution = "";
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().dvorakManager;
+  }
 
   // For testing
   public static void reset() {
-    currentRow = 0;
-    lastResponse = "";
+    state().currentRow = 0;
+    state().lastResponse = "";
   }
 
   private static final String solution = "BANANAS";
-  private static String currentSolution = "";
 
   // <td class='cell greyed'><img
   // src="http://images.kingdomofloathing.com/itemimages/tilek.gif"
@@ -47,10 +53,10 @@ public abstract class DvorakManager {
         return -1;
       }
       if (matcher.group(1).equals("cell")) {
-        currentRow = row;
+        state().currentRow = row;
       }
       char tile = matcher.group(2).charAt(0);
-      tiles[row][column] = tile;
+      state().tiles[row][column] = tile;
       count++;
     }
 
@@ -62,9 +68,9 @@ public abstract class DvorakManager {
     // If we have made it to a row, we must have successfully
     // jumped that far.
 
-    currentSolution = solution.substring(0, 6 - currentRow);
+    state().currentSolution = solution.substring(0, 6 - state().currentRow);
 
-    return currentRow;
+    return state().currentRow;
   }
 
   public static void printTiles() {
@@ -75,17 +81,17 @@ public abstract class DvorakManager {
       buffer.append((row + 1));
       buffer.append(": ");
       for (int col = 0; col < 9; ++col) {
-        buffer.append(tiles[row][col]);
+        buffer.append(state().tiles[row][col]);
         buffer.append(" ");
       }
-      if (row == currentRow) {
+      if (row == state().currentRow) {
         buffer.append(" ---you are here");
       }
       RequestLogger.printLine(buffer.toString());
     }
 
     RequestLogger.printLine();
-    RequestLogger.printLine("Current solution = \"" + currentSolution + "\"");
+    RequestLogger.printLine("Current solution = \"" + state().currentSolution + "\"");
   }
 
   public static final void parseResponse(final String urlString, final String responseText) {
@@ -104,7 +110,7 @@ public abstract class DvorakManager {
       String message = "Oops.";
       RequestLogger.printLine(message);
       RequestLogger.updateSessionLog(message);
-      currentRow = -1;
+      state().currentRow = -1;
     } else {
       parseTiles(responseText);
     }
@@ -119,7 +125,7 @@ public abstract class DvorakManager {
 
     if (responseText.contains("You jump to the last letter")) {
 
-      String message = "What's that spell? " + currentSolution + "!";
+      String message = "What's that spell? " + state().currentSolution + "!";
       RequestLogger.printLine(message);
       RequestLogger.updateSessionLog(message);
     }
@@ -142,15 +148,15 @@ public abstract class DvorakManager {
     int col = StringUtilities.parseInt(matcher.group(1));
 
     // We saved the array and currentRow when we last visited the puzzle.
-    if (currentRow < 0 || currentRow > 6 || col < 0 || col > 8) {
+    if (state().currentRow < 0 || state().currentRow > 6 || col < 0 || col > 8) {
       // Shouldn't happen, but log the URL, at least
       return false;
     }
 
-    int row = currentRow;
-    char letter = tiles[row][col];
+    int row = state().currentRow;
+    char letter = state().tiles[row][col];
 
-    currentSolution += letter;
+    state().currentSolution += letter;
 
     StringBuilder buffer = new StringBuilder();
     buffer.append("Give me ");
@@ -209,7 +215,7 @@ public abstract class DvorakManager {
   }
 
   public static final void saveResponse(final String responseText) {
-    lastResponse = responseText;
+    state().lastResponse = responseText;
   }
 
   public static final void step() {
@@ -227,7 +233,7 @@ public abstract class DvorakManager {
   }
 
   private static final String nextStep() {
-    if (lastResponse == null) {
+    if (state().lastResponse == null) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "You don't appear to be at the tiles puzzle");
       return null;
     }
@@ -235,16 +241,16 @@ public abstract class DvorakManager {
     // When we visited this url, we parsed the responseText and
     // saved the tiles and currentRow
 
-    if (currentRow < 0) {
+    if (state().currentRow < 0) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "We can't tell what row you are on");
       return null;
     }
 
-    int row = currentRow;
+    int row = state().currentRow;
     char match = solution.charAt(6 - row);
     int found = -1;
     for (int col = 0; col < 9; ++col) {
-      char tile = tiles[row][col];
+      char tile = state().tiles[row][col];
       if (match == tile) {
         found = col;
         break;
@@ -261,13 +267,13 @@ public abstract class DvorakManager {
 
   public static final void solve() {
     GenericRequest request = new GenericRequest("");
-    for (int row = currentRow; row >= 0; --row) {
+    for (int row = state().currentRow; row >= 0; --row) {
       String URL = nextStep();
       if (URL == null) {
         // Not expected
         RelayRequest.specialCommandResponse = "Oops!";
         RelayRequest.specialCommandIsAdventure = true;
-        lastResponse = null;
+        state().lastResponse = null;
         return;
       }
       request.constructURLString(URL);
@@ -285,6 +291,6 @@ public abstract class DvorakManager {
     RequestEditorKit.getFeatureRichHTML(request.getURLString(), buffer);
     RelayRequest.specialCommandResponse = buffer.toString();
     RelayRequest.specialCommandIsAdventure = true;
-    lastResponse = null;
+    state().lastResponse = null;
   }
 }

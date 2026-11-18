@@ -5,6 +5,7 @@ import net.sourceforge.kolmafia.request.DwarfFactoryRequest;
 import net.sourceforge.kolmafia.request.NPCPurchaseRequest;
 import net.sourceforge.kolmafia.request.RelayRequest;
 import net.sourceforge.kolmafia.request.UntinkerRequest;
+import net.sourceforge.kolmafia.session.DvorakManager;
 import net.sourceforge.kolmafia.session.EquipmentManager;
 import net.sourceforge.kolmafia.session.LocketManager;
 import net.sourceforge.kolmafia.session.ResultProcessor;
@@ -46,4 +47,5 @@ public class CharacterState {
   public final UntinkerRequest.State untinkerRequest = new UntinkerRequest.State();
   public final NPCPurchaseRequest.State npcPurchaseRequest = new NPCPurchaseRequest.State();
   public final RumpleManager.State rumpleManager = new RumpleManager.State();
+  public final DvorakManager.State dvorakManager = new DvorakManager.State();
 }
