@@ -453,7 +453,7 @@ public class Expression {
         case 'L' -> v = KoLCharacter.getLevel();
         case 'M' -> v = HolidayDatabase.getMoonlight();
         case 'N' -> v = KoLCharacter.getAudience();
-        case 'P' -> v = KoLCharacter.currentPastaThrall.getLevel();
+        case 'P' -> v = KoLCharacter.currentPastaThrall().getLevel();
         case 'R' -> v = KoLCharacter.getReagentPotionDuration();
         case 'S' -> v = KoLCharacter.getSpleenUse();
         case 'T' ->

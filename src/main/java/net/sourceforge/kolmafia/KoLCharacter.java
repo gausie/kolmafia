@@ -179,26 +179,10 @@ public abstract class KoLCharacter {
   private static int userId = 0;
   private static String playerId = "0";
 
-  // Ascension-related variables
-
-  private static boolean isHardcore = false;
-  private static boolean isCasual = false;
-  private static boolean inRonin = true;
-  private static boolean skillsRecalled = false;
-  private static boolean restricted = false;
-
-  private static int ascensions = 0;
-  private static ZodiacSign ascensionSign = ZodiacSign.NONE;
-  private static Path ascensionPath = Path.NONE;
-
   // Things which can change over the course of playing
 
   private static List<String> avatar = Collections.emptyList();
   private static String title = "";
-  private static AscensionClass ascensionClass = AscensionClass.UNKNOWN;
-  private static Gender gender = Gender.UNKNOWN;
-
-  private static int currentLevel = 1;
 
   private static long currentHP, maximumHP, baseMaxHP;
   private static long currentMP, maximumMP, baseMaxMP;
@@ -212,24 +196,10 @@ public abstract class KoLCharacter {
   // Wildfire only
   private static int wildfireWater;
 
-  private static int[] adjustedStats = new int[3];
-  private static long[] totalSubpoints = new long[3];
   private static final long[] triggerSubpoints = new long[3];
   private static final int[] triggerItem = new int[3];
 
-  private static int fury = 0;
-  private static int soulsauce = 0;
-  private static int disco_momentum = 0;
   private static int audience = 0;
-  private static int absorbs = 0;
-
-  private static int thunder = 0;
-  private static int rain = 0;
-  private static int lightning = 0;
-
-  private static int paradoxicity = 0;
-
-  private static String mask = null;
 
   private static LimitMode limitMode = LimitMode.NONE;
 
@@ -244,32 +214,15 @@ public abstract class KoLCharacter {
   // Status pane data which is rendered whenever
   // the user issues a "status" type command.
 
-  private static int attacksLeft = 0;
   private static long availableMeat = 0;
-  private static long storageMeat = 0;
   private static long closetMeat = 0;
-  private static long sessionMeat = 0;
-  private static int inebriety = 0;
   private static int fullness = 0;
   private static int spleenUse = 0;
-  private static int adventuresLeft = 0;
   private static int daycount = 0;
   private static int turnsPlayed = 0;
   private static int currentRun = 0;
   private static long rollover = 0;
   private static int globalDaycount = 0;
-
-  // Travel information
-
-  private static boolean hasStore = true;
-  private static boolean hasDisplayCase = true;
-  private static boolean hasClan = true;
-
-  // Campground information
-
-  private static boolean hasBookshelf = false;
-  private static int telescopeUpgrades = 0;
-  private static boolean hippyStoneBroken = false;
 
   // Familiar data
 
@@ -285,8 +238,6 @@ public abstract class KoLCharacter {
   public static String currentFamiliarImage = null;
   public static FamiliarData currentEnthroned = FamiliarData.NO_FAMILIAR;
   public static FamiliarData currentBjorned = FamiliarData.NO_FAMILIAR;
-  private static int arenaWins = 0;
-  private static boolean isUsingStabBat = false;
   public static FamiliarData[] currentPokeFam =
       new FamiliarData[] {
         FamiliarData.NO_FAMILIAR, FamiliarData.NO_FAMILIAR, FamiliarData.NO_FAMILIAR
@@ -297,29 +248,14 @@ public abstract class KoLCharacter {
   public static int minstrelLevel = 0;
   public static boolean minstrelAttention = false;
 
-  // Companion data (Avatar of Jarlsberg)
-  private static Companion companion = null;
-
   // Pastamancer Pasta Thralls
 
   public static final LockableListModel<PastaThrallData> pastaThralls = new LockableListModel<>();
-  public static PastaThrallData currentPastaThrall = PastaThrallData.NO_THRALL;
-
-  public static int stillsAvailable = 0;
-  private static boolean tripleReagent = false;
-  private static boolean guildStoreStateKnown = false;
 
   private static KoLAdventure selectedLocation;
 
-  private static int mindControlLevel = 0;
-  private static int radSickness = 0;
   private static int autoAttackAction = 0;
-  private static String autosellMode = "";
   private static boolean ignoreZoneWarnings = false;
-  private static boolean lazyInventory = false;
-  private static boolean unequipFamiliar = false;
-
-  private static Correspondent eudora = Correspondent.NONE;
 
   // Put things that allocate AdventureResult objects AFTER previous
   // static data has been initialized.
@@ -338,8 +274,58 @@ public abstract class KoLCharacter {
   private static final PreferenceModifiers voteMods =
       new PreferenceModifiers("_voteModifier", ModifierType.LOCAL_VOTE);
 
-  // Status pane data which is rendered whenever
-  // the user changes equipment, effects, and familiar
+  public static class State {
+    private AscensionClass ascensionClass = AscensionClass.UNKNOWN;
+    private Gender gender = Gender.UNKNOWN;
+    private int currentLevel = 1;
+    private int fury = 0;
+    private int soulsauce = 0;
+    private int disco_momentum = 0;
+    private int thunder = 0;
+    private int rain = 0;
+    private int lightning = 0;
+    private int absorbs = 0;
+    private int paradoxicity = 0;
+    private String mask = null;
+    private int adventuresLeft = 0;
+    private int attacksLeft = 0;
+    private int[] adjustedStats = new int[3];
+    private long[] totalSubpoints = new long[3];
+    private long storageMeat = 0;
+    private long sessionMeat = 0;
+    private boolean isHardcore = false;
+    private boolean isCasual = false;
+    private boolean inRonin = true;
+    private boolean restricted = false;
+    private int inebriety = 0;
+    private boolean skillsRecalled = false;
+    private boolean hasStore = false;
+    private boolean hasDisplayCase = false;
+    private boolean hasClan = false;
+    private boolean hasBookshelf = false;
+    private int telescopeUpgrades = 0;
+    private boolean hippyStoneBroken = false;
+    private int arenaWins = 0;
+    private boolean isUsingStabBat = false;
+    private Companion companion = null;
+    private PastaThrallData currentPastaThrall = PastaThrallData.NO_THRALL;
+    private int stillsAvailable = -1;
+    private boolean tripleReagent = false;
+    private boolean guildStoreStateKnown = false;
+    private int ascensions = 0;
+    private ZodiacSign ascensionSign = ZodiacSign.NONE;
+    private Path ascensionPath = Path.NONE;
+    private int mindControlLevel = 0;
+    private int radSickness = 0;
+    private String autosellMode = "";
+    private boolean lazyInventory = false;
+    private boolean unequipFamiliar = false;
+    private Correspondent eudora = Correspondent.NONE;
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().kolCharacter;
+  }
 
   public static final void reset(final String newUserName) {
     if (newUserName.equals(KoLCharacter.username)) {
@@ -366,28 +352,6 @@ public abstract class KoLCharacter {
   public static final void reset(boolean newCharacter) {
     KoLmafia.resetCharacterState();
 
-    KoLCharacter.ascensionClass = AscensionClass.UNKNOWN;
-
-    KoLCharacter.gender = Gender.UNKNOWN;
-    KoLCharacter.currentLevel = 1;
-
-    KoLCharacter.fury = 0;
-    KoLCharacter.soulsauce = 0;
-    KoLCharacter.disco_momentum = 0;
-
-    KoLCharacter.thunder = 0;
-    KoLCharacter.rain = 0;
-    KoLCharacter.lightning = 0;
-    KoLCharacter.absorbs = 0;
-    KoLCharacter.paradoxicity = 0;
-
-    KoLCharacter.mask = null;
-
-    KoLCharacter.adventuresLeft = 0;
-
-    KoLCharacter.attacksLeft = 0;
-    KoLCharacter.adjustedStats = new int[3];
-    KoLCharacter.totalSubpoints = new long[3];
     KoLCharacter.resetTriggers();
 
     KoLCharacter.currentModifiers.reset();
@@ -397,28 +361,12 @@ public abstract class KoLCharacter {
     KoLConstants.inventory.clear();
     KoLConstants.closet.clear();
     KoLConstants.storage.clear();
-    KoLCharacter.storageMeat = 0;
     KoLConstants.freepulls.clear();
     KoLConstants.nopulls.clear();
     KoLConstants.collection.clear();
     KoLConstants.pulverizeQueue.clear();
-    KoLCharacter.sessionMeat = 0;
 
     KoLCharacter.resetSkills();
-
-    KoLCharacter.isHardcore = false;
-    KoLCharacter.isCasual = false;
-    KoLCharacter.inRonin = true;
-    KoLCharacter.restricted = false;
-    KoLCharacter.inebriety = 0;
-    KoLCharacter.skillsRecalled = false;
-    KoLCharacter.hasStore = false;
-    KoLCharacter.hasDisplayCase = false;
-    KoLCharacter.hasClan = false;
-
-    KoLCharacter.hasBookshelf = false;
-    KoLCharacter.telescopeUpgrades = 0;
-    KoLCharacter.hippyStoneBroken = false;
 
     KoLCharacter.familiars.clear();
     KoLCharacter.familiars.add(FamiliarData.NO_FAMILIAR);
@@ -426,29 +374,9 @@ public abstract class KoLCharacter {
     KoLCharacter.effectiveFamiliar = FamiliarData.NO_FAMILIAR;
     KoLCharacter.currentEnthroned = FamiliarData.NO_FAMILIAR;
     KoLCharacter.currentBjorned = FamiliarData.NO_FAMILIAR;
-    KoLCharacter.arenaWins = 0;
-    KoLCharacter.isUsingStabBat = false;
-    KoLCharacter.companion = null;
 
-    KoLCharacter.currentPastaThrall = PastaThrallData.NO_THRALL;
     KoLCharacter.pastaThralls.clear();
     KoLCharacter.pastaThralls.add(PastaThrallData.NO_THRALL);
-
-    KoLCharacter.stillsAvailable = -1;
-    KoLCharacter.tripleReagent = false;
-    KoLCharacter.guildStoreStateKnown = false;
-
-    KoLCharacter.ascensions = 0;
-    KoLCharacter.ascensionSign = ZodiacSign.NONE;
-    KoLCharacter.ascensionPath = Path.NONE;
-
-    KoLCharacter.mindControlLevel = 0;
-    KoLCharacter.radSickness = 0;
-
-    KoLCharacter.autosellMode = "";
-    KoLCharacter.lazyInventory = false;
-    KoLCharacter.unequipFamiliar = false;
-    KoLCharacter.eudora = Correspondent.NONE;
 
     // Clear some of the standard lists so they don't
     // carry over from player to player.
@@ -584,12 +512,12 @@ public abstract class KoLCharacter {
       final Modifier capacityModifier) {
     Integer baseCapacity = null;
 
-    if (ascensionClass != null) {
-      baseCapacity = classCapacity.apply(ascensionClass);
+    if (state().ascensionClass != null) {
+      baseCapacity = classCapacity.apply(state().ascensionClass);
     }
 
     if (baseCapacity == null) {
-      baseCapacity = pathCapacity.apply(ascensionPath);
+      baseCapacity = pathCapacity.apply(state().ascensionPath);
     }
 
     return baseCapacity + (int) KoLCharacter.currentNumericModifier(capacityModifier);
@@ -607,11 +535,11 @@ public abstract class KoLCharacter {
   }
 
   public static final void setInebriety(final int inebriety) {
-    KoLCharacter.inebriety = inebriety;
+    state().inebriety = inebriety;
   }
 
   public static final int getInebriety() {
-    return KoLCharacter.inebriety;
+    return state().inebriety;
   }
 
   public static boolean canExpandLiverCapacity() {
@@ -809,10 +737,10 @@ public abstract class KoLCharacter {
   private static Gender setGender() {
     // If we already know our gender, are in Valhalla (where gender
     // is meaningless), or are not logged in (ditto), nothing to do
-    if (KoLCharacter.gender != Gender.UNKNOWN
+    if (state().gender != Gender.UNKNOWN
         || CharPaneRequest.inValhalla()
         || GenericRequest.passwordHash.isEmpty()) {
-      return KoLCharacter.gender;
+      return state().gender;
     }
 
     // Can't tell? Look at their vinyl boots!
@@ -820,14 +748,14 @@ public abstract class KoLCharacter {
     GenericRequest req = new GenericRequest("desc_item.php?whichitem=" + descId);
     RequestThread.postRequest(req);
     if (req.responseText != null) {
-      KoLCharacter.gender = req.responseText.contains("+15%") ? Gender.FEMALE : Gender.MALE;
+      state().gender = req.responseText.contains("+15%") ? Gender.FEMALE : Gender.MALE;
     }
 
-    return KoLCharacter.gender;
+    return state().gender;
   }
 
   public static final void setGender(final Gender gender) {
-    KoLCharacter.gender = gender;
+    state().gender = gender;
   }
 
   public static final Gender getGender() {
@@ -840,7 +768,9 @@ public abstract class KoLCharacter {
    * @return The index of the prime stat
    */
   public static final int getPrimeIndex() {
-    return ascensionClass == AscensionClass.UNKNOWN ? 0 : ascensionClass.getPrimeStatIndex();
+    return state().ascensionClass == AscensionClass.UNKNOWN
+        ? 0
+        : state().ascensionClass.getPrimeStatIndex();
   }
 
   /**
@@ -849,13 +779,13 @@ public abstract class KoLCharacter {
    * @return The level of this character
    */
   public static final int getLevel() {
-    return KoLCharacter.currentLevel;
+    return state().currentLevel;
   }
 
   /** Set the level of this character. */
   public static final void setLevel(int newLevel) {
-    int previousLevel = KoLCharacter.currentLevel;
-    KoLCharacter.currentLevel = newLevel;
+    int previousLevel = state().currentLevel;
+    state().currentLevel = newLevel;
     if (previousLevel != newLevel) {
       HPRestoreItemList.updateHealthRestored();
       MPRestoreItemList.updateManaRestored();
@@ -864,12 +794,12 @@ public abstract class KoLCharacter {
   }
 
   public static final int getFury() {
-    return KoLCharacter.fury;
+    return state().fury;
   }
 
   public static final int getFuryLimit() {
     // 0 if not Seal Clubber, 3 with only Wrath of the Wolverine, 5 with Ire of the Orca in addition
-    if (ascensionClass != AscensionClass.SEAL_CLUBBER
+    if (state().ascensionClass != AscensionClass.SEAL_CLUBBER
         || !KoLCharacter.hasSkill(SkillPool.WRATH_OF_THE_WOLVERINE)) {
       return 0;
     }
@@ -885,23 +815,23 @@ public abstract class KoLCharacter {
 
   public static final void setFury(final int newFury) {
     int furyLimit = KoLCharacter.getFuryLimit();
-    KoLCharacter.fury = newFury > furyLimit ? furyLimit : Math.max(newFury, 0);
+    state().fury = newFury > furyLimit ? furyLimit : Math.max(newFury, 0);
   }
 
   public static final void setFuryNoCheck(final int newFury) {
-    KoLCharacter.fury = newFury;
+    state().fury = newFury;
   }
 
   public static final void resetFury() {
-    fury = 0;
+    state().fury = 0;
   }
 
   public static final void incrementFury(final int incFury) {
-    KoLCharacter.setFury(KoLCharacter.fury + incFury);
+    KoLCharacter.setFury(state().fury + incFury);
   }
 
   public static final void decrementFury(final int decFury) {
-    KoLCharacter.setFury(KoLCharacter.fury - decFury);
+    KoLCharacter.setFury(state().fury - decFury);
   }
 
   public static final TurtleBlessing getBlessingType() {
@@ -971,35 +901,35 @@ public abstract class KoLCharacter {
   }
 
   public static final int getSoulsauce() {
-    return KoLCharacter.soulsauce;
+    return state().soulsauce;
   }
 
   public static final void setSoulsauce(final int newSoulsauce) {
-    KoLCharacter.soulsauce = Math.max(newSoulsauce, 0);
+    state().soulsauce = Math.max(newSoulsauce, 0);
   }
 
   public static final void resetSoulsauce() {
-    KoLCharacter.soulsauce = 0;
+    state().soulsauce = 0;
   }
 
   public static final void incrementSoulsauce(final int incSoulsauce) {
-    KoLCharacter.setSoulsauce(KoLCharacter.soulsauce + incSoulsauce);
+    KoLCharacter.setSoulsauce(state().soulsauce + incSoulsauce);
   }
 
   public static final void decrementSoulsauce(final int decSoulsauce) {
-    KoLCharacter.setSoulsauce(KoLCharacter.soulsauce - decSoulsauce);
+    KoLCharacter.setSoulsauce(state().soulsauce - decSoulsauce);
   }
 
   public static final int getDiscoMomentum() {
-    return KoLCharacter.disco_momentum;
+    return state().disco_momentum;
   }
 
   public static final void setDiscoMomentum(final int newDiscoMomentum) {
-    KoLCharacter.disco_momentum = newDiscoMomentum;
+    state().disco_momentum = newDiscoMomentum;
   }
 
   public static final void resetDiscoMomentum() {
-    disco_momentum = 0;
+    state().disco_momentum = 0;
   }
 
   public static final int getMaxSongs() {
@@ -1039,7 +969,7 @@ public abstract class KoLCharacter {
   }
 
   public static final int getAbsorbs() {
-    return KoLCharacter.absorbs;
+    return state().absorbs;
   }
 
   public static final int getAbsorbsLimit() {
@@ -1049,106 +979,106 @@ public abstract class KoLCharacter {
 
   public static final void setAbsorbs(final int newAbsorbs) {
     int limit = KoLCharacter.getAbsorbsLimit();
-    KoLCharacter.absorbs = newAbsorbs > limit ? limit : Math.max(newAbsorbs, 0);
+    state().absorbs = newAbsorbs > limit ? limit : Math.max(newAbsorbs, 0);
     // Temporary historical support
-    Preferences.setInteger("_noobSkillCount", KoLCharacter.absorbs);
+    Preferences.setInteger("_noobSkillCount", state().absorbs);
   }
 
   public static final void incrementAbsorbs(final int incAbsorbs) {
-    KoLCharacter.setAbsorbs(KoLCharacter.absorbs + incAbsorbs);
+    KoLCharacter.setAbsorbs(state().absorbs + incAbsorbs);
   }
 
   public static final void decrementAbsorbs(final int decAbsorbs) {
-    KoLCharacter.setAbsorbs(KoLCharacter.absorbs - decAbsorbs);
+    KoLCharacter.setAbsorbs(state().absorbs - decAbsorbs);
   }
 
   public static final int getThunder() {
-    return KoLCharacter.thunder;
+    return state().thunder;
   }
 
   public static final void setThunder(final int newThunder) {
-    KoLCharacter.thunder = newThunder > 100 ? 100 : Math.max(newThunder, 0);
+    state().thunder = newThunder > 100 ? 100 : Math.max(newThunder, 0);
   }
 
   public static final void resetThunder() {
-    KoLCharacter.thunder = 0;
+    state().thunder = 0;
   }
 
   public static final void incrementThunder(final int incThunder) {
-    KoLCharacter.setThunder(KoLCharacter.thunder + incThunder);
+    KoLCharacter.setThunder(state().thunder + incThunder);
   }
 
   public static final void decrementThunder(final int decThunder) {
-    KoLCharacter.setThunder(KoLCharacter.thunder - decThunder);
+    KoLCharacter.setThunder(state().thunder - decThunder);
   }
 
   public static final int getRain() {
-    return KoLCharacter.rain;
+    return state().rain;
   }
 
   public static final void setRain(final int newRain) {
-    KoLCharacter.rain = newRain > 100 ? 100 : Math.max(newRain, 0);
+    state().rain = newRain > 100 ? 100 : Math.max(newRain, 0);
   }
 
   public static final void incrementRain(final int incRain) {
-    KoLCharacter.setRain(KoLCharacter.rain + incRain);
+    KoLCharacter.setRain(state().rain + incRain);
   }
 
   public static final void decrementRain(final int decRain) {
-    KoLCharacter.setRain(KoLCharacter.rain - decRain);
+    KoLCharacter.setRain(state().rain - decRain);
   }
 
   public static final int getLightning() {
-    return KoLCharacter.lightning;
+    return state().lightning;
   }
 
   public static final void setLightning(final int newLightning) {
-    KoLCharacter.lightning = newLightning > 100 ? 100 : Math.max(newLightning, 0);
+    state().lightning = newLightning > 100 ? 100 : Math.max(newLightning, 0);
   }
 
   public static final void incrementLightning(final int incLightning) {
-    KoLCharacter.setLightning(KoLCharacter.lightning + incLightning);
+    KoLCharacter.setLightning(state().lightning + incLightning);
   }
 
   public static final void decrementLightning(final int decLightning) {
-    KoLCharacter.setLightning(KoLCharacter.lightning - decLightning);
+    KoLCharacter.setLightning(state().lightning - decLightning);
   }
 
   public static final String getMask() {
-    return KoLCharacter.mask;
+    return state().mask;
   }
 
   public static final void setMask(final String newMask) {
-    KoLCharacter.mask = newMask;
+    state().mask = newMask;
   }
 
   public static final int getParadoxicity() {
-    return KoLCharacter.paradoxicity;
+    return state().paradoxicity;
   }
 
   public static final void setParadoxicity(final int newParadoxicity) {
-    KoLCharacter.paradoxicity = newParadoxicity;
+    state().paradoxicity = newParadoxicity;
   }
 
   public static final int getAttacksLeft() {
-    return KoLCharacter.attacksLeft;
+    return state().attacksLeft;
   }
 
   public static final void setAttacksLeft(final int attacksLeft) {
-    KoLCharacter.attacksLeft = attacksLeft;
+    state().attacksLeft = attacksLeft;
     KoLCharacter.updateStatus();
   }
 
   public static final void setEudora(final Correspondent eudora) {
-    KoLCharacter.eudora = eudora;
+    state().eudora = eudora;
   }
 
   public static final void setEudora(final int eudoraId) {
-    KoLCharacter.eudora = Correspondent.find(eudoraId);
+    state().eudora = Correspondent.find(eudoraId);
   }
 
   public static final Correspondent getEudora() {
-    return KoLCharacter.eudora;
+    return state().eudora;
   }
 
   /**
@@ -1157,13 +1087,13 @@ public abstract class KoLCharacter {
    * @param ascensionClass The name of the character's class
    */
   public static final void setAscensionClass(final AscensionClass ascensionClass) {
-    if (KoLCharacter.ascensionClass == ascensionClass) {
+    if (state().ascensionClass == ascensionClass) {
       return;
     }
 
-    KoLCharacter.ascensionClass = ascensionClass;
+    state().ascensionClass = ascensionClass;
 
-    KoLCharacter.tripleReagent = isSauceror();
+    state().tripleReagent = isSauceror();
 
     if (ascensionClass == AscensionClass.ASTRAL_SPIRIT) {
       return;
@@ -1193,73 +1123,73 @@ public abstract class KoLCharacter {
    * @return The name of the character's class
    */
   public static final AscensionClass getAscensionClass() {
-    return ascensionClass;
+    return state().ascensionClass;
   }
 
   public static final String getAscensionClassName() {
-    return ascensionClass == null ? "none" : ascensionClass.getName();
+    return state().ascensionClass == null ? "none" : state().ascensionClass.getName();
   }
 
   public static final boolean isSealClubber() {
-    return ascensionClass == AscensionClass.SEAL_CLUBBER;
+    return state().ascensionClass == AscensionClass.SEAL_CLUBBER;
   }
 
   public static final boolean isTurtleTamer() {
-    return ascensionClass == AscensionClass.TURTLE_TAMER;
+    return state().ascensionClass == AscensionClass.TURTLE_TAMER;
   }
 
   public static final boolean isSauceror() {
-    return ascensionClass == AscensionClass.SAUCEROR;
+    return state().ascensionClass == AscensionClass.SAUCEROR;
   }
 
   public static final boolean isPastamancer() {
-    return ascensionClass == AscensionClass.PASTAMANCER;
+    return state().ascensionClass == AscensionClass.PASTAMANCER;
   }
 
   public static final boolean isAccordionThief() {
-    return ascensionClass == AscensionClass.ACCORDION_THIEF;
+    return state().ascensionClass == AscensionClass.ACCORDION_THIEF;
   }
 
   public static final boolean isDiscoBandit() {
-    return ascensionClass == AscensionClass.DISCO_BANDIT;
+    return state().ascensionClass == AscensionClass.DISCO_BANDIT;
   }
 
   public static final boolean isMuscleClass() {
-    return ascensionClass != null && ascensionClass.getPrimeStatIndex() == 0;
+    return state().ascensionClass != null && state().ascensionClass.getPrimeStatIndex() == 0;
   }
 
   public static final boolean isAvatarOfBoris() {
-    return ascensionClass == AscensionClass.AVATAR_OF_BORIS;
+    return state().ascensionClass == AscensionClass.AVATAR_OF_BORIS;
   }
 
   public static final boolean isZombieMaster() {
-    return ascensionClass == AscensionClass.ZOMBIE_MASTER;
+    return state().ascensionClass == AscensionClass.ZOMBIE_MASTER;
   }
 
   public static final boolean isMysticalityClass() {
-    return ascensionClass != null && ascensionClass.getPrimeStatIndex() == 1;
+    return state().ascensionClass != null && state().ascensionClass.getPrimeStatIndex() == 1;
   }
 
   public static final boolean isVampyre() {
-    return ascensionClass == AscensionClass.VAMPYRE;
+    return state().ascensionClass == AscensionClass.VAMPYRE;
   }
 
   public static final boolean isGreyGoo() {
-    return ascensionClass == AscensionClass.GREY_GOO;
+    return state().ascensionClass == AscensionClass.GREY_GOO;
   }
 
   public static final boolean isMoxieClass() {
-    return ascensionClass != null && ascensionClass.getPrimeStatIndex() == 2;
+    return state().ascensionClass != null && state().ascensionClass.getPrimeStatIndex() == 2;
   }
 
   public static final boolean isAWoLClass() {
-    return ascensionClass == AscensionClass.COW_PUNCHER
-        || ascensionClass == AscensionClass.BEANSLINGER
-        || ascensionClass == AscensionClass.SNAKE_OILER;
+    return state().ascensionClass == AscensionClass.COW_PUNCHER
+        || state().ascensionClass == AscensionClass.BEANSLINGER
+        || state().ascensionClass == AscensionClass.SNAKE_OILER;
   }
 
   public static final Stat mainStat() {
-    return ascensionClass == null ? Stat.NONE : ascensionClass.getMainStat();
+    return state().ascensionClass == null ? Stat.NONE : state().ascensionClass.getMainStat();
   }
 
   public static final AdventureResult ASTRAL = EffectPool.get(EffectPool.HALF_ASTRAL);
@@ -1342,14 +1272,14 @@ public abstract class KoLCharacter {
     KoLCharacter.effectiveFamiliar = FamiliarData.NO_FAMILIAR;
     KoLCharacter.currentEnthroned = FamiliarData.NO_FAMILIAR;
     KoLCharacter.currentBjorned = FamiliarData.NO_FAMILIAR;
-    KoLCharacter.isUsingStabBat = false;
-    KoLCharacter.companion = null;
-    KoLCharacter.currentPastaThrall = PastaThrallData.NO_THRALL;
+    state().isUsingStabBat = false;
+    state().companion = null;
+    state().currentPastaThrall = PastaThrallData.NO_THRALL;
     KoLCharacter.pastaThralls.clear();
     KoLCharacter.pastaThralls.add(PastaThrallData.NO_THRALL);
-    KoLCharacter.stillsAvailable = -1;
-    KoLCharacter.mindControlLevel = 0;
-    KoLCharacter.radSickness = 0;
+    state().stillsAvailable = -1;
+    state().mindControlLevel = 0;
+    state().radSickness = 0;
     KoLConstants.recentEffects.clear();
     KoLConstants.activeEffects.clear();
     ChezSnooteeRequest.reset();
@@ -1564,19 +1494,19 @@ public abstract class KoLCharacter {
    * @return The amount of meat in storage.
    */
   public static final long getStorageMeat() {
-    return KoLCharacter.storageMeat;
+    return state().storageMeat;
   }
 
   public static final void setStorageMeat(final long storageMeat) {
-    if (KoLCharacter.storageMeat != storageMeat) {
-      KoLCharacter.storageMeat = storageMeat;
+    if (state().storageMeat != storageMeat) {
+      state().storageMeat = storageMeat;
       MallSearchFrame.updateMeat();
     }
   }
 
   public static final void addStorageMeat(final long meat) {
     if (meat != 0) {
-      KoLCharacter.storageMeat += meat;
+      state().storageMeat += meat;
       MallSearchFrame.updateMeat();
     }
   }
@@ -1601,15 +1531,15 @@ public abstract class KoLCharacter {
    * @return The amount of meat gained or lost this session
    */
   public static final long getSessionMeat() {
-    return KoLCharacter.sessionMeat;
+    return state().sessionMeat;
   }
 
   public static final void clearSessionMeat() {
-    KoLCharacter.sessionMeat = 0;
+    state().sessionMeat = 0;
   }
 
   public static final void incrementSessionMeat(final long delta) {
-    KoLCharacter.sessionMeat += delta;
+    state().sessionMeat += delta;
   }
 
   /**
@@ -1665,8 +1595,8 @@ public abstract class KoLCharacter {
   }
 
   public static void setMuscle(final int adjustedMuscle, final long totalMuscle) {
-    KoLCharacter.adjustedStats[0] = adjustedMuscle;
-    KoLCharacter.totalSubpoints[0] = totalMuscle;
+    state().adjustedStats[0] = adjustedMuscle;
+    state().totalSubpoints[0] = totalMuscle;
 
     if (totalMuscle >= KoLCharacter.triggerSubpoints[0]) {
       KoLCharacter.handleTrigger(KoLCharacter.triggerItem[0]);
@@ -1674,8 +1604,8 @@ public abstract class KoLCharacter {
   }
 
   public static void setMysticality(final int adjustedMysticality, final long totalMysticality) {
-    KoLCharacter.adjustedStats[1] = adjustedMysticality;
-    KoLCharacter.totalSubpoints[1] = totalMysticality;
+    state().adjustedStats[1] = adjustedMysticality;
+    state().totalSubpoints[1] = totalMysticality;
 
     if (totalMysticality >= KoLCharacter.triggerSubpoints[1]) {
       KoLCharacter.handleTrigger(KoLCharacter.triggerItem[1]);
@@ -1683,8 +1613,8 @@ public abstract class KoLCharacter {
   }
 
   public static void setMoxie(final int adjustedMoxie, final long totalMoxie) {
-    KoLCharacter.adjustedStats[2] = adjustedMoxie;
-    KoLCharacter.totalSubpoints[2] = totalMoxie;
+    state().adjustedStats[2] = adjustedMoxie;
+    state().totalSubpoints[2] = totalMoxie;
 
     if (totalMoxie >= KoLCharacter.triggerSubpoints[2]) {
       KoLCharacter.handleTrigger(KoLCharacter.triggerItem[2]);
@@ -1823,7 +1753,7 @@ public abstract class KoLCharacter {
    * @return The total subpoints to the current level
    */
   public static final long calculateLastLevel() {
-    return KoLCharacter.calculateLevelSubpoints(KoLCharacter.currentLevel);
+    return KoLCharacter.calculateLevelSubpoints(state().currentLevel);
   }
 
   /**
@@ -1832,7 +1762,7 @@ public abstract class KoLCharacter {
    * @return The total subpoints to the next level
    */
   public static final long calculateNextLevel() {
-    return KoLCharacter.calculateLevelSubpoints(KoLCharacter.currentLevel + 1);
+    return KoLCharacter.calculateLevelSubpoints(state().currentLevel + 1);
   }
 
   /**
@@ -1841,7 +1771,7 @@ public abstract class KoLCharacter {
    * @return The total subpoints in the prime stat
    */
   public static final long getTotalPrime() {
-    return KoLCharacter.totalSubpoints[KoLCharacter.getPrimeIndex()];
+    return state().totalSubpoints[KoLCharacter.getPrimeIndex()];
   }
 
   /**
@@ -1860,7 +1790,7 @@ public abstract class KoLCharacter {
    * @return The character's base value for muscle
    */
   public static final int getBaseMuscle() {
-    return KoLCharacter.calculateBasePoints(KoLCharacter.totalSubpoints[0]);
+    return KoLCharacter.calculateBasePoints(state().totalSubpoints[0]);
   }
 
   /**
@@ -1869,12 +1799,12 @@ public abstract class KoLCharacter {
    * @return The total muscle subpoints so far
    */
   public static final long getTotalMuscle() {
-    return KoLCharacter.totalSubpoints[0];
+    return state().totalSubpoints[0];
   }
 
   public static final void incrementTotalMuscle(int increment) {
-    KoLCharacter.totalSubpoints[0] += increment;
-    if (KoLCharacter.totalSubpoints[0] >= KoLCharacter.triggerSubpoints[0]) {
+    state().totalSubpoints[0] += increment;
+    if (state().totalSubpoints[0] >= KoLCharacter.triggerSubpoints[0]) {
       KoLCharacter.handleTrigger(KoLCharacter.triggerItem[0]);
     }
   }
@@ -1893,7 +1823,7 @@ public abstract class KoLCharacter {
    * full point of muscle.
    */
   public static final int getMuscleTNP() {
-    return KoLCharacter.calculateTillNextPoint(KoLCharacter.totalSubpoints[0]);
+    return KoLCharacter.calculateTillNextPoint(state().totalSubpoints[0]);
   }
 
   /**
@@ -1902,7 +1832,7 @@ public abstract class KoLCharacter {
    * @return The character's adjusted value for muscle
    */
   public static final int getAdjustedMuscle() {
-    return KoLCharacter.adjustedStats[0];
+    return state().adjustedStats[0];
   }
 
   /**
@@ -1911,7 +1841,7 @@ public abstract class KoLCharacter {
    * @return The character's base value for mysticality
    */
   public static final int getBaseMysticality() {
-    return KoLCharacter.calculateBasePoints(KoLCharacter.totalSubpoints[1]);
+    return KoLCharacter.calculateBasePoints(state().totalSubpoints[1]);
   }
 
   /**
@@ -1920,12 +1850,12 @@ public abstract class KoLCharacter {
    * @return The total mysticality subpoints so far
    */
   public static final long getTotalMysticality() {
-    return KoLCharacter.totalSubpoints[1];
+    return state().totalSubpoints[1];
   }
 
   public static final void incrementTotalMysticality(int increment) {
-    KoLCharacter.totalSubpoints[1] += increment;
-    if (KoLCharacter.totalSubpoints[1] >= KoLCharacter.triggerSubpoints[1]) {
+    state().totalSubpoints[1] += increment;
+    if (state().totalSubpoints[1] >= KoLCharacter.triggerSubpoints[1]) {
       KoLCharacter.handleTrigger(KoLCharacter.triggerItem[1]);
     }
   }
@@ -1944,7 +1874,7 @@ public abstract class KoLCharacter {
    * full point of mysticality.
    */
   public static final int getMysticalityTNP() {
-    return KoLCharacter.calculateTillNextPoint(KoLCharacter.totalSubpoints[1]);
+    return KoLCharacter.calculateTillNextPoint(state().totalSubpoints[1]);
   }
 
   /**
@@ -1953,7 +1883,7 @@ public abstract class KoLCharacter {
    * @return The character's adjusted value for mysticality
    */
   public static final int getAdjustedMysticality() {
-    return KoLCharacter.adjustedStats[1];
+    return state().adjustedStats[1];
   }
 
   /**
@@ -1962,7 +1892,7 @@ public abstract class KoLCharacter {
    * @return The character's base value for moxie
    */
   public static final int getBaseMoxie() {
-    return KoLCharacter.calculateBasePoints(KoLCharacter.totalSubpoints[2]);
+    return KoLCharacter.calculateBasePoints(state().totalSubpoints[2]);
   }
 
   /**
@@ -1971,12 +1901,12 @@ public abstract class KoLCharacter {
    * @return The total moxie subpoints so far
    */
   public static final long getTotalMoxie() {
-    return KoLCharacter.totalSubpoints[2];
+    return state().totalSubpoints[2];
   }
 
   public static final void incrementTotalMoxie(int increment) {
-    KoLCharacter.totalSubpoints[2] += increment;
-    if (KoLCharacter.totalSubpoints[2] >= KoLCharacter.triggerSubpoints[2]) {
+    state().totalSubpoints[2] += increment;
+    if (state().totalSubpoints[2] >= KoLCharacter.triggerSubpoints[2]) {
       KoLCharacter.handleTrigger(KoLCharacter.triggerItem[2]);
     }
   }
@@ -1995,7 +1925,7 @@ public abstract class KoLCharacter {
    * full point of moxie.
    */
   public static final int getMoxieTNP() {
-    return KoLCharacter.calculateTillNextPoint(KoLCharacter.totalSubpoints[2]);
+    return KoLCharacter.calculateTillNextPoint(state().totalSubpoints[2]);
   }
 
   /**
@@ -2004,7 +1934,7 @@ public abstract class KoLCharacter {
    * @return The character's adjusted value for moxie
    */
   public static final int getAdjustedMoxie() {
-    return KoLCharacter.adjustedStats[2];
+    return state().adjustedStats[2];
   }
 
   public static final int getAdjustedHighestStat() {
@@ -2036,7 +1966,7 @@ public abstract class KoLCharacter {
    * @param adventuresLeft The number of adventures the character has left
    */
   public static final void setAdventuresLeft(final int adventuresLeft) {
-    if (adventuresLeft != KoLCharacter.adventuresLeft) {
+    if (adventuresLeft != state().adventuresLeft) {
       if (Taskbar.isTaskbarSupported()) {
         Taskbar taskbar = Taskbar.getTaskbar();
         if ((taskbar.isSupported(Taskbar.Feature.ICON_BADGE_TEXT)
@@ -2046,7 +1976,7 @@ public abstract class KoLCharacter {
         }
       }
 
-      KoLCharacter.adventuresLeft = adventuresLeft;
+      state().adventuresLeft = adventuresLeft;
       if (KoLCharacter.canEat() && !KoLCharacter.hasChef()
           || KoLCharacter.canDrink() && !KoLCharacter.hasBartender()) {
         ConcoctionDatabase.setRefreshNeeded(false);
@@ -2061,7 +1991,7 @@ public abstract class KoLCharacter {
    * @return The number of adventures the character has left
    */
   public static final int getAdventuresLeft() {
-    return KoLCharacter.adventuresLeft;
+    return state().adventuresLeft;
   }
 
   /** Accessor method to retrieve the total number of turns the character has used this run. */
@@ -2566,7 +2496,7 @@ public abstract class KoLCharacter {
    * @return <code>true</code> if the character has a store
    */
   public static final boolean hasStore() {
-    return KoLCharacter.hasStore;
+    return state().hasStore;
   }
 
   /**
@@ -2575,7 +2505,7 @@ public abstract class KoLCharacter {
    * @param hasStore Whether or not the character currently has a store
    */
   public static final void setStore(final boolean hasStore) {
-    KoLCharacter.hasStore = hasStore;
+    state().hasStore = hasStore;
   }
 
   /**
@@ -2584,7 +2514,7 @@ public abstract class KoLCharacter {
    * @return <code>true</code> if the character has a display case
    */
   public static final boolean hasDisplayCase() {
-    return KoLCharacter.hasDisplayCase;
+    return state().hasDisplayCase;
   }
 
   /**
@@ -2593,7 +2523,7 @@ public abstract class KoLCharacter {
    * @param hasDisplayCase Whether or not the character currently has display case
    */
   public static final void setDisplayCase(final boolean hasDisplayCase) {
-    KoLCharacter.hasDisplayCase = hasDisplayCase;
+    state().hasDisplayCase = hasDisplayCase;
   }
 
   /**
@@ -2602,7 +2532,7 @@ public abstract class KoLCharacter {
    * @return <code>true</code> if the character is in a clan
    */
   public static final boolean hasClan() {
-    return KoLCharacter.hasClan;
+    return state().hasClan;
   }
 
   /**
@@ -2611,7 +2541,7 @@ public abstract class KoLCharacter {
    * @param hasClan Whether or not the character currently is in a clan
    */
   public static final void setClan(final boolean hasClan) {
-    KoLCharacter.hasClan = hasClan;
+    state().hasClan = hasClan;
   }
 
   /**
@@ -2770,7 +2700,7 @@ public abstract class KoLCharacter {
    * @return <code>true</code> if the character has a mystical bookshelf
    */
   public static final boolean hasBookshelf() {
-    return KoLCharacter.hasBookshelf;
+    return state().hasBookshelf;
   }
 
   /**
@@ -2779,8 +2709,8 @@ public abstract class KoLCharacter {
    * @param hasBookshelf Whether or not the character currently has a bookshelf
    */
   public static final void setBookshelf(final boolean hasBookshelf) {
-    boolean refresh = hasBookshelf && KoLCharacter.hasBookshelf != hasBookshelf;
-    KoLCharacter.hasBookshelf = hasBookshelf;
+    boolean refresh = hasBookshelf && state().hasBookshelf != hasBookshelf;
+    state().hasBookshelf = hasBookshelf;
     if (refresh) {
       RequestThread.postRequest(new CampgroundRequest("bookshelf"));
     }
@@ -2792,27 +2722,27 @@ public abstract class KoLCharacter {
    * @return <code>int/code> power of telescope
    */
   public static final int getTelescopeUpgrades() {
-    return KoLCharacter.telescopeUpgrades;
+    return state().telescopeUpgrades;
   }
 
   /** Accessor method to indicate a change in state of the telescope */
   public static final void setTelescopeUpgrades(final int upgrades) {
-    KoLCharacter.telescopeUpgrades = upgrades;
+    state().telescopeUpgrades = upgrades;
   }
 
   /** Accessor method to indicate a change in state of the telescope */
   public static final void setTelescope(final boolean present) {
-    KoLCharacter.telescopeUpgrades = Preferences.getInteger("telescopeUpgrades");
+    state().telescopeUpgrades = Preferences.getInteger("telescopeUpgrades");
     // Assume newly detected telescope is basic. We'll look through
     // it when checkTelescope is called.
-    if (present && KoLCharacter.telescopeUpgrades == 0) {
-      KoLCharacter.telescopeUpgrades = 1;
+    if (present && state().telescopeUpgrades == 0) {
+      state().telescopeUpgrades = 1;
     }
   }
 
   /** Method to look through the telescope if it hasn't been done yet */
   public static final void checkTelescope() {
-    if (KoLCharacter.telescopeUpgrades == 0) {
+    if (state().telescopeUpgrades == 0) {
       return;
     }
 
@@ -2821,17 +2751,17 @@ public abstract class KoLCharacter {
     }
 
     int lastAscension = Preferences.getInteger("lastTelescopeReset");
-    if (lastAscension < KoLCharacter.ascensions) {
+    if (lastAscension < state().ascensions) {
       RequestThread.postRequest(new TelescopeRequest(TelescopeRequest.LOW));
     }
   }
 
   public static final boolean getHippyStoneBroken() {
-    return KoLCharacter.hippyStoneBroken;
+    return state().hippyStoneBroken;
   }
 
   public static final void setHippyStoneBroken(boolean broken) {
-    KoLCharacter.hippyStoneBroken = broken;
+    state().hippyStoneBroken = broken;
   }
 
   /**
@@ -2841,7 +2771,7 @@ public abstract class KoLCharacter {
    */
   public static final boolean kingLiberated() {
     int lastAscension = Preferences.getInteger("lastKingLiberation");
-    if (lastAscension < KoLCharacter.ascensions) {
+    if (lastAscension < state().ascensions) {
       Preferences.setInteger("lastKingLiberation", KoLCharacter.getAscensions());
       Preferences.setBoolean("kingLiberated", false);
       return false;
@@ -2864,8 +2794,8 @@ public abstract class KoLCharacter {
       return;
     }
 
-    Path oldPath = KoLCharacter.ascensionPath;
-    boolean wasInHardcore = KoLCharacter.isHardcore;
+    Path oldPath = state().ascensionPath;
+    boolean wasInHardcore = state().isHardcore;
     int points = wasInHardcore ? 2 : 1;
     boolean restricted = KoLCharacter.getRestricted();
 
@@ -2874,7 +2804,7 @@ public abstract class KoLCharacter {
     switch (oldPath) {
       case AVATAR_OF_WEST_OF_LOATHING -> {
         final String pref =
-            switch (ascensionClass) {
+            switch (state().ascensionClass) {
               case BEANSLINGER -> "awolPointsBeanslinger";
               case COW_PUNCHER -> "awolPointsCowpuncher";
               case SNAKE_OILER -> "awolPointsSnakeoiler";
@@ -2886,7 +2816,7 @@ public abstract class KoLCharacter {
       }
       case SHADOWS_OVER_LOATHING -> {
         final String pref =
-            switch (ascensionClass) {
+            switch (state().ascensionClass) {
               case PIG_SKINNER -> "asolPointsPigSkinner";
               case CHEESE_WIZARD -> "asolPointsCheeseWizard";
               case JAZZ_AGENT -> "asolPointsJazzAgent";
@@ -3113,30 +3043,30 @@ public abstract class KoLCharacter {
 
   /** Returns whether or not the character is currently in hardcore. */
   public static final boolean isHardcore() {
-    return KoLCharacter.isHardcore;
+    return state().isHardcore;
   }
 
   /** Accessor method which sets whether or not the player is currently in hardcore. */
   public static final void setHardcore(final boolean isHardcore) {
-    if (KoLCharacter.isHardcore != isHardcore) {
-      KoLCharacter.isHardcore = isHardcore;
+    if (state().isHardcore != isHardcore) {
+      state().isHardcore = isHardcore;
       NamedListenerRegistry.fireChange("(hardcore)");
     }
   }
 
   /** Returns whether or not the character is currently in casual. */
   public static final boolean isCasual() {
-    return KoLCharacter.isCasual;
+    return state().isCasual;
   }
 
   /** Accessor method which sets whether or not the player is currently in casual. */
   public static final void setCasual(final boolean isCasual) {
-    KoLCharacter.isCasual = isCasual;
+    state().isCasual = isCasual;
   }
 
   /** Returns whether or not the character is currently in ronin. */
   public static final boolean inRonin() {
-    return KoLCharacter.inRonin;
+    return state().inRonin;
   }
 
   public static int initialRonin() {
@@ -3144,24 +3074,24 @@ public abstract class KoLCharacter {
   }
 
   public static int roninLeft() {
-    return KoLCharacter.inRonin ? (KoLCharacter.initialRonin() - KoLCharacter.getCurrentRun()) : 0;
+    return state().inRonin ? (KoLCharacter.initialRonin() - KoLCharacter.getCurrentRun()) : 0;
   }
 
   public static final void setSkillsRecalled(final boolean skillsRecalled) {
-    if (KoLCharacter.skillsRecalled != skillsRecalled) {
+    if (state().skillsRecalled != skillsRecalled) {
       ConcoctionDatabase.setRefreshNeeded(true);
     }
-    KoLCharacter.skillsRecalled = skillsRecalled;
+    state().skillsRecalled = skillsRecalled;
   }
 
   public static final boolean skillsRecalled() {
-    return KoLCharacter.skillsRecalled;
+    return state().skillsRecalled;
   }
 
   /** Accessor method which sets whether or not the player is currently in ronin. */
   public static final void setRonin(final boolean inRonin) {
-    if (KoLCharacter.inRonin != inRonin) {
-      KoLCharacter.inRonin = inRonin;
+    if (state().inRonin != inRonin) {
+      state().inRonin = inRonin;
       NamedListenerRegistry.fireChange("(ronin)");
       KoLCharacter.recalculateAdjustments();
     }
@@ -3173,7 +3103,7 @@ public abstract class KoLCharacter {
    * @return String
    */
   public static final int getAscensions() {
-    return KoLCharacter.ascensions;
+    return state().ascensions;
   }
 
   /**
@@ -3182,7 +3112,7 @@ public abstract class KoLCharacter {
    * @return String
    */
   public static final ZodiacSign getSign() {
-    return KoLCharacter.ascensionSign;
+    return state().ascensionSign;
   }
 
   /**
@@ -3191,7 +3121,7 @@ public abstract class KoLCharacter {
    * @return String
    */
   public static final int getSignIndex() {
-    return KoLCharacter.ascensionSign.getId();
+    return state().ascensionSign.getId();
   }
 
   /**
@@ -3200,7 +3130,7 @@ public abstract class KoLCharacter {
    * @return int
    */
   public static final ZodiacType getSignStat() {
-    return KoLCharacter.ascensionSign.getType();
+    return state().ascensionSign.getType();
   }
 
   /**
@@ -3209,7 +3139,7 @@ public abstract class KoLCharacter {
    * @return int
    */
   public static final ZodiacZone getSignZone() {
-    return KoLCharacter.ascensionSign.getZone();
+    return state().ascensionSign.getZone();
   }
 
   /**
@@ -3218,15 +3148,15 @@ public abstract class KoLCharacter {
    * @param ascensions the new ascension count
    */
   public static final void setAscensions(final int ascensions) {
-    KoLCharacter.ascensions = ascensions;
+    state().ascensions = ascensions;
   }
 
   public static final void setRestricted(final boolean restricted) {
-    KoLCharacter.restricted = restricted;
+    state().restricted = restricted;
   }
 
   public static final boolean getRestricted() {
-    return KoLCharacter.restricted;
+    return state().restricted;
   }
 
   public static final boolean inFight() {
@@ -3251,7 +3181,7 @@ public abstract class KoLCharacter {
       ascensionSign = ascensionSign.substring(4);
     }
 
-    KoLCharacter.ascensionSign = ZodiacSign.find(ascensionSign);
+    state().ascensionSign = ZodiacSign.find(ascensionSign);
   }
 
   /**
@@ -3260,7 +3190,7 @@ public abstract class KoLCharacter {
    * @param ascensionSign the new sign
    */
   public static final void setSign(ZodiacSign ascensionSign) {
-    KoLCharacter.ascensionSign = ascensionSign;
+    state().ascensionSign = ascensionSign;
   }
 
   /**
@@ -3269,185 +3199,185 @@ public abstract class KoLCharacter {
    * @return String
    */
   public static final Path getPath() {
-    return KoLCharacter.ascensionPath;
+    return state().ascensionPath;
   }
 
   public static final boolean inBeecore() {
     // All Beecore restrictions are lifted once you free the King
-    return !KoLCharacter.kingLiberated() && KoLCharacter.ascensionPath == Path.BEES_HATE_YOU;
+    return !KoLCharacter.kingLiberated() && state().ascensionPath == Path.BEES_HATE_YOU;
   }
 
   public static final boolean inFistcore() {
     // All Fistcore restrictions are lifted once you free the King
-    return !KoLCharacter.kingLiberated() && KoLCharacter.ascensionPath == Path.SURPRISING_FIST;
+    return !KoLCharacter.kingLiberated() && state().ascensionPath == Path.SURPRISING_FIST;
   }
 
   public static final boolean isTrendy() {
     // All Trendy restrictions are lifted once you free the King
-    return !KoLCharacter.kingLiberated() && KoLCharacter.ascensionPath == Path.TRENDY;
+    return !KoLCharacter.kingLiberated() && state().ascensionPath == Path.TRENDY;
   }
 
   public static final boolean inAxecore() {
     // Which, if any, Axecore restrictions are lifted when you free the king?
-    return KoLCharacter.ascensionPath == Path.AVATAR_OF_BORIS;
+    return state().ascensionPath == Path.AVATAR_OF_BORIS;
   }
 
   public static final boolean inBugcore() {
     // Which, if any, Bugbear Invasion restrictions are lifted when you free the king?
-    return KoLCharacter.ascensionPath == Path.BUGBEAR_INVASION;
+    return state().ascensionPath == Path.BUGBEAR_INVASION;
   }
 
   public static final boolean inZombiecore() {
     // Which, if any, Zombiecore restrictions are lifted when you free the king?
-    return KoLCharacter.ascensionPath == Path.ZOMBIE_SLAYER;
+    return state().ascensionPath == Path.ZOMBIE_SLAYER;
   }
 
   public static final boolean inClasscore() {
-    return KoLCharacter.ascensionPath == Path.CLASS_ACT;
+    return state().ascensionPath == Path.CLASS_ACT;
   }
 
   public static final boolean isJarlsberg() {
-    return KoLCharacter.ascensionPath == Path.AVATAR_OF_JARLSBERG;
+    return state().ascensionPath == Path.AVATAR_OF_JARLSBERG;
   }
 
   public static final boolean inBigcore() {
-    return KoLCharacter.ascensionPath == Path.BIG;
+    return state().ascensionPath == Path.BIG;
   }
 
   public static final boolean inHighschool() {
-    return KoLCharacter.ascensionPath == Path.KOLHS;
+    return state().ascensionPath == Path.KOLHS;
   }
 
   public static final boolean inClasscore2() {
-    return KoLCharacter.ascensionPath == Path.CLASS_ACT_II;
+    return state().ascensionPath == Path.CLASS_ACT_II;
   }
 
   public static final boolean isSneakyPete() {
-    return KoLCharacter.ascensionPath == Path.AVATAR_OF_SNEAKY_PETE;
+    return state().ascensionPath == Path.AVATAR_OF_SNEAKY_PETE;
   }
 
   public static final boolean inSlowcore() {
-    return KoLCharacter.ascensionPath == Path.SLOW_AND_STEADY;
+    return state().ascensionPath == Path.SLOW_AND_STEADY;
   }
 
   public static final boolean inRaincore() {
-    return KoLCharacter.ascensionPath == Path.HEAVY_RAINS;
+    return state().ascensionPath == Path.HEAVY_RAINS;
   }
 
   public static final boolean isPicky() {
-    return KoLCharacter.ascensionPath == Path.PICKY;
+    return state().ascensionPath == Path.PICKY;
   }
 
   public static final boolean isEd() {
-    return KoLCharacter.ascensionPath == Path.ACTUALLY_ED_THE_UNDYING;
+    return state().ascensionPath == Path.ACTUALLY_ED_THE_UNDYING;
   }
 
   public static final boolean isCrazyRandom() {
-    return KoLCharacter.ascensionPath == Path.CRAZY_RANDOM_SUMMER;
+    return state().ascensionPath == Path.CRAZY_RANDOM_SUMMER;
   }
 
   public static final boolean isCrazyRandomTwo() {
-    return KoLCharacter.ascensionPath == Path.CRAZY_RANDOM_SUMMER_TWO;
+    return state().ascensionPath == Path.CRAZY_RANDOM_SUMMER_TWO;
   }
 
   public static final boolean isCommunityService() {
-    return KoLCharacter.ascensionPath == Path.COMMUNITY_SERVICE;
+    return state().ascensionPath == Path.COMMUNITY_SERVICE;
   }
 
   public static final boolean isWestOfLoathing() {
-    return KoLCharacter.ascensionPath == Path.AVATAR_OF_WEST_OF_LOATHING;
+    return state().ascensionPath == Path.AVATAR_OF_WEST_OF_LOATHING;
   }
 
   public static final boolean inTheSource() {
-    return KoLCharacter.ascensionPath == Path.THE_SOURCE;
+    return state().ascensionPath == Path.THE_SOURCE;
   }
 
   public static final boolean inNuclearAutumn() {
-    return KoLCharacter.ascensionPath == Path.NUCLEAR_AUTUMN;
+    return state().ascensionPath == Path.NUCLEAR_AUTUMN;
   }
 
   public static final boolean inNoobcore() {
-    return KoLCharacter.ascensionPath == Path.GELATINOUS_NOOB;
+    return state().ascensionPath == Path.GELATINOUS_NOOB;
   }
 
   public static final boolean inBondcore() {
-    return KoLCharacter.ascensionPath == Path.LICENSE_TO_ADVENTURE;
+    return state().ascensionPath == Path.LICENSE_TO_ADVENTURE;
   }
 
   public static final boolean inLAR() {
-    return KoLCharacter.ascensionPath == Path.LIVE_ASCEND_REPEAT;
+    return state().ascensionPath == Path.LIVE_ASCEND_REPEAT;
   }
 
   public static final boolean inPokefam() {
-    return KoLCharacter.ascensionPath == Path.POKEFAM;
+    return state().ascensionPath == Path.POKEFAM;
   }
 
   public static final boolean inGLover() {
-    return KoLCharacter.ascensionPath == Path.GLOVER;
+    return state().ascensionPath == Path.GLOVER;
   }
 
   public static final boolean inDisguise() {
-    return KoLCharacter.ascensionPath == Path.DISGUISES_DELIMIT;
+    return state().ascensionPath == Path.DISGUISES_DELIMIT;
   }
 
   public static final boolean inDarkGyffte() {
-    return KoLCharacter.ascensionPath == Path.DARK_GYFFTE;
+    return state().ascensionPath == Path.DARK_GYFFTE;
   }
 
   public static final boolean isKingdomOfExploathing() {
-    return KoLCharacter.ascensionPath == Path.KINGDOM_OF_EXPLOATHING;
+    return state().ascensionPath == Path.KINGDOM_OF_EXPLOATHING;
   }
 
   public static final boolean isPlumber() {
-    return KoLCharacter.ascensionPath == Path.PATH_OF_THE_PLUMBER;
+    return state().ascensionPath == Path.PATH_OF_THE_PLUMBER;
   }
 
   public static final boolean isLowkey() {
-    return KoLCharacter.ascensionPath == Path.LOWKEY;
+    return state().ascensionPath == Path.LOWKEY;
   }
 
   public static final boolean inGoocore() {
-    return KoLCharacter.ascensionPath == Path.GREY_GOO;
+    return state().ascensionPath == Path.GREY_GOO;
   }
 
   public static final boolean inRobocore() {
-    return KoLCharacter.ascensionPath == Path.YOU_ROBOT;
+    return state().ascensionPath == Path.YOU_ROBOT;
   }
 
   public static final boolean inQuantum() {
-    return KoLCharacter.ascensionPath == Path.QUANTUM;
+    return state().ascensionPath == Path.QUANTUM;
   }
 
   public static final boolean inFirecore() {
-    return KoLCharacter.ascensionPath == Path.WILDFIRE;
+    return state().ascensionPath == Path.WILDFIRE;
   }
 
   public static final boolean inGreyYou() {
-    return KoLCharacter.ascensionPath == Path.GREY_YOU;
+    return state().ascensionPath == Path.GREY_YOU;
   }
 
   public static final boolean inDinocore() {
-    return KoLCharacter.ascensionPath == Path.DINOSAURS;
+    return state().ascensionPath == Path.DINOSAURS;
   }
 
   public static final boolean inShadowsOverLoathing() {
-    return KoLCharacter.ascensionPath == Path.SHADOWS_OVER_LOATHING;
+    return state().ascensionPath == Path.SHADOWS_OVER_LOATHING;
   }
 
   public static final boolean inLegacyOfLoathing() {
-    return KoLCharacter.ascensionPath == Path.LEGACY_OF_LOATHING;
+    return state().ascensionPath == Path.LEGACY_OF_LOATHING;
   }
 
   public static final boolean inSmallcore() {
-    return KoLCharacter.ascensionPath == Path.SMALL;
+    return state().ascensionPath == Path.SMALL;
   }
 
   public static final boolean inWereProfessor() {
-    return KoLCharacter.ascensionPath == Path.WEREPROFESSOR;
+    return state().ascensionPath == Path.WEREPROFESSOR;
   }
 
   public static final boolean inAvantGuard() {
-    return KoLCharacter.ascensionPath == Path.AVANT_GUARD;
+    return state().ascensionPath == Path.AVANT_GUARD;
   }
 
   public static final boolean isMildManneredProfessor() {
@@ -3459,31 +3389,31 @@ public abstract class KoLCharacter {
   }
 
   public static final boolean inElevenThingIHateAboutU() {
-    return KoLCharacter.ascensionPath == Path.ELEVEN_THINGS;
+    return state().ascensionPath == Path.ELEVEN_THINGS;
   }
 
   public static final boolean inZootomist() {
-    return KoLCharacter.ascensionPath == Path.Z_IS_FOR_ZOOTOMIST;
+    return state().ascensionPath == Path.Z_IS_FOR_ZOOTOMIST;
   }
 
   public static final boolean inHatTrick() {
-    return KoLCharacter.ascensionPath == Path.HAT_TRICK;
+    return state().ascensionPath == Path.HAT_TRICK;
   }
 
   public static final boolean inSeaPath() {
-    return KoLCharacter.ascensionPath == Path.UNDER_THE_SEA;
+    return state().ascensionPath == Path.UNDER_THE_SEA;
   }
 
   public static final boolean isMeat() {
-    return KoLCharacter.ascensionPath == Path.ADVENTURER_MEATS_WORLD;
+    return state().ascensionPath == Path.ADVENTURER_MEATS_WORLD;
   }
 
   public static final boolean isThrifty() {
-    return KoLCharacter.ascensionPath == Path.THRIFTY;
+    return state().ascensionPath == Path.THRIFTY;
   }
 
   public static final boolean isBlueVsRed() {
-    return KoLCharacter.ascensionPath == Path.BLUE_VS_RED;
+    return state().ascensionPath == Path.BLUE_VS_RED;
   }
 
   public static final boolean noExperience() {
@@ -3518,9 +3448,9 @@ public abstract class KoLCharacter {
   }
 
   public static final void setPath(final Path path) {
-    ascensionPath = path;
-    if (ascensionPath == Path.ACTUALLY_ED_THE_UNDYING
-        || ascensionPath == Path.KINGDOM_OF_EXPLOATHING) {
+    state().ascensionPath = path;
+    if (state().ascensionPath == Path.ACTUALLY_ED_THE_UNDYING
+        || state().ascensionPath == Path.KINGDOM_OF_EXPLOATHING) {
       KoLCharacter.setDesertBeachAvailable();
     }
   }
@@ -3538,7 +3468,7 @@ public abstract class KoLCharacter {
       return false;
     }
 
-    if (ascensionPath == Path.OXYGENARIAN || ascensionPath == Path.BOOZETAFARIAN) {
+    if (state().ascensionPath == Path.OXYGENARIAN || state().ascensionPath == Path.BOOZETAFARIAN) {
       return false;
     }
 
@@ -3561,7 +3491,7 @@ public abstract class KoLCharacter {
       return false;
     }
 
-    if (ascensionPath == Path.OXYGENARIAN || ascensionPath == Path.TEETOTALER) {
+    if (state().ascensionPath == Path.OXYGENARIAN || state().ascensionPath == Path.TEETOTALER) {
       return false;
     }
 
@@ -3594,7 +3524,7 @@ public abstract class KoLCharacter {
    * @return int
    */
   public static final int getMindControlLevel() {
-    return KoLCharacter.mindControlLevel;
+    return state().mindControlLevel;
   }
 
   /**
@@ -3603,8 +3533,8 @@ public abstract class KoLCharacter {
    * @param level the new level
    */
   public static final void setMindControlLevel(final int level) {
-    if (KoLCharacter.mindControlLevel != level) {
-      KoLCharacter.mindControlLevel = level;
+    if (state().mindControlLevel != level) {
+      state().mindControlLevel = level;
       KoLCharacter.recalculateAdjustments();
       KoLCharacter.updateStatus();
       AdventureFrame.updateSafetyDetails();
@@ -3612,12 +3542,12 @@ public abstract class KoLCharacter {
   }
 
   public static final int getRadSickness() {
-    return KoLCharacter.radSickness;
+    return state().radSickness;
   }
 
   public static final void setRadSickness(final int rads) {
-    if (KoLCharacter.radSickness != rads) {
-      KoLCharacter.radSickness = rads;
+    if (state().radSickness != rads) {
+      state().radSickness = rads;
       KoLCharacter.recalculateAdjustments();
       KoLCharacter.updateStatus();
       AdventureFrame.updateSafetyDetails();
@@ -3656,7 +3586,7 @@ public abstract class KoLCharacter {
    * @return String
    */
   public static final String getAutosellMode() {
-    return KoLCharacter.autosellMode;
+    return state().autosellMode;
   }
 
   /**
@@ -3665,7 +3595,7 @@ public abstract class KoLCharacter {
    * @param mode the new mode
    */
   public static final void setAutosellMode(final String mode) {
-    KoLCharacter.autosellMode = mode;
+    state().autosellMode = mode;
   }
 
   /**
@@ -3674,7 +3604,7 @@ public abstract class KoLCharacter {
    * @return boolean
    */
   public static final boolean getLazyInventory() {
-    return KoLCharacter.lazyInventory;
+    return state().lazyInventory;
   }
 
   /**
@@ -3683,7 +3613,7 @@ public abstract class KoLCharacter {
    * @param mode the new mode
    */
   public static final void setLazyInventory(final boolean mode) {
-    KoLCharacter.lazyInventory = mode;
+    state().lazyInventory = mode;
   }
 
   /**
@@ -3692,7 +3622,7 @@ public abstract class KoLCharacter {
    * @return boolean
    */
   public static final boolean getUnequipFamiliar() {
-    return KoLCharacter.unequipFamiliar;
+    return state().unequipFamiliar;
   }
 
   /**
@@ -3701,7 +3631,7 @@ public abstract class KoLCharacter {
    * @param mode the new mode
    */
   public static final void setUnequipFamiliar(final boolean mode) {
-    KoLCharacter.unequipFamiliar = mode;
+    state().unequipFamiliar = mode;
   }
 
   /**
@@ -4312,7 +4242,7 @@ public abstract class KoLCharacter {
   }
 
   public static final boolean isUsingStabBat() {
-    return KoLCharacter.isUsingStabBat;
+    return state().isUsingStabBat;
   }
 
   public static final FamiliarData getPokeFam(final int slot) {
@@ -4374,11 +4304,11 @@ public abstract class KoLCharacter {
   }
 
   public static final Companion getCompanion() {
-    return KoLCharacter.companion;
+    return state().companion;
   }
 
   public static final void setCompanion(Companion companion) {
-    KoLCharacter.companion = companion;
+    state().companion = companion;
     KoLCharacter.recalculateAdjustments();
     KoLCharacter.updateStatus();
   }
@@ -4393,7 +4323,7 @@ public abstract class KoLCharacter {
     // initialized.
 
     CakeArenaManager.getOpponentList();
-    return KoLCharacter.arenaWins;
+    return state().arenaWins;
   }
 
   public static final int getStillsAvailable() {
@@ -4408,23 +4338,23 @@ public abstract class KoLCharacter {
       return 0;
     }
 
-    if (KoLCharacter.stillsAvailable == -1) {
+    if (state().stillsAvailable == -1) {
       // Avoid infinite recursion if this request fails, or indirectly
       // calls getStillsAvailable();
-      KoLCharacter.stillsAvailable = 0;
+      state().stillsAvailable = 0;
       RequestThread.postRequest(new ShopRequest("still"));
     }
 
-    return KoLCharacter.stillsAvailable;
+    return state().stillsAvailable;
   }
 
   public static final boolean tripleReagent() {
-    return KoLCharacter.tripleReagent;
+    return state().tripleReagent;
   }
 
   public static final void setStillsAvailable(final int stillsAvailable) {
-    if (KoLCharacter.stillsAvailable != stillsAvailable) {
-      KoLCharacter.stillsAvailable = stillsAvailable;
+    if (state().stillsAvailable != stillsAvailable) {
+      state().stillsAvailable = stillsAvailable;
       ConcoctionDatabase.setRefreshNeeded(false);
       // Allow Daily Deeds to update when the number of stills changes
       PreferenceListenerRegistry.firePreferenceChanged("(stills)");
@@ -4432,7 +4362,7 @@ public abstract class KoLCharacter {
   }
 
   public static final void decrementStillsAvailable(final int decrementAmount) {
-    KoLCharacter.setStillsAvailable(KoLCharacter.stillsAvailable - decrementAmount);
+    KoLCharacter.setStillsAvailable(state().stillsAvailable - decrementAmount);
   }
 
   public static final boolean getDispensaryOpen() {
@@ -4468,13 +4398,13 @@ public abstract class KoLCharacter {
       return true;
     }
 
-    if (KoLCharacter.guildStoreStateKnown) {
+    if (state().guildStoreStateKnown) {
       return false;
     }
 
     // Only the six original character classes can join a guild
-    if (!ascensionClass.isStandard()) {
-      KoLCharacter.guildStoreStateKnown = true;
+    if (!state().ascensionClass.isStandard()) {
+      state().guildStoreStateKnown = true;
       return false;
     }
 
@@ -4486,7 +4416,7 @@ public abstract class KoLCharacter {
     if (isOpen) {
       Preferences.setInteger("lastGuildStoreOpen", KoLCharacter.getAscensions());
     }
-    KoLCharacter.guildStoreStateKnown = true;
+    state().guildStoreStateKnown = true;
   }
 
   public static final boolean canUseWok() {
@@ -4502,10 +4432,10 @@ public abstract class KoLCharacter {
 
   public static final boolean canPickpocket() {
     return !KoLCharacter.getLimitMode().limitPickpocket()
-        && (ascensionClass == AscensionClass.DISCO_BANDIT
-            || ascensionClass == AscensionClass.ACCORDION_THIEF
-            || ascensionClass == AscensionClass.AVATAR_OF_SNEAKY_PETE
-            || ascensionClass == AscensionClass.GELATINOUS_NOOB
+        && (state().ascensionClass == AscensionClass.DISCO_BANDIT
+            || state().ascensionClass == AscensionClass.ACCORDION_THIEF
+            || state().ascensionClass == AscensionClass.AVATAR_OF_SNEAKY_PETE
+            || state().ascensionClass == AscensionClass.GELATINOUS_NOOB
             || KoLCharacter.getLimitMode() == LimitMode.BIRD
             || KoLCharacter.hasEquipped(ItemPool.FOCUSED_MAGNETRON_PISTOL, Slot.WEAPON)
             || KoLCharacter.hasEquipped(ItemPool.TINY_BLACK_HOLE, Slot.OFFHAND)
@@ -4523,7 +4453,7 @@ public abstract class KoLCharacter {
    * @param wins The number of arena wins
    */
   public static final void setArenaWins(final int wins) {
-    KoLCharacter.arenaWins = wins;
+    state().arenaWins = wins;
   }
 
   /**
@@ -4690,7 +4620,7 @@ public abstract class KoLCharacter {
     KoLCharacter.familiars.setSelectedItem(KoLCharacter.currentFamiliar);
     EquipmentManager.setEquipment(Slot.FAMILIAR, KoLCharacter.currentFamiliar.getItem());
 
-    KoLCharacter.isUsingStabBat =
+    state().isUsingStabBat =
         KoLCharacter.currentFamiliar.getRace().equals("Stab Bat")
             || KoLCharacter.currentFamiliar.getRace().equals("Scary Death Orb");
 
@@ -4829,11 +4759,11 @@ public abstract class KoLCharacter {
   }
 
   public static PastaThrallData currentPastaThrall() {
-    return KoLCharacter.currentPastaThrall;
+    return state().currentPastaThrall;
   }
 
   public static PastaThrallData findPastaThrall(final String type) {
-    if (ascensionClass != AscensionClass.PASTAMANCER) {
+    if (state().ascensionClass != AscensionClass.PASTAMANCER) {
       return null;
     }
 
@@ -4853,7 +4783,7 @@ public abstract class KoLCharacter {
   }
 
   public static PastaThrallData findPastaThrall(final int thrallId) {
-    if (ascensionClass != AscensionClass.PASTAMANCER) {
+    if (state().ascensionClass != AscensionClass.PASTAMANCER) {
       return null;
     }
 
@@ -4873,7 +4803,7 @@ public abstract class KoLCharacter {
   }
 
   public static void setPastaThrall(final PastaThrallData thrall) {
-    if (KoLCharacter.currentPastaThrall == thrall) {
+    if (state().currentPastaThrall == thrall) {
       return;
     }
 
@@ -4884,7 +4814,7 @@ public abstract class KoLCharacter {
       KoLConstants.availableSkillsSet.remove(skillId);
       KoLConstants.usableSkills.remove(skill);
       KoLConstants.summoningSkills.remove(skill);
-    } else if (KoLCharacter.currentPastaThrall == PastaThrallData.NO_THRALL) {
+    } else if (state().currentPastaThrall == PastaThrallData.NO_THRALL) {
       int skillId = SkillPool.DISMISS_PASTA_THRALL;
       UseSkillRequest skill = UseSkillRequest.getUnmodifiedInstance(skillId);
       KoLConstants.availableSkills.add(skill);
@@ -4895,7 +4825,7 @@ public abstract class KoLCharacter {
       LockableListFactory.sort(KoLConstants.summoningSkills);
     }
 
-    KoLCharacter.currentPastaThrall = thrall;
+    state().currentPastaThrall = thrall;
   }
 
   /**
@@ -5164,7 +5094,7 @@ public abstract class KoLCharacter {
     newModifiers.addDouble(
         DoubleModifier.MONSTER_LEVEL, MCD, ModifierType.MCD, "Monster Control Device");
     newModifiers.add(
-        ModifierDatabase.getModifiers(ModifierType.SIGN, KoLCharacter.ascensionSign.getName()));
+        ModifierDatabase.getModifiers(ModifierType.SIGN, state().ascensionSign.getName()));
 
     // Certain outfits give benefits to the character
     // Need to do this before the individual items, so that Hobo Power
@@ -5372,8 +5302,8 @@ public abstract class KoLCharacter {
     newModifiers.applyFamiliarModifiers(familiar, equipment.get(Slot.FAMILIAR));
 
     // Add Pasta Thrall effects
-    if (ascensionClass == AscensionClass.PASTAMANCER) {
-      PastaThrallData thrall = KoLCharacter.currentPastaThrall;
+    if (state().ascensionClass == AscensionClass.PASTAMANCER) {
+      PastaThrallData thrall = state().currentPastaThrall;
       if (thrall != PastaThrallData.NO_THRALL) {
         newModifiers.add(ModifierDatabase.getModifiers(ModifierType.THRALL, thrall.getType()));
       }
@@ -5452,7 +5382,7 @@ public abstract class KoLCharacter {
 
     // Add modifiers from Current Path
     newModifiers.add(
-        ModifierDatabase.getModifiers(ModifierType.PATH, KoLCharacter.ascensionPath.toString()));
+        ModifierDatabase.getModifiers(ModifierType.PATH, state().ascensionPath.toString()));
 
     // Add modifiers from Current Class
     newModifiers.add(
@@ -5481,8 +5411,8 @@ public abstract class KoLCharacter {
           KoLCharacter.minstrelLevel, KoLCharacter.currentInstrument);
     }
 
-    if (KoLCharacter.isJarlsberg() && KoLCharacter.companion != null) {
-      newModifiers.applyCompanionModifiers(KoLCharacter.companion);
+    if (KoLCharacter.isJarlsberg() && state().companion != null) {
+      newModifiers.applyCompanionModifiers(state().companion);
     }
 
     if (KoLCharacter.isEd() && EdServantData.currentServant() != null) {
@@ -6121,7 +6051,7 @@ public abstract class KoLCharacter {
     if (imod != null) {
       AscensionClass classType = AscensionClass.find(imod.getString(StringModifier.CLASS));
       if (classType == null
-          || classType == ascensionClass
+          || classType == state().ascensionClass
               && (slot != Slot.FAMILIAR
                   || KoLCharacter.getFamiliar().getId() == FamiliarPool.HAND)) {
         return imod.getDouble(DoubleModifier.SMITHSNESS);
@@ -6275,7 +6205,7 @@ public abstract class KoLCharacter {
   }
 
   public static boolean hasCampground() {
-    return switch (KoLCharacter.ascensionPath) {
+    return switch (state().ascensionPath) {
       case ACTUALLY_ED_THE_UNDYING, YOU_ROBOT, NUCLEAR_AUTUMN, SMALL, WEREPROFESSOR -> false;
       default -> true;
     };

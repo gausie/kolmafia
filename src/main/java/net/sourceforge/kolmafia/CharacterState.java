@@ -7,6 +7,7 @@ import net.sourceforge.kolmafia.session.CrystalBallManager;
 import net.sourceforge.kolmafia.session.LocketManager;
 
 public class CharacterState {
+  public final KoLCharacter.State kolCharacter = new KoLCharacter.State();
   public final LocketManager.State locketManager = new LocketManager.State();
   public final CrystalBallManager.State crystalBallManager = new CrystalBallManager.State();
   public final DwarfFactoryRequest.State dwarfFactoryRequest = new DwarfFactoryRequest.State();

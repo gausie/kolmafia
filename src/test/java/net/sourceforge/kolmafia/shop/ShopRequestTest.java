@@ -48,7 +48,7 @@ public class ShopRequestTest {
 
     try (cleanups) {
       client.addResponse(200, html("request/test_shop_still.html"));
-      KoLCharacter.stillsAvailable = -1;
+      KoLCharacter.setStillsAvailable(-1);
       assertThat(KoLCharacter.getStillsAvailable(), is(10));
 
       var requests = client.getRequests();
