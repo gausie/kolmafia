@@ -316,7 +316,7 @@ public class RelayRequestWarningsTest {
 
     @BeforeEach
     public void beforeEach() {
-      RelayRequest.ignoreMohawkWigWarning = false;
+      RelayRequest.state().ignoreMohawkWigWarning = false;
     }
 
     @Test
@@ -349,7 +349,7 @@ public class RelayRequestWarningsTest {
         request.constructURLString(adventureURL(CASTLE_TOP_FLOOR, confirm), false);
         // No warning needed if this a resubmission with confirmation
         assertFalse(request.sendMohawkWigWarning());
-        assertTrue(RelayRequest.ignoreMohawkWigWarning);
+        assertTrue(RelayRequest.state().ignoreMohawkWigWarning);
       }
     }
 
@@ -360,9 +360,9 @@ public class RelayRequestWarningsTest {
         RelayRequest request = new RelayRequest(false);
         request.constructURLString(adventureURL(CASTLE_TOP_FLOOR, null), false);
         // No warning needed if this a resubmission with confirmation
-        RelayRequest.ignoreMohawkWigWarning = true;
+        RelayRequest.state().ignoreMohawkWigWarning = true;
         assertFalse(request.sendMohawkWigWarning());
-        assertTrue(RelayRequest.ignoreMohawkWigWarning);
+        assertTrue(RelayRequest.state().ignoreMohawkWigWarning);
       }
     }
 
@@ -972,12 +972,12 @@ public class RelayRequestWarningsTest {
       // No warning needed if this a resubmission of the "go ahead" URL
       request.constructURLString(adventureURL(ARID_DESERT, confirm), true);
       assertFalse(request.sendDesertWeaponWarning());
-      assertTrue(RelayRequest.ignoreDesertWeaponWarning);
+      assertTrue(RelayRequest.state().ignoreDesertWeaponWarning);
 
       // No warning needed if we already said to ignore warning
       request.constructURLString(adventureURL(ARID_DESERT, null), true);
       assertFalse(request.sendDesertWeaponWarning());
-      RelayRequest.ignoreDesertWeaponWarning = false;
+      RelayRequest.state().ignoreDesertWeaponWarning = false;
 
       // No warning if we don't have a survival knife in inventory
       assertFalse(request.sendDesertWeaponWarning());
@@ -1161,12 +1161,12 @@ public class RelayRequestWarningsTest {
       // No warning needed if this a resubmission of the "go ahead" URL
       request.constructURLString(adventureURL(NW_SHRINE, Confirm.MACHETE), true);
       assertFalse(request.sendMacheteWarning());
-      assertTrue(RelayRequest.ignoreMacheteWarning);
+      assertTrue(RelayRequest.state().ignoreMacheteWarning);
 
       // No warning needed if we already said to ignore warning
       request.constructURLString(adventureURL(NW_SHRINE, null), true);
       assertFalse(request.sendMacheteWarning());
-      RelayRequest.ignoreMacheteWarning = false;
+      RelayRequest.state().ignoreMacheteWarning = false;
 
       // No warning needed if the Hidden City quest is finished
       QuestDatabase.setQuestProgress(Quest.WORSHIP, QuestDatabase.FINISHED);
@@ -1439,7 +1439,7 @@ public class RelayRequestWarningsTest {
 
     @BeforeEach
     public void beforeEach() {
-      RelayRequest.ignoreDesertWarning = false;
+      RelayRequest.state().ignoreDesertWarning = false;
     }
 
     @Test
@@ -1461,7 +1461,7 @@ public class RelayRequestWarningsTest {
         request.constructURLString(adventureURL(DESERT, confirm), false);
         // No warning needed if this a resubmission with confirmation
         assertFalse(request.sendUnhydratedDesertWarning());
-        assertTrue(RelayRequest.ignoreDesertWarning);
+        assertTrue(RelayRequest.state().ignoreDesertWarning);
       }
     }
 
@@ -1472,9 +1472,9 @@ public class RelayRequestWarningsTest {
         RelayRequest request = new RelayRequest(false);
         request.constructURLString(adventureURL(DESERT, null), false);
         // No warning needed if this was previously confirmed
-        RelayRequest.ignoreDesertWarning = true;
+        RelayRequest.state().ignoreDesertWarning = true;
         assertFalse(request.sendUnhydratedDesertWarning());
-        assertTrue(RelayRequest.ignoreDesertWarning);
+        assertTrue(RelayRequest.state().ignoreDesertWarning);
       }
     }
 

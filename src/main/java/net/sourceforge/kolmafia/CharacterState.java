@@ -2,6 +2,7 @@ package net.sourceforge.kolmafia;
 
 import net.sourceforge.kolmafia.persistence.SkillDatabase;
 import net.sourceforge.kolmafia.request.DwarfFactoryRequest;
+import net.sourceforge.kolmafia.request.RelayRequest;
 import net.sourceforge.kolmafia.request.StorageRequest;
 import net.sourceforge.kolmafia.session.CrystalBallManager;
 import net.sourceforge.kolmafia.session.LocketManager;
@@ -39,4 +40,5 @@ public class CharacterState {
   public final VolcanoMazeManager.State volcanoMazeManager = new VolcanoMazeManager.State();
   public final WumpusManager.State wumpusManager = new WumpusManager.State();
   public final VYKEACompanionData.State vykeaCompanionData = new VYKEACompanionData.State();
+  public final RelayRequest.State relayRequest = new RelayRequest.State();
 }

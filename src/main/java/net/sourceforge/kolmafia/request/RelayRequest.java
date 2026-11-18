@@ -181,13 +181,19 @@ public class RelayRequest extends PasswordHashRequest {
     }
   }
 
-  private static boolean ignoreBoringDoorsWarning = false;
-  public static boolean ignoreDesertWarning = false;
-  public static boolean ignoreDesertWeaponWarning = false;
-  private static boolean ignoreDesertOffhandWarning = false;
-  public static boolean ignoreMacheteWarning = false;
-  public static boolean ignoreMohawkWigWarning = false;
-  private static boolean ignorePoolSkillWarning = false;
+  public static class State {
+    boolean ignoreBoringDoorsWarning = false;
+    boolean ignoreDesertWarning = false;
+    boolean ignoreDesertWeaponWarning = false;
+    boolean ignoreDesertOffhandWarning = false;
+    boolean ignoreMacheteWarning = false;
+    boolean ignoreMohawkWigWarning = false;
+    boolean ignorePoolSkillWarning = false;
+  }
+
+  static State state() {
+    return KoLmafia.characterState().relayRequest;
+  }
 
   // For testing
   public String lastWarning = "";
@@ -197,13 +203,6 @@ public class RelayRequest extends PasswordHashRequest {
     RelayRequest.specialCommandResponse = "";
     RelayRequest.specialCommandStatus = "";
     RelayRequest.redirectedCommandURL = "";
-    RelayRequest.ignoreBoringDoorsWarning = false;
-    RelayRequest.ignoreDesertWarning = false;
-    RelayRequest.ignoreDesertWeaponWarning = false;
-    RelayRequest.ignoreDesertOffhandWarning = false;
-    RelayRequest.ignoreMacheteWarning = false;
-    RelayRequest.ignoreMohawkWigWarning = false;
-    RelayRequest.ignorePoolSkillWarning = false;
   }
 
   public RelayRequest(final boolean allowOverride) {
@@ -1340,13 +1339,13 @@ public class RelayRequest extends PasswordHashRequest {
 
   public boolean sendDesertWeaponWarning() {
     // Only send this warning once per session
-    if (RelayRequest.ignoreDesertWeaponWarning) {
+    if (state().ignoreDesertWeaponWarning) {
       return false;
     }
 
     // If it's already confirmed, then track that for the session
     if (this.getFormField(Confirm.DESERT_WEAPON) != null) {
-      RelayRequest.ignoreDesertWeaponWarning = true;
+      state().ignoreDesertWeaponWarning = true;
       return false;
     }
 
@@ -1400,13 +1399,13 @@ public class RelayRequest extends PasswordHashRequest {
 
   private boolean sendDesertOffhandWarning() {
     // Only send this warning once per session
-    if (RelayRequest.ignoreDesertOffhandWarning) {
+    if (state().ignoreDesertOffhandWarning) {
       return false;
     }
 
     // If it's already confirmed, then track that for the session
     if (this.getFormField(Confirm.DESERT_OFFHAND) != null) {
-      RelayRequest.ignoreDesertOffhandWarning = true;
+      state().ignoreDesertOffhandWarning = true;
       return false;
     }
 
@@ -1494,13 +1493,13 @@ public class RelayRequest extends PasswordHashRequest {
 
   public boolean sendUnhydratedDesertWarning() {
     // Only send this warning once per session
-    if (RelayRequest.ignoreDesertWarning) {
+    if (state().ignoreDesertWarning) {
       return false;
     }
 
     // If it's already confirmed, then track that for the session
     if (this.getFormField(Confirm.DESERT_UNHYDRATED) != null) {
-      RelayRequest.ignoreDesertWarning = true;
+      state().ignoreDesertWarning = true;
       return false;
     }
 
@@ -1624,13 +1623,13 @@ public class RelayRequest extends PasswordHashRequest {
 
   public boolean sendMacheteWarning() {
     // Only send this warning once per session
-    if (RelayRequest.ignoreMacheteWarning) {
+    if (state().ignoreMacheteWarning) {
       return false;
     }
 
     // If it's already confirmed, then track that for the session
     if (this.getFormField(Confirm.MACHETE) != null) {
-      RelayRequest.ignoreMacheteWarning = true;
+      state().ignoreMacheteWarning = true;
       return false;
     }
 
@@ -1715,13 +1714,13 @@ public class RelayRequest extends PasswordHashRequest {
 
   public boolean sendMohawkWigWarning() {
     // Only send this warning once per session
-    if (RelayRequest.ignoreMohawkWigWarning) {
+    if (state().ignoreMohawkWigWarning) {
       return false;
     }
 
     // If it's already confirmed, then track that for the session
     if (this.getFormField(Confirm.MOHAWK_WIG) != null) {
-      RelayRequest.ignoreMohawkWigWarning = true;
+      state().ignoreMohawkWigWarning = true;
       return false;
     }
 
@@ -1871,13 +1870,13 @@ public class RelayRequest extends PasswordHashRequest {
 
   private boolean sendBoringDoorsWarning() {
     // Only send this warning once per session
-    if (RelayRequest.ignoreBoringDoorsWarning) {
+    if (state().ignoreBoringDoorsWarning) {
       return false;
     }
 
     // If it's already confirmed, then track that for the session
     if (this.getFormField(Confirm.BORING_DOORS) != null) {
-      RelayRequest.ignoreBoringDoorsWarning = true;
+      state().ignoreBoringDoorsWarning = true;
       return false;
     }
 
@@ -1927,13 +1926,13 @@ public class RelayRequest extends PasswordHashRequest {
 
   private boolean sendPoolSkillWarning() {
     // Only send this warning once per session
-    if (RelayRequest.ignorePoolSkillWarning) {
+    if (state().ignorePoolSkillWarning) {
       return false;
     }
 
     // If it's already confirmed, then track that for the session
     if (this.getFormField(Confirm.POOL_SKILL) != null) {
-      RelayRequest.ignorePoolSkillWarning = true;
+      state().ignorePoolSkillWarning = true;
       return false;
     }
 
