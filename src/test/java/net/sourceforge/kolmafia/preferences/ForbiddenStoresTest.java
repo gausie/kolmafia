@@ -1,11 +1,14 @@
 package net.sourceforge.kolmafia.preferences;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 import net.sourceforge.kolmafia.KoLCharacter;
+import net.sourceforge.kolmafia.listener.PreferenceListenerRegistry;
 import net.sourceforge.kolmafia.request.MallPurchaseRequest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -171,5 +174,27 @@ class ForbiddenStoresTest {
     assertEquals("", Preferences.getString("forbiddenStores"));
 
     // We don't test if exists when we switch back, because we don't save preferences in our tests
+  }
+
+  @Test
+  public void seesChangesMadeWhileListenersAreDeferred() {
+    MallPurchaseRequest.isForbidden(5);
+    PreferenceListenerRegistry.deferPreferenceListeners(true);
+    try {
+      Preferences.setString("forbiddenStores", "5");
+      assertThat(MallPurchaseRequest.isForbidden(5), is(true));
+    } finally {
+      PreferenceListenerRegistry.deferPreferenceListeners(false);
+    }
+  }
+
+  @Test
+  public void eachPlayerHasTheirOwnList() {
+    Preferences.setString("forbiddenStores", "9");
+    assertThat(MallPurchaseRequest.isForbidden(9), is(true));
+
+    KoLCharacter.reset("ForbiddenStoresPrefUserToo");
+
+    assertThat(MallPurchaseRequest.isForbidden(9), is(false));
   }
 }

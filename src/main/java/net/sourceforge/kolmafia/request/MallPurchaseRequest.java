@@ -3,10 +3,12 @@ package net.sourceforge.kolmafia.request;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -17,9 +19,7 @@ import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLConstants.MafiaState;
 import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.RequestLogger;
-import net.sourceforge.kolmafia.listener.Listener;
 import net.sourceforge.kolmafia.listener.NamedListenerRegistry;
-import net.sourceforge.kolmafia.listener.PreferenceListenerRegistry;
 import net.sourceforge.kolmafia.objectpool.ItemPool;
 import net.sourceforge.kolmafia.persistence.ItemDatabase;
 import net.sourceforge.kolmafia.preferences.Preferences;
@@ -35,6 +35,7 @@ public class MallPurchaseRequest extends PurchaseRequest {
 
   public static class State {
     private final Set<Integer> ignoringStores = new HashSet<>();
+    private volatile ForbiddenStores forbiddenStores = ForbiddenStores.EMPTY;
   }
 
   private static State state() {
@@ -69,103 +70,62 @@ public class MallPurchaseRequest extends PurchaseRequest {
     MallPriceManager.resetMallPrices(shopId);
   }
 
-  private static class ForbiddenStoreManager implements Listener {
-    // Lazy initialization: initialize only when first needed.
-    private Set<Integer> forbiddenStores = new HashSet<>();
-    private boolean loaded = false;
+  private record ForbiddenStores(String raw, Set<Integer> ids) {
+    static final ForbiddenStores EMPTY = new ForbiddenStores("", Set.of());
 
-    ForbiddenStoreManager() {
-      PreferenceListenerRegistry.registerPreferenceListener("forbiddenStores", this);
-    }
-
-    public void update() {
-      this.load();
-    }
-
-    public void reset() {
-      forbiddenStores.clear();
-      loaded = false;
-    }
-
-    public Set<Integer> getForbiddenStores() {
-      if (!loaded) {
-        load();
-      }
-      return forbiddenStores;
-    }
-
-    public boolean isForbidden(int shopId) {
-      if (!loaded) {
-        load();
-      }
-      return forbiddenStores.contains(shopId);
-    }
-
-    public void add(int shopId) {
-      if (!loaded) {
-        load();
-      }
-      forbiddenStores.add(shopId);
-      this.save();
-    }
-
-    public void remove(int shopId) {
-      if (!loaded) {
-        load();
-      }
-      forbiddenStores.remove(shopId);
-      this.save();
-    }
-
-    public void save() {
-      Preferences.setString(
-          "forbiddenStores",
-          String.join(
-              ",", forbiddenStores.stream().map(String::valueOf).collect(Collectors.joining(","))));
-    }
-
-    public void load() {
-      loaded = true;
-
-      forbiddenStores.clear();
-
-      String input = Preferences.getString("forbiddenStores");
-      if (input.equals("")) {
-        return;
-      }
-
-      Set<Integer> forbidden =
-          Arrays.stream(StringUtilities.splitByComma(input))
-              .filter(s -> s.matches("[0-9]+"))
-              .mapToInt(Integer::parseInt)
-              .boxed()
-              .collect(Collectors.toSet());
-
-      forbiddenStores.addAll(forbidden);
+    static ForbiddenStores parse(final String raw) {
+      return new ForbiddenStores(
+          raw,
+          Arrays.stream(StringUtilities.splitByComma(raw))
+              .filter(s -> NUMBER_PATTERN.matcher(s).matches())
+              .map(Integer::valueOf)
+              .collect(
+                  Collectors.collectingAndThen(
+                      Collectors.toCollection(TreeSet::new), Collections::unmodifiableSet)));
     }
   }
 
-  private static ForbiddenStoreManager forbiddenManager = new ForbiddenStoreManager();
+  private static final Pattern NUMBER_PATTERN = Pattern.compile("[0-9]+");
+
+  private static Set<Integer> forbiddenStores() {
+    var raw = Preferences.getString("forbiddenStores");
+    var state = state();
+    var current = state.forbiddenStores;
+    if (!current.raw().equals(raw)) {
+      current = ForbiddenStores.parse(raw);
+      state.forbiddenStores = current;
+    }
+    return current.ids();
+  }
+
+  private static void setForbiddenStores(final Set<Integer> ids) {
+    Preferences.setString(
+        "forbiddenStores", ids.stream().map(String::valueOf).collect(Collectors.joining(",")));
+  }
 
   public boolean isForbidden() {
     return isForbidden(this.shopId);
   }
 
   public static boolean isForbidden(int shopId) {
-    return forbiddenManager.isForbidden(shopId);
+    return forbiddenStores().contains(shopId);
   }
 
   public static Set<Integer> getForbiddenStores() {
-    return forbiddenManager.getForbiddenStores();
+    return forbiddenStores();
   }
 
   public static void addForbiddenStore(int shopId) {
-    forbiddenManager.add(shopId);
+    var ids = new TreeSet<>(forbiddenStores());
+    ids.add(shopId);
+    setForbiddenStores(ids);
     MallPriceManager.resetMallPrices(shopId);
   }
 
   public static void removeForbiddenStore(int shopId) {
-    forbiddenManager.remove(shopId);
+    var ids = new TreeSet<>(forbiddenStores());
+    ids.remove(shopId);
+    setForbiddenStores(ids);
     MallPriceManager.resetMallPrices(shopId);
   }
 
@@ -175,17 +135,14 @@ public class MallPurchaseRequest extends PurchaseRequest {
 
   public static void toggleForbiddenStore(int shopId) {
     if (isForbidden(shopId)) {
-      forbiddenManager.remove(shopId);
+      removeForbiddenStore(shopId);
     } else {
-      forbiddenManager.add(shopId);
+      addForbiddenStore(shopId);
     }
-    MallPriceManager.resetMallPrices(shopId);
   }
 
   public static void reset() {
     state().ignoringStores.clear();
-    // Each player chooses which stores to forbid
-    forbiddenManager.reset();
   }
 
   @Override
