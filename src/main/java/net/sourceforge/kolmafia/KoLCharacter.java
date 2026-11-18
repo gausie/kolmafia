@@ -233,11 +233,7 @@ public abstract class KoLCharacter {
             var elt = (FamiliarData) element;
             return KoLCharacter.isUsable(elt);
           });
-  public static FamiliarData currentFamiliar = FamiliarData.NO_FAMILIAR;
-  public static FamiliarData effectiveFamiliar = FamiliarData.NO_FAMILIAR;
   public static String currentFamiliarImage = null;
-  public static FamiliarData currentEnthroned = FamiliarData.NO_FAMILIAR;
-  public static FamiliarData currentBjorned = FamiliarData.NO_FAMILIAR;
   public static FamiliarData[] currentPokeFam =
       new FamiliarData[] {
         FamiliarData.NO_FAMILIAR, FamiliarData.NO_FAMILIAR, FamiliarData.NO_FAMILIAR
@@ -275,6 +271,10 @@ public abstract class KoLCharacter {
       new PreferenceModifiers("_voteModifier", ModifierType.LOCAL_VOTE);
 
   public static class State {
+    private FamiliarData currentFamiliar = FamiliarData.NO_FAMILIAR;
+    private FamiliarData effectiveFamiliar = FamiliarData.NO_FAMILIAR;
+    private FamiliarData currentEnthroned = FamiliarData.NO_FAMILIAR;
+    private FamiliarData currentBjorned = FamiliarData.NO_FAMILIAR;
     private AscensionClass ascensionClass = AscensionClass.UNKNOWN;
     private Gender gender = Gender.UNKNOWN;
     private int currentLevel = 1;
@@ -370,10 +370,6 @@ public abstract class KoLCharacter {
 
     KoLCharacter.familiars.clear();
     KoLCharacter.familiars.add(FamiliarData.NO_FAMILIAR);
-    KoLCharacter.currentFamiliar = FamiliarData.NO_FAMILIAR;
-    KoLCharacter.effectiveFamiliar = FamiliarData.NO_FAMILIAR;
-    KoLCharacter.currentEnthroned = FamiliarData.NO_FAMILIAR;
-    KoLCharacter.currentBjorned = FamiliarData.NO_FAMILIAR;
 
     KoLCharacter.pastaThralls.clear();
     KoLCharacter.pastaThralls.add(PastaThrallData.NO_THRALL);
@@ -1268,10 +1264,10 @@ public abstract class KoLCharacter {
     EquipmentManager.removeAllEquipment();
     KoLCharacter.familiars.clear();
     KoLCharacter.familiars.add(FamiliarData.NO_FAMILIAR);
-    KoLCharacter.currentFamiliar = FamiliarData.NO_FAMILIAR;
-    KoLCharacter.effectiveFamiliar = FamiliarData.NO_FAMILIAR;
-    KoLCharacter.currentEnthroned = FamiliarData.NO_FAMILIAR;
-    KoLCharacter.currentBjorned = FamiliarData.NO_FAMILIAR;
+    state().currentFamiliar = FamiliarData.NO_FAMILIAR;
+    state().effectiveFamiliar = FamiliarData.NO_FAMILIAR;
+    state().currentEnthroned = FamiliarData.NO_FAMILIAR;
+    state().currentBjorned = FamiliarData.NO_FAMILIAR;
     state().isUsingStabBat = false;
     state().companion = null;
     state().currentPastaThrall = PastaThrallData.NO_THRALL;
@@ -4186,15 +4182,11 @@ public abstract class KoLCharacter {
    * @return familiar The current familiar
    */
   public static final FamiliarData getFamiliar() {
-    return KoLCharacter.currentFamiliar == null
-        ? FamiliarData.NO_FAMILIAR
-        : KoLCharacter.currentFamiliar;
+    return state().currentFamiliar == null ? FamiliarData.NO_FAMILIAR : state().currentFamiliar;
   }
 
   public static final FamiliarData getEffectiveFamiliar() {
-    return KoLCharacter.effectiveFamiliar == null
-        ? FamiliarData.NO_FAMILIAR
-        : KoLCharacter.effectiveFamiliar;
+    return state().effectiveFamiliar == null ? FamiliarData.NO_FAMILIAR : state().effectiveFamiliar;
   }
 
   public static final String getFamiliarImage() {
@@ -4205,7 +4197,7 @@ public abstract class KoLCharacter {
 
   public static final void setFamiliarImage() {
     KoLCharacter.setFamiliarImage(
-        FamiliarDatabase.getFamiliarImageLocation(KoLCharacter.currentFamiliar.getId()));
+        FamiliarDatabase.getFamiliarImageLocation(state().currentFamiliar.getId()));
   }
 
   public static final void setFamiliarImage(final String path) {
@@ -4230,15 +4222,11 @@ public abstract class KoLCharacter {
   }
 
   public static final FamiliarData getEnthroned() {
-    return KoLCharacter.currentEnthroned == null
-        ? FamiliarData.NO_FAMILIAR
-        : KoLCharacter.currentEnthroned;
+    return state().currentEnthroned == null ? FamiliarData.NO_FAMILIAR : state().currentEnthroned;
   }
 
   public static final FamiliarData getBjorned() {
-    return KoLCharacter.currentBjorned == null
-        ? FamiliarData.NO_FAMILIAR
-        : KoLCharacter.currentBjorned;
+    return state().currentBjorned == null ? FamiliarData.NO_FAMILIAR : state().currentBjorned;
   }
 
   public static final boolean isUsingStabBat() {
@@ -4485,9 +4473,7 @@ public abstract class KoLCharacter {
 
     // In Quantum Terrarium the player only has the familiar that is with them
     if (KoLCharacter.inQuantum()) {
-      return familiarFilter.test(KoLCharacter.currentFamiliar)
-          ? KoLCharacter.currentFamiliar
-          : null;
+      return familiarFilter.test(state().currentFamiliar) ? state().currentFamiliar : null;
     }
 
     return KoLCharacter.familiars.stream()
@@ -4574,7 +4560,7 @@ public abstract class KoLCharacter {
    * @param familiar The new current familiar
    */
   public static final void setFamiliar(final FamiliarData familiar) {
-    if (KoLCharacter.currentFamiliar.equals(familiar)) {
+    if (state().currentFamiliar.equals(familiar)) {
       return;
     }
 
@@ -4586,12 +4572,12 @@ public abstract class KoLCharacter {
       EquipmentManager.updateEquipmentList(Slot.FAMILIAR);
     }
 
-    if (KoLCharacter.currentFamiliar != FamiliarData.NO_FAMILIAR) {
-      KoLCharacter.currentFamiliar.deactivate();
+    if (state().currentFamiliar != FamiliarData.NO_FAMILIAR) {
+      state().currentFamiliar.deactivate();
     }
 
-    var previousFamiliar = KoLCharacter.currentFamiliar;
-    KoLCharacter.currentFamiliar = KoLCharacter.addFamiliar(familiar);
+    var previousFamiliar = state().currentFamiliar;
+    state().currentFamiliar = KoLCharacter.addFamiliar(familiar);
 
     if (previousFamiliar.getItem().equals(STILLSUIT)) {
       var stillsuitFamiliar =
@@ -4605,29 +4591,29 @@ public abstract class KoLCharacter {
       }
     }
 
-    if (KoLCharacter.currentFamiliar != FamiliarData.NO_FAMILIAR) {
-      KoLCharacter.currentFamiliar.activate();
+    if (state().currentFamiliar != FamiliarData.NO_FAMILIAR) {
+      state().currentFamiliar.activate();
     }
 
-    if (KoLCharacter.currentFamiliar.equals(KoLCharacter.currentEnthroned)) {
-      KoLCharacter.currentEnthroned = FamiliarData.NO_FAMILIAR;
+    if (state().currentFamiliar.equals(state().currentEnthroned)) {
+      state().currentEnthroned = FamiliarData.NO_FAMILIAR;
     }
 
-    if (KoLCharacter.currentFamiliar.equals(KoLCharacter.currentBjorned)) {
-      KoLCharacter.currentBjorned = FamiliarData.NO_FAMILIAR;
+    if (state().currentFamiliar.equals(state().currentBjorned)) {
+      state().currentBjorned = FamiliarData.NO_FAMILIAR;
     }
 
-    KoLCharacter.familiars.setSelectedItem(KoLCharacter.currentFamiliar);
-    EquipmentManager.setEquipment(Slot.FAMILIAR, KoLCharacter.currentFamiliar.getItem());
+    KoLCharacter.familiars.setSelectedItem(state().currentFamiliar);
+    EquipmentManager.setEquipment(Slot.FAMILIAR, state().currentFamiliar.getItem());
 
     state().isUsingStabBat =
-        KoLCharacter.currentFamiliar.getRace().equals("Stab Bat")
-            || KoLCharacter.currentFamiliar.getRace().equals("Scary Death Orb");
+        state().currentFamiliar.getRace().equals("Stab Bat")
+            || state().currentFamiliar.getRace().equals("Scary Death Orb");
 
     EquipmentManager.updateEquipmentList(Slot.FAMILIAR);
     GearChangePanel.updateFamiliars();
 
-    KoLCharacter.effectiveFamiliar = familiar;
+    state().effectiveFamiliar = familiar;
 
     // Set the default image for this familiar. A subsequent
     // charpane update may change it.
@@ -4638,17 +4624,17 @@ public abstract class KoLCharacter {
   }
 
   public static final void resetEffectiveFamiliar() {
-    KoLCharacter.setEffectiveFamiliar(KoLCharacter.currentFamiliar);
+    KoLCharacter.setEffectiveFamiliar(state().currentFamiliar);
   }
 
   public static final void setEffectiveFamiliar(final FamiliarData familiar) {
-    KoLCharacter.effectiveFamiliar = familiar;
+    state().effectiveFamiliar = familiar;
     KoLCharacter.recalculateAdjustments();
     KoLCharacter.updateStatus();
   }
 
   public static final void setEnthroned(final FamiliarData familiar) {
-    KoLCharacter.currentEnthroned =
+    state().currentEnthroned =
         familiar == null ? FamiliarData.NO_FAMILIAR : KoLCharacter.addFamiliar(familiar);
     KoLCharacter.recalculateAdjustments();
     KoLCharacter.updateStatus();
@@ -4656,7 +4642,7 @@ public abstract class KoLCharacter {
   }
 
   public static final void setBjorned(final FamiliarData familiar) {
-    KoLCharacter.currentBjorned =
+    state().currentBjorned =
         familiar == null ? FamiliarData.NO_FAMILIAR : KoLCharacter.addFamiliar(familiar);
     KoLCharacter.recalculateAdjustments();
     KoLCharacter.updateStatus();
@@ -4665,8 +4651,8 @@ public abstract class KoLCharacter {
 
   /** Accessor method to increment the weight of the current familiar by one. */
   public static final void incrementFamiliarWeight() {
-    if (KoLCharacter.currentFamiliar != null) {
-      KoLCharacter.currentFamiliar.setWeight(KoLCharacter.currentFamiliar.getWeight() + 1);
+    if (state().currentFamiliar != null) {
+      state().currentFamiliar.setWeight(state().currentFamiliar.getWeight() + 1);
     }
   }
 
@@ -4710,8 +4696,8 @@ public abstract class KoLCharacter {
       return;
     }
 
-    if (KoLCharacter.currentFamiliar == familiar) {
-      KoLCharacter.currentFamiliar = FamiliarData.NO_FAMILIAR;
+    if (state().currentFamiliar == familiar) {
+      state().currentFamiliar = FamiliarData.NO_FAMILIAR;
       EquipmentManager.setEquipment(Slot.FAMILIAR, EquipmentRequest.UNEQUIP);
     }
 
@@ -4745,7 +4731,7 @@ public abstract class KoLCharacter {
   public static List<FamiliarData> usableFamiliars() {
     if (!KoLCharacter.getPath().canUseFamiliars()) return List.of(FamiliarData.NO_FAMILIAR);
 
-    if (KoLCharacter.inQuantum()) return List.of(currentFamiliar);
+    if (KoLCharacter.inQuantum()) return List.of(state().currentFamiliar);
 
     return KoLCharacter.familiars.stream().filter(KoLCharacter::isUsable).toList();
   }
@@ -5013,9 +4999,9 @@ public abstract class KoLCharacter {
             KoLCharacter.getMindControlLevel(),
             EquipmentManager.allEquipment(),
             KoLConstants.activeEffects,
-            KoLCharacter.effectiveFamiliar,
-            KoLCharacter.currentEnthroned,
-            KoLCharacter.currentBjorned,
+            state().effectiveFamiliar,
+            state().currentEnthroned,
+            state().currentBjorned,
             null,
             Preferences.getString("_horsery"),
             Preferences.getString("boomBoxSong"),

@@ -50,9 +50,9 @@ public class Speculation {
       int effectId = EffectDatabase.getEffectId(name);
       this.effects.remove(EffectPool.get(effectId));
     }
-    this.familiar = KoLCharacter.currentFamiliar;
-    this.enthroned = KoLCharacter.currentEnthroned;
-    this.bjorned = KoLCharacter.currentBjorned;
+    this.familiar = KoLCharacter.getFamiliar();
+    this.enthroned = KoLCharacter.getEnthroned();
+    this.bjorned = KoLCharacter.getBjorned();
     this.custom = null;
     this.horsery = Preferences.getString("_horsery");
     this.boomBox = Preferences.getString("boomBoxSong");

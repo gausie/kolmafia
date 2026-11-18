@@ -23,7 +23,7 @@ public class MummeryCommand extends AbstractCommand {
       KoLmafia.updateDisplay("You need a mumming trunk first.");
       return;
     }
-    if (KoLCharacter.currentFamiliar == FamiliarData.NO_FAMILIAR) {
+    if (KoLCharacter.getFamiliar() == FamiliarData.NO_FAMILIAR) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "You need to have a familiar to put a costume on.");
       return;
     }

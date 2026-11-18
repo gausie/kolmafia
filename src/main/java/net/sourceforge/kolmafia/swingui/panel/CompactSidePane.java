@@ -533,7 +533,7 @@ public class CompactSidePane extends JPanel implements Runnable {
       c.gridwidth = 3;
 
       // Unless we have no familiar equipped, add "no familiar" at end of favorites
-      if (KoLCharacter.currentFamiliar != FamiliarData.NO_FAMILIAR) {
+      if (KoLCharacter.getFamiliar() != FamiliarData.NO_FAMILIAR) {
         c.gridy++;
         famPopup.add(new FamiliarMenuItem(FamiliarData.NO_FAMILIAR), c);
       }

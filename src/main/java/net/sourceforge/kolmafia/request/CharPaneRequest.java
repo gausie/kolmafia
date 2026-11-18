@@ -1500,11 +1500,11 @@ public class CharPaneRequest extends GenericRequest {
     var newRace = commaMatcher.find() ? commaMatcher.group(1) : "";
 
     if (!Preferences.getString("commaFamiliar").equals(newRace)) {
-      KoLCharacter.currentFamiliar.deactivate();
+      KoLCharacter.getFamiliar().deactivate();
       Preferences.setString("commaFamiliar", newRace);
-      KoLCharacter.currentFamiliar.activate();
+      KoLCharacter.getFamiliar().activate();
       // Some familiars can have different weight calculations.
-      KoLCharacter.currentFamiliar.setWeight();
+      KoLCharacter.getFamiliar().setWeight();
       KoLCharacter.recalculateAdjustments();
     }
   }

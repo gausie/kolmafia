@@ -30,7 +30,7 @@ public class MummeryRequest extends GenericRequest {
       KoLmafia.updateDisplay("You need a mumming trunk first.");
       return;
     }
-    if (KoLCharacter.currentFamiliar == FamiliarData.NO_FAMILIAR) {
+    if (KoLCharacter.getFamiliar() == FamiliarData.NO_FAMILIAR) {
       KoLmafia.updateDisplay(
           KoLConstants.MafiaState.ERROR, "You need to have a familiar to put a costume on.");
       return;
@@ -49,13 +49,13 @@ public class MummeryRequest extends GenericRequest {
       return;
     }
 
-    if (KoLCharacter.currentFamiliar == FamiliarData.NO_FAMILIAR) {
+    if (KoLCharacter.getFamiliar() == FamiliarData.NO_FAMILIAR) {
       // This probably can't happen, but just in case...
       return;
     }
 
     String mods = Preferences.getString("_mummeryMods");
-    String familiar = KoLCharacter.currentFamiliar.getRace();
+    String familiar = KoLCharacter.getFamiliar().getRace();
     if (mods.contains(familiar)) {
       // We are replacing the modifier for our current familiar
       String[] pieces = mods.split(",");
@@ -66,7 +66,7 @@ public class MummeryRequest extends GenericRequest {
         }
       }
     }
-    int familiarId = KoLCharacter.currentFamiliar.getId();
+    int familiarId = KoLCharacter.getFamiliar().getId();
     int mod1, mod2;
     switch (choice) {
       case 1 -> {

@@ -331,8 +331,8 @@ public class EquipmentManager {
 
     // Certain equipment slots require special update handling
     // in addition to the above code.
-    if (slot == Slot.FAMILIAR && KoLCharacter.currentFamiliar != null) {
-      KoLCharacter.currentFamiliar.setItem(item);
+    if (slot == Slot.FAMILIAR) {
+      KoLCharacter.getFamiliar().setItem(item);
     }
     EquipmentManager.checkFamiliar(slot);
     GearChangePanel.updateSlot(slot);
@@ -826,9 +826,7 @@ public class EquipmentManager {
    *     item exists
    */
   public static final AdventureResult getFamiliarItem() {
-    return KoLCharacter.currentFamiliar == null
-        ? EquipmentRequest.UNEQUIP
-        : KoLCharacter.currentFamiliar.getItem();
+    return KoLCharacter.getFamiliar().getItem();
   }
 
   public static final AdventureResult lockedFamiliarItem() {

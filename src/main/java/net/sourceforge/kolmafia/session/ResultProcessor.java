@@ -2053,12 +2053,12 @@ public class ResultProcessor {
         }
       }
       case ItemPool.GONG -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.LLAMA) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.LLAMA) {
           Preferences.increment("_gongDrops", 1);
         }
       }
       case ItemPool.SLIME_STACK -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.SLIMELING) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.SLIMELING) {
           int dropped = Preferences.increment("slimelingStacksDropped", 1);
           if (dropped > Preferences.getInteger("slimelingStacksDue")) {
             // in case it's out of sync, nod and smile
@@ -2067,22 +2067,22 @@ public class ResultProcessor {
         }
       }
       case ItemPool.ABSINTHE -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.PIXIE) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.PIXIE) {
           Preferences.increment("_absintheDrops", 1);
         }
       }
       case ItemPool.ASTRAL_MUSHROOM -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.BADGER) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.BADGER) {
           Preferences.increment("_astralDrops", 1);
         }
       }
       case ItemPool.AGUA_DE_VIDA -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.SANDWORM) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.SANDWORM) {
           Preferences.increment("_aguaDrops", 1);
         }
       }
       case ItemPool.DEVILISH_FOLIO -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.KLOOP) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.KLOOP) {
           Preferences.increment("_kloopDrops", 1);
         }
       }
@@ -2120,12 +2120,12 @@ public class ResultProcessor {
         Preferences.setString("glacierOfJerksBoss", "");
       }
       case ItemPool.GROOSE_GREASE -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.GROOSE) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.GROOSE) {
           Preferences.increment("_grooseDrops", 1);
         }
       }
       case ItemPool.GG_TOKEN -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.TRON) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.TRON) {
           Preferences.increment("_tokenDrops", 1);
         }
         // If this is the first token or ticket we've gotten
@@ -2146,25 +2146,24 @@ public class ResultProcessor {
         }
       }
       case ItemPool.TRANSPORTER_TRANSPONDER -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.ALIEN) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.ALIEN) {
           Preferences.increment("_transponderDrops", 1);
         }
       }
       case ItemPool.UNCONSCIOUS_COLLECTIVE_DREAM_JAR -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.UNCONSCIOUS_COLLECTIVE) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.UNCONSCIOUS_COLLECTIVE) {
           Preferences.increment("_dreamJarDrops", 1);
         }
       }
       case ItemPool.HOT_ASHES -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.GALLOPING_GRILL) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.GALLOPING_GRILL) {
           Preferences.increment("_hotAshesDrops", 1);
         }
       }
       case ItemPool.PSYCHOANALYTIC_JAR -> {
-        if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.ANGRY_JUNG_MAN) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.ANGRY_JUNG_MAN) {
           Preferences.increment("_jungDrops", 1);
           Preferences.setInteger("jungCharge", 0);
           KoLCharacter.usableFamiliar(FamiliarPool.ANGRY_JUNG_MAN).setCharges(0);
@@ -2172,32 +2171,31 @@ public class ResultProcessor {
       }
       case ItemPool.TALES_OF_SPELUNKING -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.ADVENTUROUS_SPELUNKER) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.ADVENTUROUS_SPELUNKER) {
           Preferences.increment("_spelunkingTalesDrops", 1);
         }
       }
       case ItemPool.POWDERED_GOLD -> {
-        if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.GOLDEN_MONKEY) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.GOLDEN_MONKEY) {
           Preferences.increment("_powderedGoldDrops", 1);
         }
       }
       case ItemPool.MINI_MARTINI -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.SWORD_AND_MARTINI_GUY) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.SWORD_AND_MARTINI_GUY) {
           Preferences.increment("_miniMartiniDrops", 1);
         }
       }
       case ItemPool.POWER_PILL -> {
         if (adventureResults
-            && (KoLCharacter.currentFamiliar.getId() == FamiliarPool.PUCK_MAN
-                || KoLCharacter.currentFamiliar.getId() == FamiliarPool.MS_PUCK_MAN)) {
+            && (KoLCharacter.getFamiliar().getId() == FamiliarPool.PUCK_MAN
+                || KoLCharacter.getFamiliar().getId() == FamiliarPool.MS_PUCK_MAN)) {
           Preferences.setInteger("powerPillProgress", 0);
           Preferences.increment("_powerPillDrops", 1);
         }
       }
       case ItemPool.MACHINE_SNOWGLOBE -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.MACHINE_ELF) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.MACHINE_ELF) {
           Preferences.increment("_snowglobeDrops", 1);
         }
       }
@@ -2209,7 +2207,7 @@ public class ResultProcessor {
           ItemPool.TURNOVER,
           ItemPool.DEAD_PIE,
           ItemPool.THROBBING_PIE -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.GRINDER) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.GRINDER) {
           Preferences.increment("_pieDrops", 1);
           Preferences.setInteger("_piePartsCount", -1);
           Preferences.setString("pieStuffing", "");
@@ -2237,7 +2235,7 @@ public class ResultProcessor {
           ItemPool.COSMIC_PASTE,
           ItemPool.HOBO_PASTE,
           ItemPool.CRIMBO_PASTE -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.BOOTS) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.BOOTS) {
           Preferences.increment("_pasteDrops", 1);
         }
       }
@@ -2253,7 +2251,7 @@ public class ResultProcessor {
           ItemPool.COTTON_CANDY_PLUG,
           ItemPool.COTTON_CANDY_PILLOW,
           ItemPool.COTTON_CANDY_BALE -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.CARNIE) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.CARNIE) {
           Preferences.increment("_carnieCandyDrops", 1);
         }
       }
@@ -2410,8 +2408,8 @@ public class ResultProcessor {
             Preferences.increment("_grimstoneMaskDrops");
             Preferences.setInteger("grimstoneCharge", 0);
             KoLCharacter.usableFamiliar(FamiliarPool.GRIMSTONE_GOLEM).setCharges(0);
-          } else if (KoLCharacter.currentBjorned.getId() == FamiliarPool.GRIMSTONE_GOLEM
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.GRIMSTONE_GOLEM) {
+          } else if (KoLCharacter.getBjorned().getId() == FamiliarPool.GRIMSTONE_GOLEM
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.GRIMSTONE_GOLEM) {
             Preferences.increment("_grimstoneMaskDropsCrown");
           }
         }
@@ -2421,8 +2419,8 @@ public class ResultProcessor {
           if (KoLCharacter.getFamiliar()
               .equals(KoLCharacter.usableFamiliar(FamiliarPool.GRIM_BROTHER))) {
             Preferences.increment("_grimFairyTaleDrops");
-          } else if (KoLCharacter.currentBjorned.getId() == FamiliarPool.GRIM_BROTHER
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.GRIM_BROTHER) {
+          } else if (KoLCharacter.getBjorned().getId() == FamiliarPool.GRIM_BROTHER
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.GRIM_BROTHER) {
             Preferences.increment("_grimFairyTaleDropsCrown");
           }
         }
@@ -2444,8 +2442,8 @@ public class ResultProcessor {
             // This will be updated to 0 in FightRequest later
             Preferences.setInteger("garbageFireProgress", -1);
             Preferences.increment("_garbageFireDrops", 1);
-          } else if (KoLCharacter.currentBjorned.getId() == FamiliarPool.GARBAGE_FIRE
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.GARBAGE_FIRE) {
+          } else if (KoLCharacter.getBjorned().getId() == FamiliarPool.GARBAGE_FIRE
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.GARBAGE_FIRE) {
             Preferences.increment("_garbageFireDropsCrown");
           }
         }
@@ -2459,8 +2457,8 @@ public class ResultProcessor {
         if (adventureResults) {
           // It could still drop from a space beast while this is true, but that would
           // be harder to check for
-          if (KoLCharacter.currentBjorned.getId() == FamiliarPool.TWITCHING_SPACE_CRITTER
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.TWITCHING_SPACE_CRITTER) {
+          if (KoLCharacter.getBjorned().getId() == FamiliarPool.TWITCHING_SPACE_CRITTER
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.TWITCHING_SPACE_CRITTER) {
             Preferences.increment("_spaceFurDropsCrown");
           }
         }
@@ -2474,8 +2472,8 @@ public class ResultProcessor {
         if (adventureResults) {
           // First three could still drop from a ghost miner while this is true, but that would
           // be harder to check for
-          if (KoLCharacter.currentBjorned.getId() == FamiliarPool.ADVENTUROUS_SPELUNKER
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.ADVENTUROUS_SPELUNKER) {
+          if (KoLCharacter.getBjorned().getId() == FamiliarPool.ADVENTUROUS_SPELUNKER
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.ADVENTUROUS_SPELUNKER) {
             Preferences.increment("_oreDropsCrown");
           }
         }
@@ -2487,8 +2485,8 @@ public class ResultProcessor {
           ItemPool.ABSTRACTION_CATEGORY,
           ItemPool.ABSTRACTION_PERCEPTION -> {
         if (adventureResults) {
-          if (KoLCharacter.currentBjorned.getId() == FamiliarPool.MACHINE_ELF
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.MACHINE_ELF) {
+          if (KoLCharacter.getBjorned().getId() == FamiliarPool.MACHINE_ELF
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.MACHINE_ELF) {
             Preferences.increment("_abstractionDropsCrown");
           }
         }
@@ -2611,7 +2609,7 @@ public class ResultProcessor {
         }
       }
       case ItemPool.FRIENDLY_TURKEY, ItemPool.AGITATED_TURKEY, ItemPool.AMBITIOUS_TURKEY -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.FIST_TURKEY) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.FIST_TURKEY) {
           Preferences.increment("_turkeyBooze");
         }
       }
@@ -2650,10 +2648,10 @@ public class ResultProcessor {
           QuestDatabase.setQuestProgress(Quest.ZIPPITY_DOO_DAH, QuestDatabase.STARTED);
       case ItemPool.YELLOW_PIXEL -> {
         if (adventureResults) {
-          if (KoLCharacter.currentBjorned.getId() == FamiliarPool.PUCK_MAN
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.PUCK_MAN
-              || KoLCharacter.currentBjorned.getId() == FamiliarPool.MS_PUCK_MAN
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.MS_PUCK_MAN) {
+          if (KoLCharacter.getBjorned().getId() == FamiliarPool.PUCK_MAN
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.PUCK_MAN
+              || KoLCharacter.getBjorned().getId() == FamiliarPool.MS_PUCK_MAN
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.MS_PUCK_MAN) {
             Preferences.increment("_yellowPixelDropsCrown");
           }
         }
@@ -2770,7 +2768,7 @@ public class ResultProcessor {
       case ItemPool.COWBOY_BOOTS -> EquipmentRequest.checkCowboyBoots();
       case ItemPool.INTRICATE_CLOCKWORK_EGG -> {
         if (adventureResults) {
-          if (KoLCharacter.currentFamiliar.getId() == FamiliarPool.MECHANICAL_SONGBIRD) {
+          if (KoLCharacter.getFamiliar().getId() == FamiliarPool.MECHANICAL_SONGBIRD) {
             // This will be updated to 0 in FightRequest later
             Preferences.setInteger("mechanicalSongbirdProgress", -1);
           }
@@ -2778,7 +2776,7 @@ public class ResultProcessor {
       }
       case ItemPool.ROBIN_EGG -> {
         if (adventureResults) {
-          if (KoLCharacter.currentFamiliar.getId() == FamiliarPool.ROCKIN_ROBIN) {
+          if (KoLCharacter.getFamiliar().getId() == FamiliarPool.ROCKIN_ROBIN) {
             // This will be updated to 0 in FightRequest later
             Preferences.setInteger("rockinRobinProgress", -1);
             Preferences.increment("_robinEggDrops", 1);
@@ -2787,19 +2785,19 @@ public class ResultProcessor {
       }
       case ItemPool.WAX_GLOB -> {
         if (adventureResults) {
-          if (KoLCharacter.currentFamiliar.getId() == FamiliarPool.CANDLE) {
+          if (KoLCharacter.getFamiliar().getId() == FamiliarPool.CANDLE) {
             // This will be updated to 0 in FightRequest later
             Preferences.setInteger("optimisticCandleProgress", -1);
             Preferences.increment("_waxGlobDrops", 1);
-          } else if (KoLCharacter.currentBjorned.getId() == FamiliarPool.CANDLE
-              || KoLCharacter.currentEnthroned.getId() == FamiliarPool.CANDLE) {
+          } else if (KoLCharacter.getBjorned().getId() == FamiliarPool.CANDLE
+              || KoLCharacter.getEnthroned().getId() == FamiliarPool.CANDLE) {
             Preferences.increment("_optimisticCandleDropsCrown");
           }
         }
       }
       case ItemPool.X -> {
         if (adventureResults) {
-          if (KoLCharacter.currentFamiliar.getId() == FamiliarPool.XO_SKELETON) {
+          if (KoLCharacter.getFamiliar().getId() == FamiliarPool.XO_SKELETON) {
             // This will be updated to 0 in FightRequest later
             Preferences.setInteger("xoSkeleltonXProgress", -1);
             Preferences.setInteger("xoSkeleltonOProgress", 3);
@@ -2808,7 +2806,7 @@ public class ResultProcessor {
       }
       case ItemPool.O -> {
         if (adventureResults) {
-          if (KoLCharacter.currentFamiliar.getId() == FamiliarPool.XO_SKELETON) {
+          if (KoLCharacter.getFamiliar().getId() == FamiliarPool.XO_SKELETON) {
             // This will be updated to 0 in FightRequest later
             Preferences.setInteger("xoSkeleltonOProgress", -1);
             Preferences.setInteger("xoSkeleltonXProgress", 4);
@@ -2844,7 +2842,7 @@ public class ResultProcessor {
           ItemPool.SLEAZE_JELLY,
           ItemPool.STENCH_JELLY -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.SPACE_JELLYFISH) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.SPACE_JELLYFISH) {
           Preferences.increment("_spaceJellyfishDrops");
         }
       }
@@ -2941,7 +2939,7 @@ public class ResultProcessor {
       }
       case ItemPool.GRUBBY_WOOL -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.HOBO_IN_SHEEPS_CLOTHING) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.HOBO_IN_SHEEPS_CLOTHING) {
           Preferences.increment("_grubbyWoolDrops", 1);
         }
       }
@@ -2954,24 +2952,24 @@ public class ResultProcessor {
           QuestDatabase.setQuestProgress(Quest.RUFUS, "step1");
       case ItemPool.LED_CANDLE -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.JILL_OF_ALL_TRADES) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.JILL_OF_ALL_TRADES) {
           Preferences.setBoolean("ledCandleDropped", true);
         }
       }
       case ItemPool.MAP_TO_A_CANDY_RICH_BLOCK -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.JILL_OF_ALL_TRADES) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.JILL_OF_ALL_TRADES) {
           Preferences.increment("_mapToACandyRichBlockDrops", 1);
         }
       }
       case ItemPool.MINI_KIWI -> {
-        if (adventureResults && KoLCharacter.currentFamiliar.getId() == FamiliarPool.MINI_KIWI) {
+        if (adventureResults && KoLCharacter.getFamiliar().getId() == FamiliarPool.MINI_KIWI) {
           Preferences.increment("_miniKiwiDrops", 1);
         }
       }
       case ItemPool.KNUCKLEBONE -> {
         if (adventureResults
-            && KoLCharacter.currentFamiliar.getId() == FamiliarPool.SKELETON_OF_CRIMBO_PAST) {
+            && KoLCharacter.getFamiliar().getId() == FamiliarPool.SKELETON_OF_CRIMBO_PAST) {
           Preferences.increment("_knuckleboneDrops", 1, 100);
         }
       }

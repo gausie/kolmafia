@@ -570,7 +570,7 @@ public class FamiliarDataTest {
               withProperty("commaFamiliar", "Mosquito"), withFamiliar(FamiliarPool.CHAMELEON));
 
       try (cleanups) {
-        assertThat(KoLCharacter.currentFamiliar.getEffectiveId(), is(FamiliarPool.MOSQUITO));
+        assertThat(KoLCharacter.getFamiliar().getEffectiveId(), is(FamiliarPool.MOSQUITO));
       }
     }
 
@@ -581,7 +581,7 @@ public class FamiliarDataTest {
               withProperty("commaFamiliar", "Mosquito"), withFamiliar(FamiliarPool.CHAMELEON));
 
       try (cleanups) {
-        assertThat(KoLCharacter.currentFamiliar.getEffectiveRace(), is("Mosquito"));
+        assertThat(KoLCharacter.getFamiliar().getEffectiveRace(), is("Mosquito"));
       }
     }
 
@@ -591,7 +591,7 @@ public class FamiliarDataTest {
           new Cleanups(withProperty("commaFamiliar", ""), withFamiliar(FamiliarPool.CHAMELEON));
 
       try (cleanups) {
-        assertThat(KoLCharacter.currentFamiliar.getEffectiveId(), is(FamiliarPool.CHAMELEON));
+        assertThat(KoLCharacter.getFamiliar().getEffectiveId(), is(FamiliarPool.CHAMELEON));
       }
     }
 
@@ -601,7 +601,7 @@ public class FamiliarDataTest {
           new Cleanups(withProperty("commaFamiliar", ""), withFamiliar(FamiliarPool.CHAMELEON));
 
       try (cleanups) {
-        assertThat(KoLCharacter.currentFamiliar.getEffectiveRace(), is("Comma Chameleon"));
+        assertThat(KoLCharacter.getFamiliar().getEffectiveRace(), is("Comma Chameleon"));
       }
     }
 
@@ -614,7 +614,7 @@ public class FamiliarDataTest {
               withFamiliar(FamiliarPool.CHAMELEON));
 
       try (cleanups) {
-        assertThat(KoLCharacter.currentFamiliar.getWeight(), is(34));
+        assertThat(KoLCharacter.getFamiliar().getWeight(), is(34));
       }
     }
 
@@ -626,7 +626,7 @@ public class FamiliarDataTest {
               withFamiliar(FamiliarPool.CHAMELEON));
 
       try (cleanups) {
-        assertThat(KoLCharacter.currentFamiliar.isUndead(), is(false));
+        assertThat(KoLCharacter.getFamiliar().isUndead(), is(false));
       }
     }
 
@@ -637,7 +637,7 @@ public class FamiliarDataTest {
               withProperty("commaFamiliar", "Urchin Urchin"), withFamiliar(FamiliarPool.CHAMELEON));
 
       try (cleanups) {
-        assertThat(KoLCharacter.currentFamiliar.waterBreathing(), is(true));
+        assertThat(KoLCharacter.getFamiliar().waterBreathing(), is(true));
       }
     }
   }
