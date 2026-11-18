@@ -43,7 +43,6 @@ public class CharacterState {
   public final StorageRequest.State storageRequest = new StorageRequest.State();
   public final VolcanoMazeManager.State volcanoMazeManager = new VolcanoMazeManager.State();
   public final WumpusManager.State wumpusManager = new WumpusManager.State();
-  public final VYKEACompanionData.State vykeaCompanionData = new VYKEACompanionData.State();
   public final RelayRequest.State relayRequest = new RelayRequest.State();
   public final ResultProcessor.State resultProcessor = new ResultProcessor.State();
   public final EquipmentManager.State equipmentManager = new EquipmentManager.State();

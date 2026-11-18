@@ -642,7 +642,6 @@ public abstract class KoLmafia {
     Preferences.setInteger("catBurglarBankHeists", bankHeists + totalHeists - heistsComplete);
 
     Preferences.resetDailies();
-    VYKEACompanionData.initialize(false);
     ConsequenceManager.updateOneDesc();
 
     // Remove spent banishes

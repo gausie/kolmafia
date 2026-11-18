@@ -1079,14 +1079,10 @@ public class Player {
    * @return Reset to previous companion or no companion
    */
   public static Cleanups withVykea(VYKEACompanionType companionTypeId, int level) {
-    var propertyCleanups =
-        new Cleanups(
-            withProperty("_VYKEACompanionName", "DÕZEQÍRHRU"),
-            withProperty("_VYKEACompanionLevel", level),
-            withProperty("_VYKEACompanionType", VYKEACompanionData.typeToString(companionTypeId)));
-    VYKEACompanionData.settingsToVYKEACompanion();
     return new Cleanups(
-        propertyCleanups, new Cleanups(VYKEACompanionData::settingsToVYKEACompanion));
+        withProperty("_VYKEACompanionName", "DÕZEQÍRHRU"),
+        withProperty("_VYKEACompanionLevel", level),
+        withProperty("_VYKEACompanionType", VYKEACompanionData.typeToString(companionTypeId)));
   }
 
   /**

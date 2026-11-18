@@ -364,7 +364,6 @@ public abstract class KoLCharacter {
     EquipmentManager.resetCustomOutfits();
     GearChangePanel.clearFamiliarList();
     InventoryManager.resetInventory();
-    VYKEACompanionData.initialize(true);
 
     CoinmasterRegistry.reset();
     ConcoctionDatabase.resetQueue();

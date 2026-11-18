@@ -162,35 +162,24 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
 
   public static final VYKEACompanionData NO_COMPANION = new VYKEACompanionData();
 
-  public static class State {
-    private VYKEACompanionData currentCompanion = VYKEACompanionData.NO_COMPANION;
-  }
-
-  private static State state() {
-    return KoLmafia.characterState().vykeaCompanionData;
-  }
-
-  public static void initialize(final boolean loadSettings) {
-    state().currentCompanion = VYKEACompanionData.NO_COMPANION;
-    if (loadSettings) {
-      VYKEACompanionData.settingsToVYKEACompanion();
-    }
-  }
-
-  private static void setVYKEACompanion(
-      final VYKEACompanionData companion, final boolean setSettings) {
-    state().currentCompanion = companion;
-
-    if (setSettings) {
-      Preferences.setString("_VYKEACompanionName", companion.name);
-      Preferences.setInteger("_VYKEACompanionLevel", companion.level);
-      Preferences.setString("_VYKEACompanionType", companion.typeToString());
-      Preferences.setString("_VYKEACompanionRune", companion.runeToString());
-    }
+  private static void setVYKEACompanion(final VYKEACompanionData companion) {
+    Preferences.setString("_VYKEACompanionName", companion.name);
+    Preferences.setInteger("_VYKEACompanionLevel", companion.level);
+    Preferences.setString("_VYKEACompanionType", companion.typeToString());
+    Preferences.setString("_VYKEACompanionRune", companion.runeToString());
   }
 
   public static VYKEACompanionData currentCompanion() {
-    return state().currentCompanion;
+    String name = Preferences.getString("_VYKEACompanionName");
+    int level = Preferences.getInteger("_VYKEACompanionLevel");
+    VYKEACompanionType type =
+        VYKEACompanionData.stringToType(Preferences.getString("_VYKEACompanionType"));
+    AdventureResult rune =
+        VYKEACompanionData.stringToRune(Preferences.getString("_VYKEACompanionRune"));
+
+    return type == VYKEACompanionType.NONE
+        ? NO_COMPANION
+        : new VYKEACompanionData(type, level, rune, name);
   }
 
   public VYKEACompanionData() {
@@ -341,7 +330,7 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
   public static void parseCharpaneCompanion(final String string) {
     // Once you have created a companion today, you can't change it.
     // Don't waste time parsing it.
-    if (state().currentCompanion != VYKEACompanionData.NO_COMPANION) {
+    if (VYKEACompanionData.currentCompanion() != VYKEACompanionData.NO_COMPANION) {
       return;
     }
 
@@ -356,23 +345,8 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
           VYKEACompanionData.stringToRune(Preferences.getString("_VYKEACompanionRune"));
 
       VYKEACompanionData companion = new VYKEACompanionData(type, level, rune, name);
-      VYKEACompanionData.setVYKEACompanion(companion, true);
+      VYKEACompanionData.setVYKEACompanion(companion);
     }
-  }
-
-  public static void settingsToVYKEACompanion() {
-    String name = Preferences.getString("_VYKEACompanionName");
-    int level = Preferences.getInteger("_VYKEACompanionLevel");
-    VYKEACompanionType type =
-        VYKEACompanionData.stringToType(Preferences.getString("_VYKEACompanionType"));
-    AdventureResult rune =
-        VYKEACompanionData.stringToRune(Preferences.getString("_VYKEACompanionRune"));
-
-    VYKEACompanionData companion =
-        type == VYKEACompanionType.NONE
-            ? NO_COMPANION
-            : new VYKEACompanionData(type, level, rune, name);
-    VYKEACompanionData.setVYKEACompanion(companion, false);
   }
 
   @Override
@@ -564,19 +538,10 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
 
       String name = matcher.group(2);
       String typeString = matcher.group(1);
-      VYKEACompanionType type = VYKEACompanionData.stringToType(typeString);
 
       // Set them into preferences
       Preferences.setString("_VYKEACompanionName", name);
       Preferences.setString("_VYKEACompanionType", typeString);
-
-      int level = Preferences.getInteger("_VYKEACompanionLevel");
-      AdventureResult rune =
-          VYKEACompanionData.stringToRune(Preferences.getString("_VYKEACompanionRune"));
-
-      // Create the companion
-      VYKEACompanionData companion = new VYKEACompanionData(type, level, rune, name);
-      VYKEACompanionData.setVYKEACompanion(companion, false);
 
       // Adjust modifiers
       KoLCharacter.recalculateAdjustments();
