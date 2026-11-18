@@ -148,12 +148,12 @@ public class StorageRequestTest {
   }
 
   @Test
-  void itShouldLoadPropertyInRonin() {
+  void itShouldReadPropertyInRonin() {
     roninStoragePropertySetup();
-    assertTrue(StorageRequest.getRoninStoragePulls().isEmpty());
+    assertFalse(StorageRequest.itemPulledInRonin(57));
     Preferences.setString("_roninStoragePulls", "57,60");
-    StorageRequest.loadRoninStoragePulls();
-    assertEquals(2, StorageRequest.getRoninStoragePulls().size());
+    assertTrue(StorageRequest.itemPulledInRonin(57));
+    assertTrue(StorageRequest.itemPulledInRonin(60));
     Preferences.setString("_roninStoragePulls", "");
   }
 
@@ -208,30 +208,11 @@ public class StorageRequestTest {
   }
 
   @Test
-  public void itShouldSaveRoninStoragePulls() {
-    roninStoragePropertySetup();
-    String property = Preferences.getString("_roninStoragePulls");
-    assertTrue(property.isEmpty());
-    assertTrue(StorageRequest.getRoninStoragePulls().isEmpty());
-    StorageRequest.getRoninStoragePulls().add(ItemPool.FIVE_ALARM_SAUCEPAN);
-    StorageRequest.getRoninStoragePulls().add(ItemPool.MACE_OF_THE_TORTOISE);
-    StorageRequest.saveRoninStoragePulls();
-    property = Preferences.getString("_roninStoragePulls");
-    assertFalse(property.isEmpty());
-    assertTrue(property.contains(Integer.toString(ItemPool.FIVE_ALARM_SAUCEPAN)));
-    assertTrue(property.contains(Integer.toString(ItemPool.MACE_OF_THE_TORTOISE)));
-    Preferences.setString("_roninStoragePulls", "");
-  }
-
-  @Test
   public void itShouldKeepPulledItemsInInsertionOrder() {
     roninStoragePropertySetup();
     try (var cleanup = withProperty("_roninStoragePulls")) {
       StorageRequest.addPulledItem(ItemPool.MACE_OF_THE_TORTOISE);
       StorageRequest.addPulledItem(ItemPool.FIVE_ALARM_SAUCEPAN);
-      assertEquals(
-          List.of(ItemPool.MACE_OF_THE_TORTOISE, ItemPool.FIVE_ALARM_SAUCEPAN),
-          List.copyOf(StorageRequest.getRoninStoragePulls()));
       assertEquals(
           ItemPool.MACE_OF_THE_TORTOISE + "," + ItemPool.FIVE_ALARM_SAUCEPAN,
           Preferences.getString("_roninStoragePulls"));
@@ -1010,12 +991,10 @@ public class StorageRequestTest {
 
     // Clear out the set of Ronin Pulls
     Preferences.setString("_roninStoragePulls", "");
-    StorageRequest.loadRoninStoragePulls();
 
     // Parse response and move items into inventory
     ConcoctionDatabase.setPullsRemaining(17);
     StorageRequest.transferItems(urlString, responseText, false);
-    Preferences.setString("_roninStoragePulls", "");
 
     // Test that each item is now in inventory and not in storage, and is
     // marked as pulled in ronin
@@ -1024,6 +1003,7 @@ public class StorageRequestTest {
       assertEquals(1, ar.getCount(KoLConstants.inventory));
       assertEquals(0, ar.getCount(KoLConstants.storage));
     }
+    Preferences.setString("_roninStoragePulls", "");
 
     // Test that pulls remaining has been decremented
     assertEquals(13, ConcoctionDatabase.getPullsRemaining());
@@ -1042,12 +1022,10 @@ public class StorageRequestTest {
 
     // Clear out the set of Ronin Pulls
     Preferences.setString("_roninStoragePulls", "");
-    StorageRequest.loadRoninStoragePulls();
 
     // Parse response and move items into inventory
     ConcoctionDatabase.setPullsRemaining(17);
     StorageRequest.transferItems(urlString, responseText, true);
-    Preferences.setString("_roninStoragePulls", "");
 
     // Test that each item is now in inventory and not in storage, and is
     // marked as pulled in ronin
@@ -1056,6 +1034,7 @@ public class StorageRequestTest {
       assertEquals(1, ar.getCount(KoLConstants.inventory));
       assertEquals(0, ar.getCount(KoLConstants.storage));
     }
+    Preferences.setString("_roninStoragePulls", "");
 
     // Test that pulls remaining has been decremented
     assertEquals(13, ConcoctionDatabase.getPullsRemaining());

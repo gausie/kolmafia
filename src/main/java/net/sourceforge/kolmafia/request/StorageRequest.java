@@ -37,33 +37,11 @@ public class StorageRequest extends TransferItemRequest {
   private StorageRequestType moveType;
   private boolean bulkTransfer;
 
-  public static class State {
-    private final Set<Integer> roninStoragePulls = new LinkedHashSet<>();
-  }
-
-  private static State state() {
-    return KoLmafia.characterState().storageRequest;
-  }
-
   // Public interface
-  public static Set<Integer> getRoninStoragePulls() {
-    return state().roninStoragePulls;
-  }
-
-  public static void loadRoninStoragePulls() {
-    if (KoLCharacter.inRonin()) {
-      Set<Integer> set = state().roninStoragePulls;
-      String value = Preferences.getString("_roninStoragePulls");
-      pullsStringToSet(value, set);
-    }
-  }
-
-  public static void saveRoninStoragePulls() {
-    if (KoLCharacter.inRonin()) {
-      Set<Integer> set = state().roninStoragePulls;
-      String value = pullsSetToString(set);
-      Preferences.setString("_roninStoragePulls", value);
-    }
+  private static Set<Integer> roninStoragePulls() {
+    Set<Integer> set = new LinkedHashSet<>();
+    pullsStringToSet(Preferences.getString("_roninStoragePulls"), set);
+    return set;
   }
 
   public static void addPulledItem(AdventureResult item) {
@@ -72,9 +50,9 @@ public class StorageRequest extends TransferItemRequest {
 
   public static void addPulledItem(int itemId) {
     if (KoLCharacter.inRonin()) {
-      Set<Integer> set = state().roninStoragePulls;
+      Set<Integer> set = roninStoragePulls();
       addPulledItem(set, itemId);
-      saveRoninStoragePulls();
+      Preferences.setString("_roninStoragePulls", pullsSetToString(set));
     }
   }
 
@@ -83,7 +61,7 @@ public class StorageRequest extends TransferItemRequest {
   }
 
   public static boolean itemPulledInRonin(int itemId) {
-    return KoLCharacter.inRonin() && itemPulledInRonin(state().roninStoragePulls, itemId);
+    return KoLCharacter.inRonin() && itemPulledInRonin(roninStoragePulls(), itemId);
   }
 
   // Testable underbelly

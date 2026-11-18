@@ -4,7 +4,6 @@ import net.sourceforge.kolmafia.persistence.SkillDatabase;
 import net.sourceforge.kolmafia.request.DwarfFactoryRequest;
 import net.sourceforge.kolmafia.request.NPCPurchaseRequest;
 import net.sourceforge.kolmafia.request.RelayRequest;
-import net.sourceforge.kolmafia.request.StorageRequest;
 import net.sourceforge.kolmafia.request.UntinkerRequest;
 import net.sourceforge.kolmafia.session.CrystalBallManager;
 import net.sourceforge.kolmafia.session.EquipmentManager;
@@ -40,7 +39,6 @@ public class CharacterState {
   public final DwarfFactoryRequest.State dwarfFactoryRequest = new DwarfFactoryRequest.State();
   public final SkillDatabase.State skillDatabase = new SkillDatabase.State();
   public final SpecialOutfit.State specialOutfit = new SpecialOutfit.State();
-  public final StorageRequest.State storageRequest = new StorageRequest.State();
   public final VolcanoMazeManager.State volcanoMazeManager = new VolcanoMazeManager.State();
   public final WumpusManager.State wumpusManager = new WumpusManager.State();
   public final RelayRequest.State relayRequest = new RelayRequest.State();
