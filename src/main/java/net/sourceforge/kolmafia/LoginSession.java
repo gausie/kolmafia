@@ -1,9 +1,11 @@
 package net.sourceforge.kolmafia;
 
+import java.io.PrintStream;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.sourceforge.kolmafia.request.GenericRequest.ServerCookie;
 import net.sourceforge.kolmafia.request.GenericRequest.TopMenuStyle;
+import net.sourceforge.kolmafia.utilities.NullStream;
 
 public class LoginSession {
   public static class Connection {
@@ -44,6 +46,7 @@ public class LoginSession {
   private volatile CharacterState character = new CharacterState();
   private TopMenuStyle topMenuStyle = TopMenuStyle.UNKNOWN;
   private boolean ascending = false;
+  private volatile PrintStream sessionLog = NullStream.INSTANCE;
 
   public LoginSession(final String playerName, final Connection connection) {
     this.playerName = playerName;
@@ -92,5 +95,13 @@ public class LoginSession {
 
   public void setAscending(final boolean ascending) {
     this.ascending = ascending;
+  }
+
+  public PrintStream getSessionLog() {
+    return this.sessionLog;
+  }
+
+  public void setSessionLog(final PrintStream sessionLog) {
+    this.sessionLog = sessionLog;
   }
 }

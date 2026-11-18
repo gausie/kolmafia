@@ -59,7 +59,6 @@ public class RequestLogger extends NullStream {
   private static final Deque<PrintStream> replacedOutputStreams = new ArrayDeque<>();
   private static PrintStream mirrorStream = NullStream.INSTANCE;
 
-  private static PrintStream sessionStream = NullStream.INSTANCE;
   private static PrintStream debugStream = NullStream.INSTANCE;
   private static PrintStream traceStream = NullStream.INSTANCE;
 
@@ -285,32 +284,33 @@ public class RequestLogger extends NullStream {
   }
 
   public static void setSessionStream(PrintStream stream) {
-    RequestLogger.sessionStream = stream;
+    KoLmafia.loginSession().setSessionLog(stream);
   }
 
   public static PrintStream getSessionStream() {
-    return RequestLogger.sessionStream;
+    return KoLmafia.loginSession().getSessionLog();
   }
 
   public static void openSessionLog() {
-    RequestLogger.sessionStream =
+    var session = KoLmafia.loginSession();
+    session.setSessionLog(
         RequestLogger.openStream(
             KoLConstants.SESSIONS_DIRECTORY
-                + StringUtilities.globalStringReplace(KoLCharacter.getPlayerName(), " ", "_")
+                + StringUtilities.globalStringReplace(session.getPlayerName(), " ", "_")
                 + "_"
                 + KoLConstants.DAILY_FORMAT.format(new Date())
                 + ".txt",
-            RequestLogger.sessionStream,
-            false);
+            session.getSessionLog(),
+            false));
   }
 
   public static void closeSessionLog() {
-    RequestLogger.closeStream(RequestLogger.sessionStream);
-    RequestLogger.sessionStream = NullStream.INSTANCE;
+    RequestLogger.closeStream(KoLmafia.loginSession().getSessionLog());
+    KoLmafia.loginSession().setSessionLog(NullStream.INSTANCE);
   }
 
   public static void updateSessionLog() {
-    RequestLogger.sessionStream.println();
+    KoLmafia.loginSession().getSessionLog().println();
   }
 
   public static void updateSessionLog(final String line) {
@@ -318,7 +318,7 @@ public class RequestLogger extends NullStream {
       StaticEntity.printStackTrace("Backtrace triggered by session log message");
     }
 
-    RequestLogger.sessionStream.println(line);
+    KoLmafia.loginSession().getSessionLog().println(line);
   }
 
   public static boolean isDebugging() {
