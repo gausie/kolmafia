@@ -25,8 +25,14 @@ public class SpecialOutfit implements Comparable<SpecialOutfit> {
   private static final Pattern OPTION_PATTERN =
       Pattern.compile("<option value=['\"]?(.*?)['\"]?>(.*?)</option>");
 
-  private static final Stack<Checkpoint> explicitPoints = new Stack<>();
-  private static final Set<Checkpoint> allCheckpoints = new HashSet<>();
+  public static class State {
+    private final Stack<Checkpoint> explicitPoints = new Stack<>();
+    private final Set<Checkpoint> allCheckpoints = new HashSet<>();
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().specialOutfit;
+  }
 
   private int outfitId;
   private final String outfitName;
@@ -351,7 +357,7 @@ public class SpecialOutfit implements Comparable<SpecialOutfit> {
    */
   public static final void createExplicitCheckpoint() {
     synchronized (SpecialOutfit.class) {
-      SpecialOutfit.explicitPoints.push(new Checkpoint());
+      SpecialOutfit.state().explicitPoints.push(new Checkpoint());
     }
   }
 
@@ -361,11 +367,11 @@ public class SpecialOutfit implements Comparable<SpecialOutfit> {
    */
   public static final void restoreExplicitCheckpoint() {
     synchronized (SpecialOutfit.class) {
-      if (SpecialOutfit.explicitPoints.isEmpty()) {
+      if (SpecialOutfit.state().explicitPoints.isEmpty()) {
         return;
       }
 
-      SpecialOutfit.explicitPoints.pop().close();
+      SpecialOutfit.state().explicitPoints.pop().close();
     }
   }
 
@@ -415,7 +421,7 @@ public class SpecialOutfit implements Comparable<SpecialOutfit> {
    */
   public static void replaceEquipment(AdventureResult item, AdventureResult replaceWith) {
     synchronized (SpecialOutfit.class) {
-      for (Checkpoint checkpoint : SpecialOutfit.allCheckpoints) {
+      for (Checkpoint checkpoint : SpecialOutfit.state().allCheckpoints) {
         for (var entry : checkpoint.entries()) {
           if (item.equals(entry.getValue())) {
             checkpoint.set(entry.getKey(), replaceWith);
@@ -427,7 +433,7 @@ public class SpecialOutfit implements Comparable<SpecialOutfit> {
 
   public static void replaceEquipmentInSlot(AdventureResult item, Slot slot) {
     synchronized (SpecialOutfit.class) {
-      for (Checkpoint checkpoint : SpecialOutfit.allCheckpoints) {
+      for (Checkpoint checkpoint : SpecialOutfit.state().allCheckpoints) {
         if (SlotSet.SLOTS.contains(slot)) {
           checkpoint.set(slot, item);
         }
@@ -441,8 +447,8 @@ public class SpecialOutfit implements Comparable<SpecialOutfit> {
    */
   public static final void forgetCheckpoints() {
     synchronized (SpecialOutfit.class) {
-      SpecialOutfit.allCheckpoints.clear();
-      SpecialOutfit.explicitPoints.clear();
+      SpecialOutfit.state().allCheckpoints.clear();
+      SpecialOutfit.state().explicitPoints.clear();
     }
   }
 
@@ -466,7 +472,7 @@ public class SpecialOutfit implements Comparable<SpecialOutfit> {
         RequestLogger.updateSessionLog(message);
       }
       synchronized (SpecialOutfit.class) {
-        SpecialOutfit.allCheckpoints.add(this);
+        SpecialOutfit.state().allCheckpoints.add(this);
       }
     }
 
@@ -542,14 +548,14 @@ public class SpecialOutfit implements Comparable<SpecialOutfit> {
       }
 
       synchronized (SpecialOutfit.class) {
-        SpecialOutfit.allCheckpoints.remove(this);
+        SpecialOutfit.state().allCheckpoints.remove(this);
       }
     }
 
     public boolean known() {
       // For use with "try with resource", once we upgrade to a better Java version
       synchronized (SpecialOutfit.class) {
-        return SpecialOutfit.allCheckpoints.contains(this);
+        return SpecialOutfit.state().allCheckpoints.contains(this);
       }
     }
 

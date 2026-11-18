@@ -10,4 +10,5 @@ public class CharacterState {
   public final CrystalBallManager.State crystalBallManager = new CrystalBallManager.State();
   public final DwarfFactoryRequest.State dwarfFactoryRequest = new DwarfFactoryRequest.State();
   public final SkillDatabase.State skillDatabase = new SkillDatabase.State();
+  public final SpecialOutfit.State specialOutfit = new SpecialOutfit.State();
 }
