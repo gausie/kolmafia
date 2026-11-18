@@ -3,6 +3,7 @@ package net.sourceforge.kolmafia;
 import java.io.PrintStream;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import net.sourceforge.kolmafia.preferences.UserPreferences;
 import net.sourceforge.kolmafia.request.GenericRequest.ServerCookie;
 import net.sourceforge.kolmafia.request.GenericRequest.TopMenuStyle;
 import net.sourceforge.kolmafia.utilities.NullStream;
@@ -40,10 +41,21 @@ public class LoginSession {
     }
   }
 
+  private static volatile LoginSession current = new LoginSession("", new Connection());
+
+  public static LoginSession current() {
+    return current;
+  }
+
+  public static void start(final String playerName, final Connection connection) {
+    current = new LoginSession(playerName, connection);
+  }
+
   private final String playerName;
   private int playerId = 0;
   private volatile Connection connection;
-  private volatile CharacterState character = new CharacterState();
+  private final UserPreferences preferences = new UserPreferences();
+  private volatile CharacterState character = null;
   private TopMenuStyle topMenuStyle = TopMenuStyle.UNKNOWN;
   private boolean ascending = false;
   private volatile PrintStream sessionLog = NullStream.INSTANCE;
@@ -73,11 +85,24 @@ public class LoginSession {
     this.connection = connection;
   }
 
-  public CharacterState character() {
-    return this.character;
+  public UserPreferences preferences() {
+    return this.preferences;
   }
 
-  public void resetCharacter() {
+  public CharacterState character() {
+    var character = this.character;
+    if (character != null) {
+      return character;
+    }
+    synchronized (this) {
+      if (this.character == null) {
+        this.character = new CharacterState();
+      }
+      return this.character;
+    }
+  }
+
+  public synchronized void resetCharacter() {
     this.character = new CharacterState();
   }
 

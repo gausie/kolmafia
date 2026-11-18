@@ -20,6 +20,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
+import net.sourceforge.kolmafia.LoginSession;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.combat.CombatActionManager;
 import net.sourceforge.kolmafia.listener.PreferenceListenerRegistry;
@@ -49,10 +50,6 @@ public class Preferences {
   private static PreferencesFile globalFile;
 
   private static final HashMap<String, String> userNames = new HashMap<>();
-  private static final Map<String, Object> userValues = new ConcurrentHashMap<>();
-  private static final SortedMap<String, byte[]> userEncodedValues =
-      Collections.synchronizedSortedMap(new TreeMap<>());
-  static PreferencesFile userFile; // Exposed for tests
 
   private static final Set<String> defaultsSet = new HashSet<>();
   private static final Set<String> perUserGlobalSet = new HashSet<>();
@@ -83,6 +80,15 @@ public class Preferences {
   }
 
   private Preferences() {}
+
+  private static UserPreferences user() {
+    return LoginSession.current().preferences();
+  }
+
+  // Exposed for tests
+  static PreferencesFile userFile() {
+    return Preferences.user().file;
+  }
 
   private static void initializeMaps() {
     // There are three specific per-user settings that appear in
@@ -157,27 +163,23 @@ public class Preferences {
   /** Resets all settings so that the given user is represented whenever settings are modified. */
   public static void reset(String username) {
     boolean loggingOut = username == null || username.isEmpty();
+    var user = Preferences.user();
     synchronized (prefsLock) {
+      Preferences.close(user);
       // We might not have been tracking encoded values here before this save. Fix that.
-      Preferences.reinitializeEncodedValues();
+      if (Preferences.saveSettingsToFile) {
+        Preferences.reinitializeEncodedValuesOn(
+            Preferences.globalValues, Preferences.globalEncodedValues);
+      }
       // A boolean is passed to know if the journal should be torn down
       Preferences.saveToFile(Preferences.globalFile, loggingOut);
-      // If a user was logged in, save their data
-      if (Preferences.userFile != null) {
-        Preferences.saveToFile(Preferences.userFile, true);
-      }
-
-      // Clear the previous user
-      Preferences.userFile = null;
-      Preferences.userValues.clear();
-      Preferences.userEncodedValues.clear();
 
       // If we're not loading a new user
       if (loggingOut) {
         return;
       }
 
-      Preferences.loadUserPreferences(username);
+      Preferences.loadUserPreferences(user, username);
     }
 
     AdventureFrame.updateFromPreferences();
@@ -185,6 +187,22 @@ public class Preferences {
     CombatActionManager.updateFromPreferences();
     MoodManager.updateFromPreferences();
     PreferenceListenerRegistry.fireAllPreferencesChanged();
+  }
+
+  /** Saves the given user's preferences and detaches them from their file. */
+  public static void close(final UserPreferences user) {
+    synchronized (prefsLock) {
+      if (user.file != null) {
+        if (Preferences.saveSettingsToFile) {
+          Preferences.reinitializeEncodedValuesOn(user.values, user.encodedValues);
+        }
+        Preferences.saveToFile(user.file, true);
+      }
+
+      user.file = null;
+      user.values.clear();
+      user.encodedValues.clear();
+    }
   }
 
   public static String baseUserName(final String name) {
@@ -229,9 +247,9 @@ public class Preferences {
   }
 
   /** This is always called with the assumption that the previous user was torn down */
-  private static void loadUserPreferences(String username) {
+  private static void loadUserPreferences(final UserPreferences user, String username) {
     PreferencesFile newUserFile =
-        new PreferencesFile(Preferences.baseUserName(username), userEncodedValues);
+        new PreferencesFile(Preferences.baseUserName(username), user.encodedValues);
 
     Properties p = newUserFile.loadWithBackup();
     boolean hadJournal = newUserFile.applyJournal(p);
@@ -240,12 +258,12 @@ public class Preferences {
       String key = (String) currentEntry.getKey();
       String value = (String) currentEntry.getValue();
 
-      Preferences.putUser(key, value, true);
+      Preferences.putUser(user, key, value, true);
     }
 
     for (Entry<String, String> entry : Preferences.userNames.entrySet()) {
       String key = entry.getKey();
-      if (Preferences.userValues.containsKey(key)) {
+      if (user.values.containsKey(key)) {
         continue;
       }
 
@@ -260,13 +278,13 @@ public class Preferences {
               ? (String) Preferences.globalValues.get(key)
               : entry.getValue();
 
-      Preferences.putUser(key, value, true);
+      Preferences.putUser(user, key, value, true);
     }
 
-    Preferences.userFile = newUserFile;
+    user.file = newUserFile;
 
-    if (hadJournal || Preferences.userFile.prefsDoesNotExist()) {
-      Preferences.saveToFile(Preferences.userFile, false);
+    if (hadJournal || newUserFile.prefsDoesNotExist()) {
+      Preferences.saveToFile(newUserFile, false);
     }
   }
 
@@ -299,7 +317,7 @@ public class Preferences {
   }
 
   /** Recompute all cached encoded values from the value maps. */
-  private static void reinitializeEncodedValues() {
+  private static void reinitializeEncodedValues(final UserPreferences user) {
     // No need to do this at all if not writing to a file.
     if (!Preferences.saveSettingsToFile) {
       return;
@@ -307,9 +325,8 @@ public class Preferences {
 
     Preferences.reinitializeEncodedValuesOn(
         Preferences.globalValues, Preferences.globalEncodedValues);
-    if (Preferences.userFile != null) {
-      Preferences.reinitializeEncodedValuesOn(
-          Preferences.userValues, Preferences.userEncodedValues);
+    if (user.file != null) {
+      Preferences.reinitializeEncodedValuesOn(user.values, user.encodedValues);
     }
   }
 
@@ -370,7 +387,7 @@ public class Preferences {
   public static boolean propertyExists(final String name, final boolean global) {
     return global
         ? Preferences.globalValues.containsKey(name)
-        : Preferences.userValues.containsKey(name);
+        : Preferences.user().values.containsKey(name);
   }
 
   public static String getString(final String name, final boolean global) {
@@ -381,9 +398,7 @@ public class Preferences {
         value = Preferences.globalValues.get(name);
       }
     } else {
-      if (Preferences.userValues.containsKey(name)) {
-        value = Preferences.userValues.get(name);
-      }
+      value = Preferences.user().values.get(name);
     }
 
     return value == null ? "" : value.toString();
@@ -404,6 +419,7 @@ public class Preferences {
   public static void removeProperty(final String name, final boolean global) {
     synchronized (prefsLock) {
       boolean trackEncoded = Preferences.mustTrackEncodedValues();
+      var user = Preferences.user();
       // Remove only properties which do not have defaults
       if (global) {
         if (!Preferences.globalNames.containsKey(name)) {
@@ -416,15 +432,15 @@ public class Preferences {
       } else {
         if (!Preferences.userNames.containsKey(name)) {
           // We are changing the structure of the map.
-          // userValues is a synchronized map.
+          // user.values is a synchronized map.
 
-          Preferences.userValues.remove(name);
-          if (trackEncoded) Preferences.userEncodedValues.remove(name);
+          user.values.remove(name);
+          if (trackEncoded) user.encodedValues.remove(name);
         }
       }
       // A no-default property isn't in globalNames, so isGlobalProperty(name) can't classify it,
       // only the `global` flag can.
-      Preferences.maybeSaveToFileAfterUpdating(trackEncoded, global, name);
+      Preferences.maybeSaveToFileAfterUpdating(user, trackEncoded, global, name);
     }
     PreferenceListenerRegistry.firePreferenceChanged(name);
   }
@@ -718,7 +734,9 @@ public class Preferences {
   }
 
   private static Map<String, Object> getMap(final String name) {
-    return Preferences.isGlobalProperty(name) ? Preferences.globalValues : Preferences.userValues;
+    return Preferences.isGlobalProperty(name)
+        ? Preferences.globalValues
+        : Preferences.user().values;
   }
 
   private static Object getObject(final String user, final String name) {
@@ -737,7 +755,7 @@ public class Preferences {
       return new TreeMap<>(user ? userNames : globalNames);
     } else {
       TreeMap<String, String> map = new TreeMap<>();
-      Map<String, Object> srcmap = user ? userValues : globalValues;
+      Map<String, Object> srcmap = user ? Preferences.user().values : globalValues;
       for (String pref : srcmap.keySet()) {
         map.put(pref, getString(pref));
       }
@@ -804,19 +822,20 @@ public class Preferences {
     // We stop tracking encoded values when saveSettingsOnSet is off. When it is turned back on,
     // many encoded values will be out of date, and we don't know which ones, so we have to
     // recompute all of them.
+    var userPreferences = Preferences.user();
     synchronized (prefsLock) {
       if (name.equals("saveSettingsOnSet") && (boolean) object) {
-        Preferences.reinitializeEncodedValues();
+        Preferences.reinitializeEncodedValues(userPreferences);
         // The changes above bypassed the journal, so save to get all prefs onto disk.
         Preferences.saveToFile(Preferences.globalFile, false);
-        if (Preferences.userFile != null) {
-          Preferences.saveToFile(Preferences.userFile, false);
+        if (userPreferences.file != null) {
+          Preferences.saveToFile(userPreferences.file, false);
         }
         // mustTrackEncodedValues() is what's being modified, so we're doing a shortened variant
         var mustTrackEncoded = Preferences.saveSettingsToFile;
-        Preferences.put(user, name, object, mustTrackEncoded);
+        Preferences.put(userPreferences, user, name, object, mustTrackEncoded);
       } else {
-        Preferences.put(user, name, object, Preferences.mustTrackEncodedValues());
+        Preferences.put(userPreferences, user, name, object, Preferences.mustTrackEncodedValues());
       }
     }
 
@@ -839,37 +858,42 @@ public class Preferences {
     }
   }
 
-  private static void putUser(final String name, final Object value, boolean updateEncoded) {
-    Preferences.userValues.put(name, value);
+  private static void putUser(
+      final UserPreferences user, final String name, final Object value, boolean updateEncoded) {
+    user.values.put(name, value);
     if (updateEncoded) {
-      Preferences.userEncodedValues.put(
+      user.encodedValues.put(
           name, encodeProperty(name, value.toString()).getBytes(StandardCharsets.UTF_8));
     }
   }
 
   /** Callers must already hold prefsLock. */
   private static void put(
-      final String user, final String name, final Object value, boolean updateEncoded) {
+      final UserPreferences userPreferences,
+      final String user,
+      final String name,
+      final Object value,
+      boolean updateEncoded) {
     if (Preferences.isGlobalProperty(name)) {
       String actualName = Preferences.propertyName(user, name);
       Preferences.putGlobal(actualName, value, updateEncoded);
-      Preferences.maybeSaveToFileAfterUpdating(updateEncoded, true, actualName);
-    } else if (Preferences.userFile != null) {
-      putUser(name, value, updateEncoded);
-      Preferences.maybeSaveToFileAfterUpdating(updateEncoded, false, name);
+      Preferences.maybeSaveToFileAfterUpdating(userPreferences, updateEncoded, true, actualName);
+    } else if (userPreferences.file != null) {
+      putUser(userPreferences, name, value, updateEncoded);
+      Preferences.maybeSaveToFileAfterUpdating(userPreferences, updateEncoded, false, name);
     }
   }
 
   private static void maybeSaveToFileAfterUpdating(
-      boolean enable, boolean global, String updatedProperty) {
+      final UserPreferences user, boolean enable, boolean global, String updatedProperty) {
     if (!enable) {
       return;
     }
 
     if (global) {
       Preferences.globalFile.appendChange(updatedProperty);
-    } else if (Preferences.userFile != null) {
-      Preferences.userFile.appendChange(updatedProperty);
+    } else if (user.file != null) {
+      user.file.appendChange(updatedProperty);
     }
   }
 
@@ -945,7 +969,7 @@ public class Preferences {
     // Copy the keys out first since setString/removeProperty below mutate the map we'd
     // otherwise be iterating over.
     synchronized (prefsLock) {
-      for (String name : new ArrayList<>(Preferences.userValues.keySet())) {
+      for (String name : new ArrayList<>(Preferences.user().values.keySet())) {
         if (!isDaily(name)) {
           continue;
         }

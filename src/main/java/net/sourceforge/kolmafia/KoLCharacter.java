@@ -324,7 +324,9 @@ public abstract class KoLCharacter {
       return;
     }
 
+    var previous = KoLmafia.loginSession();
     KoLmafia.startLoginSession(newPlayerName, connection);
+    Preferences.close(previous.preferences());
     Preferences.reset(newPlayerName);
     KoLCharacter.reset(true);
   }

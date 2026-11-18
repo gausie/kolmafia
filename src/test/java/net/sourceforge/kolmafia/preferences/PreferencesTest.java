@@ -972,7 +972,7 @@ class PreferencesTest {
       try (cleanups) {
         login();
         Preferences.setString(PREF_NAME, "initial");
-        Preferences.userFile.savePrefsFile(false);
+        Preferences.userFile().savePrefsFile(false);
         String prefsBefore = Files.readString(userFile.toPath(), StandardCharsets.UTF_8);
 
         Preferences.setString(PREF_NAME, "value");
@@ -1015,7 +1015,7 @@ class PreferencesTest {
         login();
         Preferences.setString(PREF_NAME, "oldValue");
         // Save
-        Preferences.userFile.savePrefsFile(false);
+        Preferences.userFile().savePrefsFile(false);
         Preferences.setString(PREF_NAME, "newValue");
         // The prefs file is currently set to oldValue
         assertThat(
@@ -1040,12 +1040,12 @@ class PreferencesTest {
       try (cleanups) {
         login();
         Preferences.setString(PREF_NAME, "oldValue");
-        Preferences.userFile.savePrefsFile(false);
+        Preferences.userFile().savePrefsFile(false);
         Preferences.setString(PREF_NAME, "pending");
         assertNotEquals(0, journalFile.length());
 
         // Claim a day passed since the last compaction.
-        Preferences.userFile.prefsFileLastSave =
+        Preferences.userFile().prefsFileLastSave =
             System.currentTimeMillis() - PreferencesFile.JOURNAL_MAX_AGE - 1;
 
         Preferences.setString(PREF_NAME, "afterADay");
