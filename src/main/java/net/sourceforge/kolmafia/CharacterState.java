@@ -5,6 +5,7 @@ import net.sourceforge.kolmafia.request.DwarfFactoryRequest;
 import net.sourceforge.kolmafia.request.RelayRequest;
 import net.sourceforge.kolmafia.request.StorageRequest;
 import net.sourceforge.kolmafia.session.CrystalBallManager;
+import net.sourceforge.kolmafia.session.EquipmentManager;
 import net.sourceforge.kolmafia.session.LocketManager;
 import net.sourceforge.kolmafia.session.ResultProcessor;
 import net.sourceforge.kolmafia.session.VolcanoMazeManager;
@@ -43,4 +44,5 @@ public class CharacterState {
   public final VYKEACompanionData.State vykeaCompanionData = new VYKEACompanionData.State();
   public final RelayRequest.State relayRequest = new RelayRequest.State();
   public final ResultProcessor.State resultProcessor = new ResultProcessor.State();
+  public final EquipmentManager.State equipmentManager = new EquipmentManager.State();
 }

@@ -55,20 +55,35 @@ public class EquipmentManager {
   private static final List<AdventureResult> accessories =
       LockableListFactory.getInstance(AdventureResult.class);
 
-  // these three all use HAT through BOOTSPUR (i.e. all slots)
-  /** A list indexed by Slot of current equipment */
-  private static final Map<Slot, AdventureResult> equipment = new EnumMap<>(Slot.class);
+  public static class State {
+    // these all use HAT through BOOTSPUR (i.e. all slots)
+    /** A list indexed by Slot of current equipment */
+    private final Map<Slot, AdventureResult> equipment = new EnumMap<>(Slot.class);
+
+    /** A list indexed by Slot of equipment we have previously equipped, in order */
+    private final Map<Slot, List<AdventureResult>> historyLists = new EnumMap<>(Slot.class);
+
+    private int fakeHandCount = 0;
+
+    /** In the Hat Trick path, all equipped hats */
+    private List<Integer> hats = new ArrayList<>();
+
+    private AdventureResult lockedFamiliarItem = EquipmentRequest.UNEQUIP;
+
+    public State() {
+      for (var slot : SlotSet.ALL_SLOTS) {
+        this.equipment.put(slot, EquipmentRequest.UNEQUIP);
+        this.historyLists.put(slot, new ArrayList<>());
+      }
+    }
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().equipmentManager;
+  }
 
   /** A list indexed by Slot of possible equipment. Interior list is used in GearChangeFrame */
   private static final Map<Slot, List<AdventureResult>> equipmentLists = new EnumMap<>(Slot.class);
-
-  /** A list indexed by Slot of equipment we have previously equipped, in order */
-  private static final Map<Slot, List<AdventureResult>> historyLists = new EnumMap<>(Slot.class);
-
-  private static int fakeHandCount = 0;
-
-  /** In the Hat Trick path, all equipped hats */
-  private static List<Integer> hats = new ArrayList<>();
 
   private static final List<SpecialOutfit> normalOutfits =
       LockableListFactory.getInstance(SpecialOutfit.class);
@@ -77,8 +92,6 @@ public class EquipmentManager {
 
   /** Map from Sticker[1|2|3] to turns remaining. */
   private static final EnumMap<Slot, Integer> turnsRemaining = new EnumMap<>(Slot.class);
-
-  private static AdventureResult lockedFamiliarItem = EquipmentRequest.UNEQUIP;
 
   public static final AdventureResult FAKE_HAND = ItemPool.get(ItemPool.FAKE_HAND, 1);
   public static final AdventureResult CARD_SLEEVE = ItemPool.get(ItemPool.CARD_SLEEVE, 1);
@@ -93,9 +106,6 @@ public class EquipmentManager {
 
   static {
     for (var slot : SlotSet.ALL_SLOTS) {
-      EquipmentManager.equipment.put(slot, EquipmentRequest.UNEQUIP);
-      EquipmentManager.historyLists.put(slot, new ArrayList<>());
-
       switch (slot) {
         case ACCESSORY1, ACCESSORY2, ACCESSORY3 ->
             EquipmentManager.equipmentLists.put(
@@ -113,22 +123,22 @@ public class EquipmentManager {
     for (var list : EquipmentManager.equipmentLists.values()) {
       list.clear();
     }
-    for (var list : EquipmentManager.historyLists.values()) {
+    for (var list : state().historyLists.values()) {
       list.clear();
     }
 
     EquipmentManager.accessories.clear();
     GearChangePanel.clearEquipmentModels();
 
-    EquipmentManager.equipment.clear();
+    state().equipment.clear();
 
     for (var slot : SlotSet.ALL_SLOTS) {
-      EquipmentManager.equipment.put(slot, EquipmentRequest.UNEQUIP);
+      state().equipment.put(slot, EquipmentRequest.UNEQUIP);
     }
 
-    EquipmentManager.fakeHandCount = 0;
-    EquipmentManager.hats.clear();
-    EquipmentManager.lockedFamiliarItem = EquipmentRequest.UNEQUIP;
+    state().fakeHandCount = 0;
+    state().hats.clear();
+    state().lockedFamiliarItem = EquipmentRequest.UNEQUIP;
     EquipmentManager.normalOutfits.clear();
   }
 
@@ -161,14 +171,14 @@ public class EquipmentManager {
   }
 
   public static EnumMap<Slot, AdventureResult> allEquipment() {
-    EnumMap<Slot, AdventureResult> map = new EnumMap<>(EquipmentManager.equipment);
+    EnumMap<Slot, AdventureResult> map = new EnumMap<>(state().equipment);
 
     map.put(Slot.FAMILIAR, EquipmentManager.getFamiliarItem());
     return map;
   }
 
   public static final Collection<AdventureResult> allEquipmentAsCollection() {
-    return EquipmentManager.equipment.values();
+    return state().equipment.values();
   }
 
   public static final void processResult(AdventureResult item) {
@@ -324,10 +334,10 @@ public class EquipmentManager {
         break;
     }
 
-    EquipmentManager.equipment.put(slot, item);
+    state().equipment.put(slot, item);
     LockableListFactory.setSelectedItem(EquipmentManager.equipmentLists.get(slot), item);
-    EquipmentManager.historyLists.get(slot).remove(item);
-    EquipmentManager.historyLists.get(slot).add(item);
+    state().historyLists.get(slot).remove(item);
+    state().historyLists.get(slot).add(item);
 
     // Certain equipment slots require special update handling
     // in addition to the above code.
@@ -723,7 +733,7 @@ public class EquipmentManager {
       KoLmafia.updateDisplay(MafiaState.PENDING, msg);
       return;
     }
-    List<AdventureResult> list = EquipmentManager.historyLists.get(slot);
+    List<AdventureResult> list = state().historyLists.get(slot);
     for (int i = list.size() - 1; i >= 0; --i) {
       AdventureResult prev = list.get(i);
       if (prev.equals(EquipmentRequest.UNEQUIP)
@@ -812,8 +822,8 @@ public class EquipmentManager {
   }
 
   public static final boolean isDualWielding() {
-    AdventureResult mainhand = EquipmentManager.equipment.get(Slot.WEAPON);
-    AdventureResult offhand = EquipmentManager.equipment.get(Slot.OFFHAND);
+    AdventureResult mainhand = state().equipment.get(Slot.WEAPON);
+    AdventureResult offhand = state().equipment.get(Slot.OFFHAND);
 
     return !mainhand.equals(EquipmentRequest.UNEQUIP)
         && ItemDatabase.getConsumptionType(offhand) == ConsumptionType.WEAPON;
@@ -830,7 +840,7 @@ public class EquipmentManager {
   }
 
   public static final AdventureResult lockedFamiliarItem() {
-    return EquipmentManager.lockedFamiliarItem;
+    return state().lockedFamiliarItem;
   }
 
   public static final boolean familiarItemLockable() {
@@ -852,19 +862,19 @@ public class EquipmentManager {
   }
 
   public static final void lockFamiliarItem(AdventureResult item) {
-    if (EquipmentManager.lockedFamiliarItem != item) {
-      EquipmentManager.lockedFamiliarItem = item;
+    if (state().lockedFamiliarItem != item) {
+      state().lockedFamiliarItem = item;
       NamedListenerRegistry.fireChange("(familiarLock)");
     }
   }
 
   public static final int getFakeHands() {
-    return EquipmentManager.fakeHandCount;
+    return state().fakeHandCount;
   }
 
   public static final void setFakeHands(final int hands) {
-    if (EquipmentManager.fakeHandCount != hands) {
-      EquipmentManager.fakeHandCount = hands;
+    if (state().fakeHandCount != hands) {
+      state().fakeHandCount = hands;
       NamedListenerRegistry.fireChange("(fakehands)");
     }
   }
@@ -884,7 +894,7 @@ public class EquipmentManager {
       return getFamiliarItem();
     }
 
-    return equipment.getOrDefault(type, EquipmentRequest.UNEQUIP);
+    return state().equipment.getOrDefault(type, EquipmentRequest.UNEQUIP);
   }
 
   public static final int getTurns(Slot slot) {
@@ -1759,19 +1769,19 @@ public class EquipmentManager {
   }
 
   public static final List<Integer> getHatTrickHats() {
-    return new ArrayList<>(hats);
+    return new ArrayList<>(state().hats);
   }
 
   public static final void setHatTrickHats(List<Integer> hats) {
-    EquipmentManager.hats = hats;
+    state().hats = hats;
   }
 
   public static final void addHatTrickHat(int itemId) {
-    EquipmentManager.hats.add(itemId);
+    state().hats.add(itemId);
   }
 
   public static final boolean hasHatTrickHat(final int itemId) {
-    return hats.contains(itemId);
+    return state().hats.contains(itemId);
   }
 
   public static final void parseStatus(final JSONObject json) throws JSONException {
