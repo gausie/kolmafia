@@ -40,7 +40,7 @@ class BasementRequestTest {
       // Monster fights don't actually have stat requirements, so BasementRequest won't bail before
       // trying to enter the fight if we use run().
       req.run();
-      assertEquals(monster, BasementRequest.basementMonster);
+      assertEquals(monster, BasementRequest.state().basementMonster);
     }
   }
 

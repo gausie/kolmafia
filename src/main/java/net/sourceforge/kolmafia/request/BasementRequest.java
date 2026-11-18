@@ -46,40 +46,46 @@ public class BasementRequest extends AdventureRequest {
     HPDRAIN,
   }
 
-  private static int basementLevel = 0;
+  public static class State {
+    private int basementLevel = 0;
 
-  private static TestType basementTest = TestType.NONE;
-  private static String basementTestString = "";
+    private TestType basementTest = TestType.NONE;
+    private String basementTestString = "";
 
-  private static double basementTestValue = 0;
-  private static double basementTestCurrent = 0;
+    private double basementTestValue = 0;
+    private double basementTestCurrent = 0;
 
-  public static String basementMonster = "";
-  private static String gauntletString = "";
+    String basementMonster = "";
+    private String gauntletString = "";
 
-  private static DoubleModifier actualStatNeeded = null;
-  private static DoubleModifier primaryBoost = null;
-  private static DoubleModifier secondaryBoost = null;
+    private DoubleModifier actualStatNeeded = null;
+    private DoubleModifier primaryBoost = null;
+    private DoubleModifier secondaryBoost = null;
 
-  private static double averageResistanceNeeded = 0.0;
-  private static Element element1 = Element.NONE, element2 = Element.NONE;
-  private static int vulnerability = 0;
-  private static Element goodelement = Element.NONE;
-  private static AdventureResult goodphial = null;
-  private static AdventureResult goodeffect = null;
-  private static Element badelement1 = Element.NONE,
-      badelement2 = Element.NONE,
-      badelement3 = Element.NONE;
-  private static AdventureResult badeffect1 = null, badeffect2 = null, badeffect3 = null;
+    private double averageResistanceNeeded = 0.0;
+    private Element element1 = Element.NONE, element2 = Element.NONE;
+    private int vulnerability = 0;
+    private Element goodelement = Element.NONE;
+    private AdventureResult goodphial = null;
+    private AdventureResult goodeffect = null;
+    private Element badelement1 = Element.NONE,
+        badelement2 = Element.NONE,
+        badelement3 = Element.NONE;
+    private AdventureResult badeffect1 = null, badeffect2 = null, badeffect3 = null;
 
-  private static final List<AdventureResult> desirableEffects = new ArrayList<>();
+    private final List<AdventureResult> desirableEffects = new ArrayList<>();
 
-  private static int level1, level2;
-  private static double resistance1, resistance2;
-  private static double expected1, expected2;
+    private int level1, level2;
+    private double resistance1, resistance2;
+    private double expected1, expected2;
 
-  private static String lastResponseText = "";
-  private static String basementErrorMessage = null;
+    private String lastResponseText = "";
+    private String basementErrorMessage = null;
+  }
+
+  static State state() {
+    return KoLmafia.characterState().basementRequest;
+  }
 
   public static final AdventureResult MUS_EQUAL = EffectPool.get(EffectPool.STABILIZING_OILINESS);
   public static final AdventureResult MYS_EQUAL = EffectPool.get(EffectPool.EXPERT_OILINESS);
@@ -160,8 +166,8 @@ public class BasementRequest extends AdventureRequest {
 
     // If we know we can't pass the test, give an error and bail out now.
 
-    if (BasementRequest.basementErrorMessage != null) {
-      KoLmafia.updateDisplay(MafiaState.ERROR, BasementRequest.basementErrorMessage);
+    if (state().basementErrorMessage != null) {
+      KoLmafia.updateDisplay(MafiaState.ERROR, state().basementErrorMessage);
       return;
     }
 
@@ -170,7 +176,7 @@ public class BasementRequest extends AdventureRequest {
     this.addFormField("action", BasementRequest.getBasementAction(this.responseText));
 
     // Attempt to pass the test.
-    int lastBasementLevel = BasementRequest.basementLevel;
+    int lastBasementLevel = state().basementLevel;
 
     super.run();
 
@@ -192,7 +198,7 @@ public class BasementRequest extends AdventureRequest {
 
     // See what basement level we are on now and fail if we've not advanced.
 
-    if (BasementRequest.basementLevel == lastBasementLevel) {
+    if (state().basementLevel == lastBasementLevel) {
       KoLmafia.updateDisplay(MafiaState.ERROR, "Failed to pass basement test.");
     }
   }
@@ -216,63 +222,63 @@ public class BasementRequest extends AdventureRequest {
   }
 
   public static final int getBasementLevel() {
-    return BasementRequest.basementLevel;
+    return state().basementLevel;
   }
 
   public static void setBasementLevel(final int level) {
-    BasementRequest.basementLevel = level;
+    state().basementLevel = level;
   }
 
   public static final String getBasementLevelName() {
-    return "Fernswarthy's Basement (Level " + BasementRequest.basementLevel + ")";
+    return "Fernswarthy's Basement (Level " + state().basementLevel + ")";
   }
 
   public static final String getBasementLevelSummary() {
-    switch (BasementRequest.basementTest) {
+    switch (state().basementTest) {
       case NONE:
       case MONSTER:
         return "";
       case REWARD:
-        return BasementRequest.basementTestString;
+        return state().basementTestString;
       case ELEMENT:
         {
           BasementRequest.updateElementalResistanceParameters();
-          StringBuilder buffer = new StringBuilder(BasementRequest.basementTestString);
+          StringBuilder buffer = new StringBuilder(state().basementTestString);
           buffer.append(" Test: +");
-          buffer.append(BasementRequest.level1);
+          buffer.append(state().level1);
           buffer.append(" ");
-          buffer.append(BasementRequest.element1.toString());
+          buffer.append(state().element1.toString());
           buffer.append(" ");
-          buffer.append(KoLConstants.COMMA_FORMAT.format(BasementRequest.resistance1));
+          buffer.append(KoLConstants.COMMA_FORMAT.format(state().resistance1));
           buffer.append("%");
-          if (BasementRequest.vulnerability == 1) {
+          if (state().vulnerability == 1) {
             buffer.append(" (vulnerable) ");
           }
           buffer.append(" (");
-          buffer.append(KoLConstants.COMMA_FORMAT.format(BasementRequest.expected1));
+          buffer.append(KoLConstants.COMMA_FORMAT.format(state().expected1));
           buffer.append(" hp), +");
-          buffer.append(BasementRequest.level2);
+          buffer.append(state().level2);
           buffer.append(" ");
-          buffer.append(BasementRequest.element2.toString());
+          buffer.append(state().element2.toString());
           buffer.append(" ");
-          buffer.append(KoLConstants.COMMA_FORMAT.format(BasementRequest.resistance2));
+          buffer.append(KoLConstants.COMMA_FORMAT.format(state().resistance2));
           buffer.append("%");
-          if (BasementRequest.vulnerability == 2) {
+          if (state().vulnerability == 2) {
             buffer.append(" (vulnerable) ");
           }
           buffer.append(" (");
-          buffer.append(KoLConstants.COMMA_FORMAT.format(BasementRequest.expected2));
+          buffer.append(KoLConstants.COMMA_FORMAT.format(state().expected2));
           buffer.append(" hp)");
           return buffer.toString();
         }
       case HPDRAIN:
         {
           BasementRequest.updateHPDrainParameters();
-          return BasementRequest.basementTestString
+          return state().basementTestString
               + " Test: "
-              + KoLConstants.COMMA_FORMAT.format(BasementRequest.basementTestCurrent)
+              + KoLConstants.COMMA_FORMAT.format(state().basementTestCurrent)
               + " current, "
-              + BasementRequest.gauntletString
+              + state().gauntletString
               + " needed";
         }
 
@@ -291,73 +297,73 @@ public class BasementRequest extends AdventureRequest {
     }
 
     // Stat Test
-    return BasementRequest.basementTestString
+    return state().basementTestString
         + " Test: "
-        + KoLConstants.COMMA_FORMAT.format(BasementRequest.basementTestCurrent)
+        + KoLConstants.COMMA_FORMAT.format(state().basementTestCurrent)
         + " current, "
-        + KoLConstants.COMMA_FORMAT.format(BasementRequest.basementTestValue)
+        + KoLConstants.COMMA_FORMAT.format(state().basementTestValue)
         + " needed";
   }
 
   public static final String getRequirement() {
-    if (BasementRequest.basementTestString.equals("Elemental Resist")) {
+    if (state().basementTestString.equals("Elemental Resist")) {
       return "<u>"
-          + BasementRequest.basementTestString
+          + state().basementTestString
           + "</u><br/>Current: +"
-          + BasementRequest.level1
+          + state().level1
           + " "
-          + BasementRequest.element1.toString()
+          + state().element1.toString()
           + " "
-          + KoLConstants.COMMA_FORMAT.format(BasementRequest.resistance1)
+          + KoLConstants.COMMA_FORMAT.format(state().resistance1)
           + "%"
-          + (BasementRequest.vulnerability == 1 ? " (vulnerable) " : "")
+          + (state().vulnerability == 1 ? " (vulnerable) " : "")
           + " ("
-          + KoLConstants.COMMA_FORMAT.format(BasementRequest.expected1)
+          + KoLConstants.COMMA_FORMAT.format(state().expected1)
           + " hp), +"
-          + BasementRequest.level2
+          + state().level2
           + " "
-          + BasementRequest.element2.toString()
+          + state().element2.toString()
           + " "
-          + KoLConstants.COMMA_FORMAT.format(BasementRequest.resistance2)
+          + KoLConstants.COMMA_FORMAT.format(state().resistance2)
           + "%"
-          + (BasementRequest.vulnerability == 2 ? " (vulnerable) " : "")
+          + (state().vulnerability == 2 ? " (vulnerable) " : "")
           + " ("
-          + KoLConstants.COMMA_FORMAT.format(BasementRequest.expected2)
+          + KoLConstants.COMMA_FORMAT.format(state().expected2)
           + " hp)</br>"
           + "Needed: "
-          + KoLConstants.COMMA_FORMAT.format(BasementRequest.averageResistanceNeeded)
+          + KoLConstants.COMMA_FORMAT.format(state().averageResistanceNeeded)
           + "% average resistance or "
-          + BasementRequest.goodeffect.getName();
+          + state().goodeffect.getName();
     }
 
-    if (BasementRequest.basementTestString.startsWith("Monster")) {
-      int index = BasementRequest.basementTestString.indexOf(": ");
+    if (state().basementTestString.startsWith("Monster")) {
+      int index = state().basementTestString.indexOf(": ");
       if (index == -1) {
         return "";
       }
 
-      return "<u>Monster</u><br/>" + BasementRequest.basementTestString.substring(index + 2);
+      return "<u>Monster</u><br/>" + state().basementTestString.substring(index + 2);
     }
 
-    if (BasementRequest.basementTestString.equals("Maximum HP")) {
+    if (state().basementTestString.equals("Maximum HP")) {
       return "<u>"
-          + BasementRequest.basementTestString
+          + state().basementTestString
           + "</u><br/>"
           + "Current: "
-          + KoLConstants.COMMA_FORMAT.format(BasementRequest.basementTestCurrent)
+          + KoLConstants.COMMA_FORMAT.format(state().basementTestCurrent)
           + "<br/>"
           + "Needed: "
-          + BasementRequest.gauntletString;
+          + state().gauntletString;
     }
 
     return "<u>"
-        + BasementRequest.basementTestString
+        + state().basementTestString
         + "</u><br/>"
         + "Current: "
-        + KoLConstants.COMMA_FORMAT.format(BasementRequest.basementTestCurrent)
+        + KoLConstants.COMMA_FORMAT.format(state().basementTestCurrent)
         + "<br/>"
         + "Needed: "
-        + KoLConstants.COMMA_FORMAT.format(BasementRequest.basementTestValue);
+        + KoLConstants.COMMA_FORMAT.format(state().basementTestValue);
   }
 
   private static void changeBasementOutfit(final String name) {
@@ -381,115 +387,115 @@ public class BasementRequest extends AdventureRequest {
 
   private static boolean checkForElementalTest(boolean autoSwitch, final String responseText) {
     if (responseText.contains("<b>Peace, Bra!</b>")) {
-      BasementRequest.element1 = Element.STENCH;
-      BasementRequest.element2 = Element.SLEAZE;
+      state().element1 = Element.STENCH;
+      state().element2 = Element.SLEAZE;
 
-      BasementRequest.goodelement = BasementRequest.element2;
-      BasementRequest.goodphial = BasementRequest.SLEAZE_PHIAL;
-      BasementRequest.goodeffect = BasementRequest.SLEAZE_FORM;
+      state().goodelement = state().element2;
+      state().goodphial = BasementRequest.SLEAZE_PHIAL;
+      state().goodeffect = BasementRequest.SLEAZE_FORM;
 
       // Stench is vulnerable to Sleaze
-      BasementRequest.badelement1 = Element.STENCH;
-      BasementRequest.badeffect1 = BasementRequest.STENCH_FORM;
+      state().badelement1 = Element.STENCH;
+      state().badeffect1 = BasementRequest.STENCH_FORM;
 
       // Spooky is vulnerable to Stench
-      BasementRequest.badelement2 = Element.SPOOKY;
-      BasementRequest.badeffect2 = BasementRequest.SPOOKY_FORM;
+      state().badelement2 = Element.SPOOKY;
+      state().badeffect2 = BasementRequest.SPOOKY_FORM;
 
       // Hot is vulnerable to Sleaze and Stench
-      BasementRequest.badelement3 = Element.HOT;
-      BasementRequest.badeffect3 = BasementRequest.HOT_FORM;
+      state().badelement3 = Element.HOT;
+      state().badeffect3 = BasementRequest.HOT_FORM;
     } else if (responseText.contains("<b>Singled Out</b>")) {
-      BasementRequest.element1 = Element.COLD;
-      BasementRequest.element2 = Element.SLEAZE;
+      state().element1 = Element.COLD;
+      state().element2 = Element.SLEAZE;
 
-      BasementRequest.goodelement = BasementRequest.element1;
-      BasementRequest.goodphial = BasementRequest.COLD_PHIAL;
-      BasementRequest.goodeffect = BasementRequest.COLD_FORM;
+      state().goodelement = state().element1;
+      state().goodphial = BasementRequest.COLD_PHIAL;
+      state().goodeffect = BasementRequest.COLD_FORM;
 
       // Sleaze is vulnerable to Cold
-      BasementRequest.badelement1 = Element.SLEAZE;
-      BasementRequest.badeffect1 = BasementRequest.SLEAZE_FORM;
+      state().badelement1 = Element.SLEAZE;
+      state().badeffect1 = BasementRequest.SLEAZE_FORM;
 
       // Stench is vulnerable to Cold
-      BasementRequest.badelement2 = Element.STENCH;
-      BasementRequest.badeffect2 = BasementRequest.STENCH_FORM;
+      state().badelement2 = Element.STENCH;
+      state().badeffect2 = BasementRequest.STENCH_FORM;
 
       // Hot is vulnerable to Sleaze
-      BasementRequest.badelement3 = Element.HOT;
-      BasementRequest.badeffect3 = BasementRequest.HOT_FORM;
+      state().badelement3 = Element.HOT;
+      state().badeffect3 = BasementRequest.HOT_FORM;
     } else if (responseText.contains("<b>Still Better than Pistachio</b>")) {
-      BasementRequest.element1 = Element.STENCH;
-      BasementRequest.element2 = Element.HOT;
+      state().element1 = Element.STENCH;
+      state().element2 = Element.HOT;
 
-      BasementRequest.goodelement = BasementRequest.element1;
-      BasementRequest.goodphial = BasementRequest.STENCH_PHIAL;
-      BasementRequest.goodeffect = BasementRequest.STENCH_FORM;
+      state().goodelement = state().element1;
+      state().goodphial = BasementRequest.STENCH_PHIAL;
+      state().goodeffect = BasementRequest.STENCH_FORM;
 
       // Cold is vulnerable to Hot
-      BasementRequest.badelement1 = Element.COLD;
-      BasementRequest.badeffect1 = BasementRequest.COLD_FORM;
+      state().badelement1 = Element.COLD;
+      state().badeffect1 = BasementRequest.COLD_FORM;
 
       // Spooky is vulnerable to Hot
-      BasementRequest.badelement2 = Element.SPOOKY;
-      BasementRequest.badeffect2 = BasementRequest.SPOOKY_FORM;
+      state().badelement2 = Element.SPOOKY;
+      state().badeffect2 = BasementRequest.SPOOKY_FORM;
 
       // Hot is vulnerable to Stench
-      BasementRequest.badelement3 = Element.HOT;
-      BasementRequest.badeffect3 = BasementRequest.HOT_FORM;
+      state().badelement3 = Element.HOT;
+      state().badeffect3 = BasementRequest.HOT_FORM;
     } else if (responseText.contains("<b>Unholy Writes</b>")) {
-      BasementRequest.element1 = Element.HOT;
-      BasementRequest.element2 = Element.SPOOKY;
+      state().element1 = Element.HOT;
+      state().element2 = Element.SPOOKY;
 
-      BasementRequest.goodelement = BasementRequest.element1;
-      BasementRequest.goodphial = BasementRequest.HOT_PHIAL;
-      BasementRequest.goodeffect = BasementRequest.HOT_FORM;
+      state().goodelement = state().element1;
+      state().goodphial = BasementRequest.HOT_PHIAL;
+      state().goodeffect = BasementRequest.HOT_FORM;
 
       // Cold is vulnerable to Spooky
-      BasementRequest.badelement1 = Element.COLD;
-      BasementRequest.badeffect1 = BasementRequest.COLD_FORM;
+      state().badelement1 = Element.COLD;
+      state().badeffect1 = BasementRequest.COLD_FORM;
 
       // Spooky is vulnerable to Hot
-      BasementRequest.badelement2 = Element.SPOOKY;
-      BasementRequest.badeffect2 = BasementRequest.SPOOKY_FORM;
+      state().badelement2 = Element.SPOOKY;
+      state().badeffect2 = BasementRequest.SPOOKY_FORM;
 
       // Sleaze is vulnerable to Spooky
-      BasementRequest.badelement3 = Element.SLEAZE;
-      BasementRequest.badeffect3 = BasementRequest.SLEAZE_FORM;
+      state().badelement3 = Element.SLEAZE;
+      state().badeffect3 = BasementRequest.SLEAZE_FORM;
     } else if (responseText.contains("<b>The Unthawed</b>")) {
-      BasementRequest.element1 = Element.COLD;
-      BasementRequest.element2 = Element.SPOOKY;
+      state().element1 = Element.COLD;
+      state().element2 = Element.SPOOKY;
 
-      BasementRequest.goodelement = BasementRequest.element2;
-      BasementRequest.goodphial = BasementRequest.SPOOKY_PHIAL;
-      BasementRequest.goodeffect = BasementRequest.SPOOKY_FORM;
+      state().goodelement = state().element2;
+      state().goodphial = BasementRequest.SPOOKY_PHIAL;
+      state().goodeffect = BasementRequest.SPOOKY_FORM;
 
       // Cold is vulnerable to Spooky
-      BasementRequest.badelement1 = Element.COLD;
-      BasementRequest.badeffect1 = BasementRequest.COLD_FORM;
+      state().badelement1 = Element.COLD;
+      state().badeffect1 = BasementRequest.COLD_FORM;
 
       // Stench is vulnerable to Cold
-      BasementRequest.badelement2 = Element.STENCH;
-      BasementRequest.badeffect2 = BasementRequest.STENCH_FORM;
+      state().badelement2 = Element.STENCH;
+      state().badeffect2 = BasementRequest.STENCH_FORM;
 
       // Sleaze is vulnerable to Cold
-      BasementRequest.badelement3 = Element.SLEAZE;
-      BasementRequest.badeffect3 = BasementRequest.SLEAZE_FORM;
+      state().badelement3 = Element.SLEAZE;
+      state().badeffect3 = BasementRequest.SLEAZE_FORM;
     } else {
       // Not a known elemental test
       return false;
     }
 
-    BasementRequest.actualStatNeeded = DoubleModifier.HP;
-    BasementRequest.primaryBoost = DoubleModifier.MUS_PCT;
-    BasementRequest.secondaryBoost = DoubleModifier.MUS;
+    state().actualStatNeeded = DoubleModifier.HP;
+    state().primaryBoost = DoubleModifier.MUS_PCT;
+    state().secondaryBoost = DoubleModifier.MUS;
 
     // Add the only beneficial elemental form for this test
 
-    boolean hasGoodEffect = KoLConstants.activeEffects.contains(BasementRequest.goodeffect);
+    boolean hasGoodEffect = KoLConstants.activeEffects.contains(state().goodeffect);
 
     if (!hasGoodEffect) {
-      BasementRequest.desirableEffects.add(BasementRequest.goodeffect);
+      state().desirableEffects.add(state().goodeffect);
     }
 
     BasementRequest.addDesiredEqualizer();
@@ -497,27 +503,27 @@ public class BasementRequest extends AdventureRequest {
     // Add effects that resist the specific elements being tested
     // unless we have elemental immunity to that element.
 
-    if (BasementRequest.element1 != BasementRequest.goodelement || !hasGoodEffect) {
+    if (state().element1 != state().goodelement || !hasGoodEffect) {
       BasementRequest.addDesirableEffects(
-          getPotentialChanges(ModifierDatabase.elementalResistance(BasementRequest.element1)));
+          getPotentialChanges(ModifierDatabase.elementalResistance(state().element1)));
     }
 
-    if (BasementRequest.element2 != BasementRequest.goodelement || !hasGoodEffect) {
+    if (state().element2 != state().goodelement || !hasGoodEffect) {
       BasementRequest.addDesirableEffects(
-          getPotentialChanges(ModifierDatabase.elementalResistance(BasementRequest.element2)));
+          getPotentialChanges(ModifierDatabase.elementalResistance(state().element2)));
     }
 
     // Add some effects that resist all elements
     if (!KoLConstants.activeEffects.contains(EffectPool.get(EffectPool.ASTRAL_SHELL))) {
-      BasementRequest.desirableEffects.add(EffectPool.get(EffectPool.ASTRAL_SHELL));
+      state().desirableEffects.add(EffectPool.get(EffectPool.ASTRAL_SHELL));
     }
 
     if (!KoLConstants.activeEffects.contains(EffectPool.get(EffectPool.ELEMENTAL_SPHERE))) {
-      BasementRequest.desirableEffects.add(EffectPool.get(EffectPool.ELEMENTAL_SPHERE));
+      state().desirableEffects.add(EffectPool.get(EffectPool.ELEMENTAL_SPHERE));
     }
 
     if (!KoLConstants.activeEffects.contains(BasementRequest.BLACK_PAINT)) {
-      BasementRequest.desirableEffects.add(BasementRequest.BLACK_PAINT);
+      state().desirableEffects.add(BasementRequest.BLACK_PAINT);
     }
 
     if (BasementRequest.canHandleElementTest(autoSwitch, false)) {
@@ -538,58 +544,55 @@ public class BasementRequest extends AdventureRequest {
   }
 
   private static void updateElementalResistanceParameters() {
-    BasementRequest.basementTestString = "Elemental Resist";
+    state().basementTestString = "Elemental Resist";
 
     // According to http://forums.hardcoreoxygenation.com/viewtopic.php?t=3973,
     // total elemental damage is roughly 4.48 * x^1.4.  Assume the worst-case.
 
-    double damage1 =
-        (Math.pow(BasementRequest.basementLevel, 1.4) * 4.48 + 8.0) * getSafetyMargin();
+    double damage1 = (Math.pow(state().basementLevel, 1.4) * 4.48 + 8.0) * getSafetyMargin();
     double damage2 = damage1;
 
-    BasementRequest.level1 = KoLCharacter.getElementalResistanceLevels(BasementRequest.element1);
-    BasementRequest.resistance1 = KoLCharacter.elementalResistanceByLevel(BasementRequest.level1);
-    BasementRequest.level2 = KoLCharacter.getElementalResistanceLevels(BasementRequest.element2);
-    BasementRequest.resistance2 = KoLCharacter.elementalResistanceByLevel(BasementRequest.level2);
+    state().level1 = KoLCharacter.getElementalResistanceLevels(state().element1);
+    state().resistance1 = KoLCharacter.elementalResistanceByLevel(state().level1);
+    state().level2 = KoLCharacter.getElementalResistanceLevels(state().element2);
+    state().resistance2 = KoLCharacter.elementalResistanceByLevel(state().level2);
 
-    if (KoLConstants.activeEffects.contains(BasementRequest.goodeffect)) {
-      if (BasementRequest.element1 == BasementRequest.goodelement) {
-        BasementRequest.resistance1 = 100.0;
+    if (KoLConstants.activeEffects.contains(state().goodeffect)) {
+      if (state().element1 == state().goodelement) {
+        state().resistance1 = 100.0;
       } else {
-        BasementRequest.resistance2 = 100.0;
+        state().resistance2 = 100.0;
       }
     }
 
-    BasementRequest.vulnerability = 0;
+    state().vulnerability = 0;
 
     // If you have an elemental form which gives you vulnerability
     // to an element, you retain your elemental resistance (as
     // shown on the Character Sheet), but damage taken seems to be
     // quadrupled.
-    if (KoLConstants.activeEffects.contains(BasementRequest.badeffect1)
-        || KoLConstants.activeEffects.contains(BasementRequest.badeffect2)
-        || KoLConstants.activeEffects.contains(BasementRequest.badeffect3)) {
-      if (BasementRequest.element1 == BasementRequest.badelement1
-          || BasementRequest.element1 == BasementRequest.badelement2
-          || BasementRequest.element1 == BasementRequest.badelement3) {
-        BasementRequest.vulnerability = 1;
+    if (KoLConstants.activeEffects.contains(state().badeffect1)
+        || KoLConstants.activeEffects.contains(state().badeffect2)
+        || KoLConstants.activeEffects.contains(state().badeffect3)) {
+      if (state().element1 == state().badelement1
+          || state().element1 == state().badelement2
+          || state().element1 == state().badelement3) {
+        state().vulnerability = 1;
         damage1 *= 4;
       } else {
-        BasementRequest.vulnerability = 2;
+        state().vulnerability = 2;
         damage2 *= 4;
       }
     }
 
-    BasementRequest.expected1 =
-        Math.max(1.0, damage1 * (100.0 - BasementRequest.resistance1) / 100.0);
-    BasementRequest.expected2 =
-        Math.max(1.0, damage2 * (100.0 - BasementRequest.resistance2) / 100.0);
+    state().expected1 = Math.max(1.0, damage1 * (100.0 - state().resistance1) / 100.0);
+    state().expected2 = Math.max(1.0, damage2 * (100.0 - state().resistance2) / 100.0);
 
-    BasementRequest.averageResistanceNeeded =
+    state().averageResistanceNeeded =
         Math.max(0.0, Math.ceil(100.0 * (1.0 - KoLCharacter.getMaximumHP() / (damage1 + damage2))));
 
-    BasementRequest.basementTestValue = BasementRequest.expected1 + BasementRequest.expected2;
-    BasementRequest.basementTestCurrent = KoLCharacter.getMaximumHP();
+    state().basementTestValue = state().expected1 + state().expected2;
+    state().basementTestCurrent = KoLCharacter.getMaximumHP();
   }
 
   private static boolean canHandleElementTest(boolean autoSwitch, boolean switchedOutfits) {
@@ -598,13 +601,13 @@ public class BasementRequest extends AdventureRequest {
     // If you can survive the current elemental test even without a phial,
     // then don't bother with any extra buffing.
 
-    if (BasementRequest.expected1 + BasementRequest.expected2 < KoLCharacter.getCurrentHP()) {
+    if (state().expected1 + state().expected2 < KoLCharacter.getCurrentHP()) {
       return true;
     }
 
-    if (BasementRequest.expected1 + BasementRequest.expected2 < KoLCharacter.getMaximumHP()) {
+    if (state().expected1 + state().expected2 < KoLCharacter.getMaximumHP()) {
       if (autoSwitch) {
-        RecoveryManager.recoverHP((long) (BasementRequest.expected1 + BasementRequest.expected2));
+        RecoveryManager.recoverHP((long) (state().expected1 + state().expected2));
       }
 
       return KoLmafia.permitsContinue();
@@ -613,7 +616,7 @@ public class BasementRequest extends AdventureRequest {
     // If you already have the right phial effect, check to see if
     // it's sufficient.
 
-    if (KoLConstants.activeEffects.contains(BasementRequest.goodeffect)) {
+    if (KoLConstants.activeEffects.contains(state().goodeffect)) {
       return false;
     }
 
@@ -627,23 +630,21 @@ public class BasementRequest extends AdventureRequest {
     // If you can't survive the test, even after an outfit switch, then
     // automatically fail.
 
-    if (BasementRequest.expected1 >= BasementRequest.expected2) {
-      if (1.0 + BasementRequest.expected2 >= KoLCharacter.getMaximumHP()) {
-        BasementRequest.basementErrorMessage =
-            "You must have at least "
-                + BasementRequest.basementTestValue
-                + "% elemental resistance.";
+    if (state().expected1 >= state().expected2) {
+      if (1.0 + state().expected2 >= KoLCharacter.getMaximumHP()) {
+        state().basementErrorMessage =
+            "You must have at least " + state().basementTestValue + "% elemental resistance.";
         return false;
       }
-    } else if (1.0 + BasementRequest.expected1 >= KoLCharacter.getMaximumHP()) {
-      BasementRequest.basementErrorMessage =
-          "You must have at least " + BasementRequest.basementTestValue + "% elemental resistance.";
+    } else if (1.0 + state().expected1 >= KoLCharacter.getMaximumHP()) {
+      state().basementErrorMessage =
+          "You must have at least " + state().basementTestValue + "% elemental resistance.";
       return false;
     }
 
     if (!autoSwitch) {
-      BasementRequest.basementErrorMessage =
-          "You must have at least " + BasementRequest.basementTestValue + "% elemental resistance.";
+      state().basementErrorMessage =
+          "You must have at least " + state().basementTestValue + "% elemental resistance.";
       return false;
     }
 
@@ -651,9 +652,9 @@ public class BasementRequest extends AdventureRequest {
     // do so.  Go ahead and use one, which will automatically
     // uneffect any competing phials, first
 
-    RequestThread.postRequest(UseItemRequest.getInstance(BasementRequest.goodphial));
+    RequestThread.postRequest(UseItemRequest.getInstance(state().goodphial));
 
-    double damage = Math.min(BasementRequest.expected1, BasementRequest.expected2);
+    double damage = Math.min(state().expected1, state().expected2);
     RecoveryManager.recoverHP((long) (1.0 + damage));
 
     return KoLmafia.permitsContinue();
@@ -676,7 +677,7 @@ public class BasementRequest extends AdventureRequest {
   private static void addDesiredEqualizer() {
     AdventureResult equalizer = BasementRequest.getDesiredEqualizer();
     if (!KoLConstants.activeEffects.contains(equalizer)) {
-      BasementRequest.desirableEffects.add(equalizer);
+      state().desirableEffects.add(equalizer);
     }
   }
 
@@ -684,16 +685,15 @@ public class BasementRequest extends AdventureRequest {
     // According to http://forums.hardcoreoxygenation.com/viewtopic.php?t=3973,
     // stat requirement is x^1.4 + 2.  Assume the worst-case.
 
-    double statRequirement =
-        (Math.pow(BasementRequest.basementLevel, 1.4) + 2.0) * getSafetyMargin();
+    double statRequirement = (Math.pow(state().basementLevel, 1.4) + 2.0) * getSafetyMargin();
 
-    BasementRequest.basementTestString = "Buffed Muscle";
-    BasementRequest.basementTestCurrent = KoLCharacter.getAdjustedMuscle();
-    BasementRequest.basementTestValue = (long) statRequirement;
+    state().basementTestString = "Buffed Muscle";
+    state().basementTestCurrent = KoLCharacter.getAdjustedMuscle();
+    state().basementTestValue = (long) statRequirement;
 
-    BasementRequest.actualStatNeeded = DoubleModifier.MUS;
-    BasementRequest.primaryBoost = DoubleModifier.MUS_PCT;
-    BasementRequest.secondaryBoost = DoubleModifier.MUS;
+    state().actualStatNeeded = DoubleModifier.MUS;
+    state().primaryBoost = DoubleModifier.MUS_PCT;
+    state().secondaryBoost = DoubleModifier.MUS;
 
     return statRequirement;
   }
@@ -702,16 +702,15 @@ public class BasementRequest extends AdventureRequest {
     // According to http://forums.hardcoreoxygenation.com/viewtopic.php?t=3973,
     // stat requirement is x^1.4 + 2.  Assume the worst-case.
 
-    double statRequirement =
-        (Math.pow(BasementRequest.basementLevel, 1.4) + 2.0) * getSafetyMargin();
+    double statRequirement = (Math.pow(state().basementLevel, 1.4) + 2.0) * getSafetyMargin();
 
-    BasementRequest.basementTestString = "Buffed Mysticality";
-    BasementRequest.basementTestCurrent = KoLCharacter.getAdjustedMysticality();
-    BasementRequest.basementTestValue = (long) statRequirement;
+    state().basementTestString = "Buffed Mysticality";
+    state().basementTestCurrent = KoLCharacter.getAdjustedMysticality();
+    state().basementTestValue = (long) statRequirement;
 
-    BasementRequest.actualStatNeeded = DoubleModifier.MYS;
-    BasementRequest.primaryBoost = DoubleModifier.MYS_PCT;
-    BasementRequest.secondaryBoost = DoubleModifier.MYS;
+    state().actualStatNeeded = DoubleModifier.MYS;
+    state().primaryBoost = DoubleModifier.MYS_PCT;
+    state().secondaryBoost = DoubleModifier.MYS;
 
     return statRequirement;
   }
@@ -720,16 +719,15 @@ public class BasementRequest extends AdventureRequest {
     // According to http://forums.hardcoreoxygenation.com/viewtopic.php?t=3973,
     // stat requirement is x^1.4 + 2.  Assume the worst-case.
 
-    double statRequirement =
-        (Math.pow(BasementRequest.basementLevel, 1.4) + 2.0) * getSafetyMargin();
+    double statRequirement = (Math.pow(state().basementLevel, 1.4) + 2.0) * getSafetyMargin();
 
-    BasementRequest.basementTestString = "Buffed Moxie";
-    BasementRequest.basementTestCurrent = KoLCharacter.getAdjustedMoxie();
-    BasementRequest.basementTestValue = (long) statRequirement;
+    state().basementTestString = "Buffed Moxie";
+    state().basementTestCurrent = KoLCharacter.getAdjustedMoxie();
+    state().basementTestValue = (long) statRequirement;
 
-    BasementRequest.actualStatNeeded = DoubleModifier.MOX;
-    BasementRequest.primaryBoost = DoubleModifier.MOX_PCT;
-    BasementRequest.secondaryBoost = DoubleModifier.MOX;
+    state().actualStatNeeded = DoubleModifier.MOX;
+    state().primaryBoost = DoubleModifier.MOX_PCT;
+    state().secondaryBoost = DoubleModifier.MOX;
 
     return statRequirement;
   }
@@ -739,7 +737,7 @@ public class BasementRequest extends AdventureRequest {
         || responseText.contains("Push it Real Good")
         || responseText.contains("Ring that Bell")) {
       double statRequirement = BasementRequest.updateMuscleParameters();
-      BasementRequest.basementTest = TestType.MUSCLE;
+      state().basementTest = TestType.MUSCLE;
       BasementRequest.addDesiredEqualizer();
 
       if (KoLCharacter.getAdjustedMuscle() < statRequirement) {
@@ -751,8 +749,8 @@ public class BasementRequest extends AdventureRequest {
         }
 
         if (KoLCharacter.getAdjustedMuscle() < statRequirement) {
-          BasementRequest.basementErrorMessage =
-              "You must have at least " + BasementRequest.basementTestValue + " muscle.";
+          state().basementErrorMessage =
+              "You must have at least " + state().basementTestValue + " muscle.";
         }
       }
 
@@ -763,7 +761,7 @@ public class BasementRequest extends AdventureRequest {
         || responseText.contains("Mop the Floor")
         || responseText.contains("'doo")) {
       double statRequirement = BasementRequest.updateMysticalityParameters();
-      BasementRequest.basementTest = TestType.MYSTICALITY;
+      state().basementTest = TestType.MYSTICALITY;
       BasementRequest.addDesiredEqualizer();
 
       if (KoLCharacter.getAdjustedMysticality() < statRequirement) {
@@ -775,8 +773,8 @@ public class BasementRequest extends AdventureRequest {
         }
 
         if (KoLCharacter.getAdjustedMysticality() < statRequirement) {
-          BasementRequest.basementErrorMessage =
-              "You must have at least " + BasementRequest.basementTestValue + " mysticality.";
+          state().basementErrorMessage =
+              "You must have at least " + state().basementTestValue + " mysticality.";
         }
       }
 
@@ -787,7 +785,7 @@ public class BasementRequest extends AdventureRequest {
         || responseText.contains("Grab a cue")
         || responseText.contains("Smooth Moves")) {
       double statRequirement = BasementRequest.updateMoxieParameters();
-      BasementRequest.basementTest = TestType.MOXIE;
+      state().basementTest = TestType.MOXIE;
       BasementRequest.addDesiredEqualizer();
 
       if (KoLCharacter.getAdjustedMoxie() < statRequirement) {
@@ -799,8 +797,8 @@ public class BasementRequest extends AdventureRequest {
         }
 
         if (KoLCharacter.getAdjustedMoxie() < statRequirement) {
-          BasementRequest.basementErrorMessage =
-              "You must have at least " + BasementRequest.basementTestValue + " moxie.";
+          state().basementErrorMessage =
+              "You must have at least " + state().basementTestValue + " moxie.";
         }
       }
 
@@ -815,20 +813,19 @@ public class BasementRequest extends AdventureRequest {
     // http://forums.hardcoreoxygenation.com/viewtopic.php?t=3973,
     // drain requirement is 1.67 * x^1.4 Assume worst-case.
 
-    double drainRequirement =
-        Math.pow(BasementRequest.basementLevel, 1.4) * 1.67 * getSafetyMargin();
+    double drainRequirement = Math.pow(state().basementLevel, 1.4) * 1.67 * getSafetyMargin();
 
-    BasementRequest.basementTestString = "Maximum MP";
-    BasementRequest.basementTestCurrent = KoLCharacter.getMaximumMP();
-    BasementRequest.basementTestValue = (long) drainRequirement;
+    state().basementTestString = "Maximum MP";
+    state().basementTestCurrent = KoLCharacter.getMaximumMP();
+    state().basementTestValue = (long) drainRequirement;
 
-    BasementRequest.actualStatNeeded = DoubleModifier.MP;
+    state().actualStatNeeded = DoubleModifier.MP;
     if (StatBooster.moxieControlsMP()) {
-      BasementRequest.primaryBoost = DoubleModifier.MOX_PCT;
-      BasementRequest.secondaryBoost = DoubleModifier.MOX;
+      state().primaryBoost = DoubleModifier.MOX_PCT;
+      state().secondaryBoost = DoubleModifier.MOX;
     } else {
-      BasementRequest.primaryBoost = DoubleModifier.MYS_PCT;
-      BasementRequest.secondaryBoost = DoubleModifier.MYS;
+      state().primaryBoost = DoubleModifier.MYS_PCT;
+      state().secondaryBoost = DoubleModifier.MYS;
     }
 
     return drainRequirement;
@@ -839,22 +836,21 @@ public class BasementRequest extends AdventureRequest {
     // http://forums.kingdomofloathing.com/viewtopic.php?t=83342&start=201
     // drain requirement is 10.0 * x^1.4. Assume worst-case.
 
-    double drainRequirement =
-        Math.pow(BasementRequest.basementLevel, 1.4) * 10.0 * getSafetyMargin();
+    double drainRequirement = Math.pow(state().basementLevel, 1.4) * 10.0 * getSafetyMargin();
 
-    BasementRequest.basementTestString = "Maximum HP";
-    BasementRequest.basementTestCurrent = KoLCharacter.getMaximumHP();
+    state().basementTestString = "Maximum HP";
+    state().basementTestCurrent = KoLCharacter.getMaximumHP();
 
-    BasementRequest.actualStatNeeded = DoubleModifier.HP;
-    BasementRequest.primaryBoost = DoubleModifier.MUS_PCT;
-    BasementRequest.secondaryBoost = DoubleModifier.MUS;
+    state().actualStatNeeded = DoubleModifier.HP;
+    state().primaryBoost = DoubleModifier.MUS_PCT;
+    state().secondaryBoost = DoubleModifier.MUS;
 
     double damageAbsorb =
         1.0 - (Math.sqrt(Math.min(1000, KoLCharacter.getDamageAbsorption()) / 10.0) - 1.0) / 10.0;
     double healthRequirement = drainRequirement * damageAbsorb;
 
-    BasementRequest.basementTestValue = (long) healthRequirement;
-    BasementRequest.gauntletString =
+    state().basementTestValue = (long) healthRequirement;
+    state().gauntletString =
         (long) drainRequirement
             + " * "
             + KoLConstants.FLOAT_FORMAT.format(damageAbsorb)
@@ -869,7 +865,7 @@ public class BasementRequest extends AdventureRequest {
   private static boolean checkForDrainTest(final boolean autoSwitch, final String responseText) {
     if (responseText.contains("Grab the Handles")) {
       double drainRequirement = BasementRequest.updateMPDrainParameters();
-      BasementRequest.basementTest = TestType.MPDRAIN;
+      state().basementTest = TestType.MPDRAIN;
       BasementRequest.addDesiredEqualizer();
 
       if (KoLCharacter.getMaximumMP() < drainRequirement) {
@@ -881,7 +877,7 @@ public class BasementRequest extends AdventureRequest {
         }
 
         if (KoLCharacter.getMaximumMP() < drainRequirement) {
-          BasementRequest.basementErrorMessage = "Insufficient mana to continue.";
+          state().basementErrorMessage = "Insufficient mana to continue.";
           return true;
         }
       }
@@ -895,16 +891,16 @@ public class BasementRequest extends AdventureRequest {
 
     if (responseText.contains("Run the Gauntlet Gauntlet")) {
       double drainRequirement = BasementRequest.updateHPDrainParameters();
-      BasementRequest.basementTest = TestType.HPDRAIN;
+      state().basementTest = TestType.HPDRAIN;
       BasementRequest.addDesiredEqualizer();
 
       // Add some effects that improve Damage Absorption
       if (!KoLConstants.activeEffects.contains(EffectPool.get(EffectPool.ASTRAL_SHELL))) {
-        BasementRequest.desirableEffects.add(EffectPool.get(EffectPool.ASTRAL_SHELL));
+        state().desirableEffects.add(EffectPool.get(EffectPool.ASTRAL_SHELL));
       }
 
       if (!KoLConstants.activeEffects.contains(EffectPool.get(EffectPool.GHOSTLY_SHELL))) {
-        BasementRequest.desirableEffects.add(EffectPool.get(EffectPool.GHOSTLY_SHELL));
+        state().desirableEffects.add(EffectPool.get(EffectPool.GHOSTLY_SHELL));
       }
 
       double damageAbsorb =
@@ -920,11 +916,11 @@ public class BasementRequest extends AdventureRequest {
                   - (Math.sqrt(Math.min(1000, KoLCharacter.getDamageAbsorption()) / 10.0) - 1.0)
                       / 10.0;
           healthRequirement = drainRequirement * damageAbsorb;
-          BasementRequest.basementTestValue = (long) healthRequirement;
+          state().basementTestValue = (long) healthRequirement;
         }
 
         if (KoLCharacter.getMaximumHP() < healthRequirement) {
-          BasementRequest.basementErrorMessage = "Insufficient health to continue.";
+          state().basementErrorMessage = "Insufficient health to continue.";
           return true;
         }
       }
@@ -941,42 +937,42 @@ public class BasementRequest extends AdventureRequest {
 
   private static boolean checkForReward(final String responseText) {
     if (responseText.contains("De Los Dioses")) {
-      BasementRequest.basementTestString = "Encounter: De Los Dioses";
+      state().basementTestString = "Encounter: De Los Dioses";
       return true;
     }
 
     if (responseText.contains("The Dusk Zone")) {
-      BasementRequest.basementTestString = "Encounter: The Dusk Zone";
+      state().basementTestString = "Encounter: The Dusk Zone";
       return true;
     }
 
     if (responseText.contains("Giggity Bobbity Boo!")) {
-      BasementRequest.basementTestString = "Encounter: Giggity Bobbity Boo!";
+      state().basementTestString = "Encounter: Giggity Bobbity Boo!";
       return true;
     }
 
     if (responseText.contains("No Good Deed")) {
-      BasementRequest.basementTestString = "Encounter: No Good Deed";
+      state().basementTestString = "Encounter: No Good Deed";
       return true;
     }
 
     if (responseText.contains(">Fernswarthy's Basement, Level 500</b>")) {
-      BasementRequest.basementTestString = "Encounter: Fernswarthy's Basement, Level 500";
+      state().basementTestString = "Encounter: Fernswarthy's Basement, Level 500";
       return true;
     }
 
     if (responseText.contains("Got Silk?")) {
-      BasementRequest.basementTestString = "Encounter: Got Silk?/Leather is Betther";
+      state().basementTestString = "Encounter: Got Silk?/Leather is Betther";
       return true;
     }
 
     if (responseText.contains("Save the Dolls")) {
-      BasementRequest.basementTestString = "Encounter: Save the Dolls/Save the Cardboard";
+      state().basementTestString = "Encounter: Save the Dolls/Save the Cardboard";
       return true;
     }
 
     if (responseText.contains("Take the Red Pill")) {
-      BasementRequest.basementTestString = "Encounter: Take the Red Pill/Take the Blue Pill";
+      state().basementTestString = "Encounter: Take the Red Pill/Take the Blue Pill";
       return true;
     }
 
@@ -985,60 +981,58 @@ public class BasementRequest extends AdventureRequest {
 
   private static String monsterLevelString() {
     double level =
-        2.0 * Math.pow(BasementRequest.basementLevel, 1.4)
-            + KoLCharacter.getMonsterLevelAdjustment();
+        2.0 * Math.pow(state().basementLevel, 1.4) + KoLCharacter.getMonsterLevelAdjustment();
     return "Monster: Attack/Defense = " + (long) level;
   }
 
   private static boolean checkForMonster(final String responseText) {
     if (responseText.contains("Don't Fear the Ear")) {
       // Beast with X Ears
-      BasementRequest.basementMonster = "Beast with X Ears";
-      BasementRequest.basementTestString = BasementRequest.monsterLevelString();
+      state().basementMonster = "Beast with X Ears";
+      state().basementTestString = BasementRequest.monsterLevelString();
       return true;
     }
 
     if (responseText.contains("Commence to Pokin")) {
       // Beast with X Eyes
-      BasementRequest.basementMonster = "Beast with X Eyes";
-      BasementRequest.basementTestString = BasementRequest.monsterLevelString();
+      state().basementMonster = "Beast with X Eyes";
+      state().basementTestString = BasementRequest.monsterLevelString();
       return true;
     }
 
     if (responseText.contains("Stone Golem")) {
       // X Stone Golem
-      BasementRequest.basementMonster = "X Stone Golem";
-      BasementRequest.basementTestString = BasementRequest.monsterLevelString();
+      state().basementMonster = "X Stone Golem";
+      state().basementTestString = BasementRequest.monsterLevelString();
       return true;
     }
 
     if (responseText.contains("Hydra")) {
       // X-headed Hydra
-      BasementRequest.basementMonster = "X-headed Hydra";
-      BasementRequest.basementTestString = BasementRequest.monsterLevelString();
+      state().basementMonster = "X-headed Hydra";
+      state().basementTestString = BasementRequest.monsterLevelString();
       return true;
     }
 
     if (responseText.contains("Toast that Ghost")) {
       // Ghost of Fernswarthy's Grandfather
-      BasementRequest.basementMonster = "Ghost of Fernswarthy's Grandfather";
-      BasementRequest.basementTestString =
+      state().basementMonster = "Ghost of Fernswarthy's Grandfather";
+      state().basementTestString =
           BasementRequest.monsterLevelString() + "<br>Physically resistant";
       return true;
     }
 
     if (responseText.contains("Bottles of Beer on a Golem")) {
       // X Bottles of Beer on a Golem
-      BasementRequest.basementMonster = "X Bottles of Beer on a Golem";
-      BasementRequest.basementTestString =
-          BasementRequest.monsterLevelString() + "<br>Blocks most spells";
+      state().basementMonster = "X Bottles of Beer on a Golem";
+      state().basementTestString = BasementRequest.monsterLevelString() + "<br>Blocks most spells";
       return true;
     }
 
     if (responseText.contains("Collapse That Waveform")) {
       // X-dimensional horror
-      BasementRequest.basementMonster = "X-dimensional horror";
-      BasementRequest.basementTestString =
+      state().basementMonster = "X-dimensional horror";
+      state().basementTestString =
           BasementRequest.monsterLevelString() + "<br>Blocks physical attacks";
       return true;
     }
@@ -1047,36 +1041,36 @@ public class BasementRequest extends AdventureRequest {
   }
 
   private static void newBasementLevel(final String responseText) {
-    BasementRequest.basementErrorMessage = null;
-    BasementRequest.basementTestString = "None";
-    BasementRequest.basementTestValue = 0;
+    state().basementErrorMessage = null;
+    state().basementTestString = "None";
+    state().basementTestValue = 0;
 
-    BasementRequest.element1 = Element.NONE;
-    BasementRequest.element2 = Element.NONE;
-    BasementRequest.vulnerability = 0;
+    state().element1 = Element.NONE;
+    state().element2 = Element.NONE;
+    state().vulnerability = 0;
 
-    BasementRequest.goodelement = Element.NONE;
-    BasementRequest.goodphial = null;
-    BasementRequest.goodeffect = null;
+    state().goodelement = Element.NONE;
+    state().goodphial = null;
+    state().goodeffect = null;
 
-    BasementRequest.badeffect1 = null;
-    BasementRequest.badeffect2 = null;
-    BasementRequest.badeffect3 = null;
-    BasementRequest.badelement1 = Element.NONE;
-    BasementRequest.badelement2 = Element.NONE;
-    BasementRequest.badelement3 = Element.NONE;
+    state().badeffect1 = null;
+    state().badeffect2 = null;
+    state().badeffect3 = null;
+    state().badelement1 = Element.NONE;
+    state().badelement2 = Element.NONE;
+    state().badelement3 = Element.NONE;
 
     Matcher levelMatcher = BasementRequest.BASEMENT_PATTERN.matcher(responseText);
     if (!levelMatcher.find()) {
       return;
     }
 
-    BasementRequest.basementLevel = StringUtilities.parseInt(levelMatcher.group(1));
+    state().basementLevel = StringUtilities.parseInt(levelMatcher.group(1));
     KoLAdventure.lastLocationName = BasementRequest.getBasementLevelName();
   }
 
   public static final void checkBasement() {
-    BasementRequest.checkBasement(true, BasementRequest.lastResponseText);
+    BasementRequest.checkBasement(true, state().lastResponseText);
   }
 
   public static final void checkBasement(final String responseText) {
@@ -1084,18 +1078,18 @@ public class BasementRequest extends AdventureRequest {
   }
 
   public static final void checkBasement(final boolean autoSwitch, final String responseText) {
-    BasementRequest.lastResponseText = responseText;
+    state().lastResponseText = responseText;
 
-    BasementRequest.desirableEffects.clear();
+    state().desirableEffects.clear();
     BasementRequest.newBasementLevel(responseText);
 
     if (BasementRequest.checkForReward(responseText)) {
-      BasementRequest.basementTest = TestType.REWARD;
+      state().basementTest = TestType.REWARD;
       return;
     }
 
     if (BasementRequest.checkForElementalTest(autoSwitch, responseText)) {
-      BasementRequest.basementTest = TestType.ELEMENT;
+      state().basementTest = TestType.ELEMENT;
       return;
     }
 
@@ -1111,14 +1105,14 @@ public class BasementRequest extends AdventureRequest {
       return;
     }
 
-    BasementRequest.basementTest = TestType.MONSTER;
+    state().basementTest = TestType.MONSTER;
 
-    BasementRequest.basementTestCurrent = 0;
-    BasementRequest.basementTestValue = 0;
+    state().basementTestCurrent = 0;
+    state().basementTestValue = 0;
 
-    BasementRequest.actualStatNeeded = DoubleModifier.HP;
-    BasementRequest.primaryBoost = DoubleModifier.MUS_PCT;
-    BasementRequest.secondaryBoost = DoubleModifier.MUS;
+    state().actualStatNeeded = DoubleModifier.HP;
+    state().primaryBoost = DoubleModifier.MUS_PCT;
+    state().secondaryBoost = DoubleModifier.MUS;
 
     BasementRequest.addDesiredEqualizer();
 
@@ -1147,9 +1141,8 @@ public class BasementRequest extends AdventureRequest {
 
   private static void addDesirableEffects(final List<AdventureResult> sourceList) {
     for (AdventureResult effect : sourceList) {
-      if (BasementRequest.wantEffect(effect)
-          && !BasementRequest.desirableEffects.contains(effect)) {
-        BasementRequest.desirableEffects.add(effect);
+      if (BasementRequest.wantEffect(effect) && !state().desirableEffects.contains(effect)) {
+        state().desirableEffects.add(effect);
       }
     }
   }
@@ -1170,16 +1163,15 @@ public class BasementRequest extends AdventureRequest {
   public static final List<StatBooster> getStatBoosters() {
     List<StatBooster> targetList = new ArrayList<>();
 
-    BasementRequest.getStatBoosters(BasementRequest.desirableEffects, targetList);
+    BasementRequest.getStatBoosters(state().desirableEffects, targetList);
 
-    BasementRequest.getStatBoosters(getPotentialChanges(BasementRequest.primaryBoost), targetList);
-    BasementRequest.getStatBoosters(
-        getPotentialChanges(BasementRequest.secondaryBoost), targetList);
+    BasementRequest.getStatBoosters(getPotentialChanges(state().primaryBoost), targetList);
+    BasementRequest.getStatBoosters(getPotentialChanges(state().secondaryBoost), targetList);
 
-    if (BasementRequest.actualStatNeeded == DoubleModifier.HP) {
+    if (state().actualStatNeeded == DoubleModifier.HP) {
       BasementRequest.getStatBoosters(getPotentialChanges(DoubleModifier.HP_PCT), targetList);
       BasementRequest.getStatBoosters(getPotentialChanges(DoubleModifier.HP), targetList);
-    } else if (BasementRequest.actualStatNeeded == DoubleModifier.MP) {
+    } else if (state().actualStatNeeded == DoubleModifier.MP) {
       BasementRequest.getStatBoosters(getPotentialChanges(DoubleModifier.MP_PCT), targetList);
       BasementRequest.getStatBoosters(getPotentialChanges(DoubleModifier.MP), targetList);
     }
@@ -1189,23 +1181,23 @@ public class BasementRequest extends AdventureRequest {
   }
 
   public static long getBasementTestCurrent() {
-    return Double.valueOf(BasementRequest.basementTestCurrent).longValue();
+    return Double.valueOf(state().basementTestCurrent).longValue();
   }
 
   public static long getBasementTestValue() {
-    return Double.valueOf(BasementRequest.basementTestValue).longValue();
+    return Double.valueOf(state().basementTestValue).longValue();
   }
 
   public static DoubleModifier getActualStatNeeded() {
-    return BasementRequest.actualStatNeeded;
+    return state().actualStatNeeded;
   }
 
   public static DoubleModifier getPrimaryBoost() {
-    return BasementRequest.primaryBoost;
+    return state().primaryBoost;
   }
 
   public static DoubleModifier getSecondaryBoost() {
-    return BasementRequest.secondaryBoost;
+    return state().secondaryBoost;
   }
 
   private static List<AdventureResult> getPotentialChanges(final DoubleModifier modifier) {
