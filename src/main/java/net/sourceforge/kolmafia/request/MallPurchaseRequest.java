@@ -32,7 +32,14 @@ public class MallPurchaseRequest extends PurchaseRequest {
   private final int shopId;
 
   public static final Set<Integer> disabledStores = new HashSet<>();
-  public static final Set<Integer> ignoringStores = new HashSet<>();
+
+  public static class State {
+    private final Set<Integer> ignoringStores = new HashSet<>();
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().mallPurchaseRequest;
+  }
 
   public boolean isDisabled() {
     return isDisabled(this.shopId);
@@ -53,11 +60,11 @@ public class MallPurchaseRequest extends PurchaseRequest {
   }
 
   public static boolean isIgnoring(int shopId) {
-    return ignoringStores.contains(shopId);
+    return state().ignoringStores.contains(shopId);
   }
 
   public static void addIgnoringStore(int shopId) {
-    ignoringStores.add(shopId);
+    state().ignoringStores.add(shopId);
     NamedListenerRegistry.fireChange("(ignoringStore)");
     MallPriceManager.resetMallPrices(shopId);
   }
@@ -176,8 +183,7 @@ public class MallPurchaseRequest extends PurchaseRequest {
   }
 
   public static void reset() {
-    // Stores which ignore one player may not ignore another player
-    ignoringStores.clear();
+    state().ignoringStores.clear();
     // Each player chooses which stores to forbid
     forbiddenManager.reset();
   }

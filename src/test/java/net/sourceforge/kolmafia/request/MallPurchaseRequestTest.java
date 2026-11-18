@@ -38,7 +38,7 @@ public class MallPurchaseRequestTest {
   public void beforeEach() {
     Preferences.reset("mall purchase request");
     MallPurchaseRequest.disabledStores.clear();
-    MallPurchaseRequest.ignoringStores.clear();
+    MallPurchaseRequest.reset();
   }
 
   private MallPurchaseRequest makeMallPurchaseRequest(AdventureResult item) {

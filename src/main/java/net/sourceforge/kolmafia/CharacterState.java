@@ -4,6 +4,7 @@ import net.sourceforge.kolmafia.persistence.SkillDatabase;
 import net.sourceforge.kolmafia.request.ArcadeRequest;
 import net.sourceforge.kolmafia.request.BasementRequest;
 import net.sourceforge.kolmafia.request.DwarfFactoryRequest;
+import net.sourceforge.kolmafia.request.MallPurchaseRequest;
 import net.sourceforge.kolmafia.request.NPCPurchaseRequest;
 import net.sourceforge.kolmafia.request.RelayRequest;
 import net.sourceforge.kolmafia.request.UntinkerRequest;
@@ -59,4 +60,5 @@ public class CharacterState {
   public final IslandManager.State islandManager = new IslandManager.State();
   public final ClanManager.State clanManager = new ClanManager.State();
   public final MonsterManuelManager.State monsterManuelManager = new MonsterManuelManager.State();
+  public final MallPurchaseRequest.State mallPurchaseRequest = new MallPurchaseRequest.State();
 }

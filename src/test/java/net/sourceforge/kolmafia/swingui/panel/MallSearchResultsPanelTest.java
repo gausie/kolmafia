@@ -34,7 +34,7 @@ public class MallSearchResultsPanelTest {
   public void beforeEach() {
     Preferences.reset("mallSearchResultsPanel");
     MallPurchaseRequest.disabledStores.clear();
-    MallPurchaseRequest.ignoringStores.clear();
+    MallPurchaseRequest.reset();
   }
 
   @AfterEach
