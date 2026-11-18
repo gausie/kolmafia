@@ -170,16 +170,18 @@ public class VYKEACompanionData implements Comparable<VYKEACompanionData> {
   }
 
   public static VYKEACompanionData currentCompanion() {
-    String name = Preferences.getString("_VYKEACompanionName");
-    int level = Preferences.getInteger("_VYKEACompanionLevel");
     VYKEACompanionType type =
         VYKEACompanionData.stringToType(Preferences.getString("_VYKEACompanionType"));
+    if (type == VYKEACompanionType.NONE) {
+      return NO_COMPANION;
+    }
+
+    String name = Preferences.getString("_VYKEACompanionName");
+    int level = Preferences.getInteger("_VYKEACompanionLevel");
     AdventureResult rune =
         VYKEACompanionData.stringToRune(Preferences.getString("_VYKEACompanionRune"));
 
-    return type == VYKEACompanionType.NONE
-        ? NO_COMPANION
-        : new VYKEACompanionData(type, level, rune, name);
+    return new VYKEACompanionData(type, level, rune, name);
   }
 
   public VYKEACompanionData() {

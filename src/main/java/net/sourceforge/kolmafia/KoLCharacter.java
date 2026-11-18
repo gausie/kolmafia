@@ -5409,8 +5409,9 @@ public abstract class KoLCharacter {
       YouRobotManager.addRobotModifiers(newModifiers);
     }
 
-    if (VYKEACompanionData.currentCompanion() != VYKEACompanionData.NO_COMPANION) {
-      newModifiers.applyCompanionModifiers(VYKEACompanionData.currentCompanion());
+    var vykeaCompanion = VYKEACompanionData.currentCompanion();
+    if (vykeaCompanion != VYKEACompanionData.NO_COMPANION) {
+      newModifiers.applyCompanionModifiers(vykeaCompanion);
     }
 
     // add base modifiers (familiar experience, critical hits, adventures, and PvP fights)
