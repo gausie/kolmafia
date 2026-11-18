@@ -12,6 +12,7 @@ import net.sourceforge.kolmafia.session.DvorakManager;
 import net.sourceforge.kolmafia.session.EquipmentManager;
 import net.sourceforge.kolmafia.session.IslandManager;
 import net.sourceforge.kolmafia.session.LocketManager;
+import net.sourceforge.kolmafia.session.MonsterManuelManager;
 import net.sourceforge.kolmafia.session.ResultProcessor;
 import net.sourceforge.kolmafia.session.RumpleManager;
 import net.sourceforge.kolmafia.session.VolcanoMazeManager;
@@ -57,4 +58,5 @@ public class CharacterState {
   public final KoLAdventure.State kolAdventure = new KoLAdventure.State();
   public final IslandManager.State islandManager = new IslandManager.State();
   public final ClanManager.State clanManager = new ClanManager.State();
+  public final MonsterManuelManager.State monsterManuelManager = new MonsterManuelManager.State();
 }

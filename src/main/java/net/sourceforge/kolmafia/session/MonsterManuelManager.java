@@ -2,15 +2,14 @@ package net.sourceforge.kolmafia.session;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.MonsterData.Attribute;
 import net.sourceforge.kolmafia.RequestLogger;
@@ -22,9 +21,43 @@ import net.sourceforge.kolmafia.request.MonsterManuelRequest;
 import net.sourceforge.kolmafia.utilities.StringUtilities;
 
 public class MonsterManuelManager {
-  private static final Map<Integer, String> manuelEntries = new TreeMap<>();
-  private static final Map<Integer, Integer> manuelFactoidCounts = new TreeMap<>();
+  private static final int ALL_FACTOIDS = 3;
+
+  private static final Map<Integer, String> completeEntries = new TreeMap<>();
   private static final Set<Integer> variableNamedMonsters = new TreeSet<>();
+
+  public static class State {
+    private final Map<Integer, String> manuelEntries = new TreeMap<>();
+    private final Map<Integer, Integer> manuelFactoidCounts = new TreeMap<>();
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().monsterManuelManager;
+  }
+
+  private static String cachedEntry(final int id) {
+    String entry = MonsterManuelManager.completeEntries.get(id);
+    return entry != null ? entry : state().manuelEntries.get(id);
+  }
+
+  private static Integer cachedFactoids(final int id) {
+    if (MonsterManuelManager.completeEntries.containsKey(id)) {
+      return ALL_FACTOIDS;
+    }
+    return state().manuelFactoidCounts.get(id);
+  }
+
+  private static void cacheEntry(final int id, final String entry, final int factoids) {
+    if (factoids >= ALL_FACTOIDS && !MonsterManuelManager.variableNamedMonsters.contains(id)) {
+      MonsterManuelManager.completeEntries.put(id, entry);
+      state().manuelEntries.remove(id);
+      state().manuelFactoidCounts.remove(id);
+      return;
+    }
+
+    state().manuelEntries.put(id, entry);
+    state().manuelFactoidCounts.put(id, factoids);
+  }
 
   static {
     MonsterManuelManager.variableNamedMonsters.add(1667); // Your winged yeti
@@ -41,31 +74,10 @@ public class MonsterManuelManager {
   private MonsterManuelManager() {}
 
   public static void flushCache() {
-    MonsterManuelManager.manuelEntries.clear();
-    MonsterManuelManager.manuelFactoidCounts.clear();
+    MonsterManuelManager.completeEntries.clear();
+    state().manuelEntries.clear();
+    state().manuelFactoidCounts.clear();
     MonsterManuelManager.updates.clear();
-  }
-
-  public static void reset() {
-    // Reset Your winged yeti and You the Adventurer
-    for (int id : MonsterManuelManager.variableNamedMonsters) {
-      MonsterManuelManager.reset(MonsterDatabase.findMonsterById(id));
-    }
-
-    Iterator<Entry<Integer, Integer>> entryIterator =
-        MonsterManuelManager.manuelFactoidCounts.entrySet().iterator();
-
-    // Remove all entries that have less than 3 factoids, since the
-    // current player may know more.
-    while (entryIterator.hasNext()) {
-      Entry<Integer, Integer> entry = entryIterator.next();
-      Integer key = entry.getKey();
-      Integer value = entry.getValue();
-      if (value < 3) {
-        MonsterManuelManager.manuelEntries.remove(key);
-        entryIterator.remove();
-      }
-    }
   }
 
   public static void reset(MonsterData monster) {
@@ -73,8 +85,9 @@ public class MonsterManuelManager {
     if (monster != null) {
       int id = monster.getId();
       if (id > 0) {
-        MonsterManuelManager.manuelEntries.remove(id);
-        MonsterManuelManager.manuelFactoidCounts.remove(id);
+        MonsterManuelManager.completeEntries.remove(id);
+        state().manuelEntries.remove(id);
+        state().manuelFactoidCounts.remove(id);
       }
     }
   }
@@ -83,7 +96,7 @@ public class MonsterManuelManager {
     MonsterData monster = MonsterDatabase.findMonsterById(id);
 
     // See if this is a new entry
-    String old = MonsterManuelManager.manuelEntries.get(id);
+    String old = MonsterManuelManager.cachedEntry(id);
     if (old != null && old.equals(text)) {
       // We have seen this exact Manuel entry before.
       return monster;
@@ -94,11 +107,10 @@ public class MonsterManuelManager {
 
     // Detach the entry from the page text and store in entry map
     String entry = text;
-    MonsterManuelManager.manuelEntries.put(id, entry);
 
     // Count the factoids and remember that, too.
     int factoids = MonsterManuelManager.countFactoids(entry);
-    MonsterManuelManager.manuelFactoidCounts.put(id, factoids);
+    MonsterManuelManager.cacheEntry(id, entry, factoids);
 
     // Extract some fields from the entry
 
@@ -518,12 +530,12 @@ public class MonsterManuelManager {
     }
 
     // See if we have it cached
-    String text = MonsterManuelManager.manuelEntries.get(id);
+    String text = MonsterManuelManager.cachedEntry(id);
     if (text == null && id > 0) {
       // No. Attempt to look up the monster in your quest log
       MonsterManuelRequest request = new MonsterManuelRequest(id);
       RequestThread.postRequest(request);
-      text = MonsterManuelManager.manuelEntries.get(id);
+      text = MonsterManuelManager.cachedEntry(id);
     }
 
     return text == null ? MonsterManuelManager.NO_FACTOIDS : text;
@@ -559,12 +571,12 @@ public class MonsterManuelManager {
     }
 
     // See if we have it cached
-    Integer factoids = MonsterManuelManager.manuelFactoidCounts.get(id);
+    Integer factoids = MonsterManuelManager.cachedFactoids(id);
     if (factoids == null && id > 0 && !cachedOnly) {
       // No. Attempt to look up the monster in your quest log
       MonsterManuelRequest request = new MonsterManuelRequest(id);
       RequestThread.postRequest(request);
-      factoids = MonsterManuelManager.manuelFactoidCounts.get(id);
+      factoids = MonsterManuelManager.cachedFactoids(id);
     }
 
     return factoids == null ? 0 : factoids;

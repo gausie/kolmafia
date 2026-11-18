@@ -201,7 +201,6 @@ public class LoginManager {
     HermitRequest.reset();
     FalloutShelterRequest.reset();
     MallPurchaseRequest.reset();
-    MonsterManuelManager.reset();
     SpecialOutfit.forgetCheckpoints();
 
     KoLmafia.updateDisplay("Initializing session for " + username + "...");

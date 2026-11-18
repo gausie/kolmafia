@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import internal.helpers.Cleanups;
 import java.util.List;
 import java.util.Map;
+import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.MonsterData.Attribute;
 import net.sourceforge.kolmafia.persistence.MonsterDatabase;
@@ -90,5 +91,31 @@ public class MonsterManuelManagerTest {
       assertTrue(value instanceof String);
       assertEquals("some", (String) value);
     }
+  }
+
+  @Test
+  public void completeEntriesSurviveACharacterChange() {
+    String text = html("request/test_monster_manuel_monster1.html");
+    int monsterId = MonsterDatabase.findMonster("ancient unspeakable bugbear").getId();
+
+    MonsterManuelManager.registerMonster(monsterId, text);
+    KoLCharacter.reset(false);
+
+    assertEquals(3, MonsterManuelManager.getFactoidsAvailable(monsterId, true));
+  }
+
+  @Test
+  public void partialEntriesDoNotSurviveACharacterChange() {
+    String text =
+        html("request/test_monster_manuel_monster1.html")
+            .replaceFirst("(<ul><li>[^<]*)<li>.*</ul>", "$1</ul>");
+    int monsterId = MonsterDatabase.findMonster("ancient unspeakable bugbear").getId();
+
+    MonsterManuelManager.registerMonster(monsterId, text);
+    assertEquals(1, MonsterManuelManager.getFactoidsAvailable(monsterId, true));
+
+    KoLCharacter.reset(false);
+
+    assertEquals(0, MonsterManuelManager.getFactoidsAvailable(monsterId, true));
   }
 }
