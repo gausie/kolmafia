@@ -352,7 +352,6 @@ public abstract class KoLCharacter {
     // Clear some of the standard lists so they don't
     // carry over from player to player.
     GoalManager.clearGoals();
-    KoLConstants.recentEffects.clear();
     KoLConstants.activeEffects.clear();
 
     // Don't reuse NPC food & drink from a previous login
@@ -1238,7 +1237,7 @@ public abstract class KoLCharacter {
     state().stillsAvailable = -1;
     state().mindControlLevel = 0;
     state().radSickness = 0;
-    KoLConstants.recentEffects.clear();
+    ResultProcessor.clearRecentEffects();
     KoLConstants.activeEffects.clear();
     ChezSnooteeRequest.reset();
     MicroBreweryRequest.reset();

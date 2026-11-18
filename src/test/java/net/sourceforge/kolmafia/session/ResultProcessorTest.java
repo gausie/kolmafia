@@ -596,7 +596,7 @@ public class ResultProcessorTest {
 
       ResultProcessor.applyEffects();
       assertThat(INIGOS.getCount(KoLConstants.activeEffects), is(5));
-      assertThat(KoLConstants.recentEffects, hasSize(0));
+      assertThat(ResultProcessor.state().recentEffects, hasSize(0));
     }
 
     @Test
@@ -699,7 +699,7 @@ public class ResultProcessorTest {
     void refreshingClearsRecentEffects() {
       ResultProcessor.processResult(EffectPool.get(EffectPool.INIGOS, 5));
       ResultProcessor.setActiveEffects(List.of());
-      assertThat(KoLConstants.recentEffects, hasSize(0));
+      assertThat(ResultProcessor.state().recentEffects, hasSize(0));
       assertThat(KoLConstants.activeEffects, hasSize(0));
     }
 

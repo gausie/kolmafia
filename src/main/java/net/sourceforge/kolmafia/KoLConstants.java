@@ -649,7 +649,6 @@ public interface KoLConstants extends UtilityConstants {
   List<UseSkillRequest> combatSkills = LockableListFactory.getInstance(UseSkillRequest.class);
 
   List<AdventureResult> activeEffects = LockableListFactory.getInstance(AdventureResult.class);
-  ArrayList<AdventureResult> recentEffects = new ArrayList<>();
 
   List<AdventureResult> hermitItems = LockableListFactory.getInstance(AdventureResult.class);
   List<String> restaurantItems = LockableListFactory.getInstance(String.class);

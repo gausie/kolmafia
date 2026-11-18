@@ -65,6 +65,18 @@ public class ResultProcessor {
 
   private static boolean autoCrafting = false;
 
+  public static class State {
+    final List<AdventureResult> recentEffects = new ArrayList<>();
+  }
+
+  static State state() {
+    return KoLmafia.characterState().resultProcessor;
+  }
+
+  public static void clearRecentEffects() {
+    state().recentEffects.clear();
+  }
+
   public static Pattern ITEM_TABLE_PATTERN =
       Pattern.compile(
           "<table class=\"item\".*?rel=\"(.*?)\".*?title=\"(.*?)\".*?descitem\\(([\\d]*)\\).*?</table>");
@@ -1061,7 +1073,7 @@ public class ResultProcessor {
       int active = result.getCount(KoLConstants.activeEffects);
       int duration = result.getCount();
       shouldRefresh |= duration > 0 ? active == 0 : active == duration;
-      AdventureResult.addResultToList(KoLConstants.recentEffects, result);
+      AdventureResult.addResultToList(state().recentEffects, result);
     } else if (resultName.equals(AdventureResult.SUBSTATS)) {
       // Update substat delta and fullstat delta, if necessary
       int[] counts = result.getCounts();
@@ -1181,14 +1193,14 @@ public class ResultProcessor {
 
     record Change(int effectId, int before, int after) {}
     var changes = new ArrayList<Change>();
-    for (AdventureResult effect : KoLConstants.recentEffects) {
+    for (AdventureResult effect : state().recentEffects) {
       int before = effect.getCount(KoLConstants.activeEffects);
       AdventureResult.addResultToList(KoLConstants.activeEffects, effect);
       changes.add(
           new Change(effect.getEffectId(), before, effect.getCount(KoLConstants.activeEffects)));
     }
 
-    KoLConstants.recentEffects.clear();
+    state().recentEffects.clear();
     LockableListFactory.sort(KoLConstants.activeEffects);
 
     if (oldCount != KoLConstants.activeEffects.size()) {
@@ -1203,7 +1215,7 @@ public class ResultProcessor {
   public static void setActiveEffects(final List<AdventureResult> effects) {
     var before = effectCounts(KoLConstants.activeEffects);
 
-    KoLConstants.recentEffects.clear();
+    state().recentEffects.clear();
     KoLConstants.activeEffects.clear();
     KoLConstants.activeEffects.addAll(effects);
     LockableListFactory.sort(KoLConstants.activeEffects);
