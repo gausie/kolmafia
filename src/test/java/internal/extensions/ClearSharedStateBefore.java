@@ -22,7 +22,6 @@ import net.sourceforge.kolmafia.request.GenericRequest;
 import net.sourceforge.kolmafia.request.RelayRequest;
 import net.sourceforge.kolmafia.request.StandardRequest;
 import net.sourceforge.kolmafia.session.ChoiceManager;
-import net.sourceforge.kolmafia.session.LimitMode;
 import net.sourceforge.kolmafia.textui.command.AbstractCommand;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -51,7 +50,6 @@ public class ClearSharedStateBefore implements BeforeAllCallback {
     Preferences.saveSettingsToFile = false;
     // re-register default commands
     AbstractCommand.clear();
-    KoLCharacter.setCurrentRun(0);
     KoLmafiaCLI.registerCommands();
     KoLmafia.lastMessage = KoLmafia.NO_MESSAGE;
     KoLmafia.forceContinue();
@@ -62,7 +60,6 @@ public class ClearSharedStateBefore implements BeforeAllCallback {
     RelayRequest.reset();
     StandardRequest.reset();
     KoLConstants.activeEffects.clear();
-    KoLCharacter.setLimitMode(LimitMode.NONE);
     FightRequest.currentRound = 0;
     ChoiceManager.handlingChoice = false;
     ChoiceManager.reset();

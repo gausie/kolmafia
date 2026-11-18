@@ -8748,7 +8748,7 @@ public abstract class RuntimeLibrary {
   }
 
   public static Value minstrel_quest(ScriptRuntime controller) {
-    return DataTypes.makeBooleanValue(KoLCharacter.minstrelAttention);
+    return DataTypes.makeBooleanValue(KoLCharacter.getMinstrelAttention());
   }
 
   public static Value my_companion(ScriptRuntime controller) {

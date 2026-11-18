@@ -179,27 +179,6 @@ public abstract class KoLCharacter {
   private static int userId = 0;
   private static String playerId = "0";
 
-  // Things which can change over the course of playing
-
-  private static List<String> avatar = Collections.emptyList();
-  private static String title = "";
-
-  private static long currentHP, maximumHP, baseMaxHP;
-  private static long currentMP, maximumMP, baseMaxMP;
-
-  // Plumbers only
-  private static int currentPP, maximumPP;
-
-  // Robots only
-  private static int youRobotEnergy, youRobotScraps;
-
-  // Wildfire only
-  private static int wildfireWater;
-
-  private static int audience = 0;
-
-  private static LimitMode limitMode = LimitMode.NONE;
-
   public static final int MAX_BASEPOINTS = 65535;
 
   public static final SortedListModel<String> battleSkillNames = new SortedListModel<>();
@@ -207,13 +186,6 @@ public abstract class KoLCharacter {
   // Status pane data which is rendered whenever
   // the user issues a "status" type command.
 
-  private static long availableMeat = 0;
-  private static long closetMeat = 0;
-  private static int fullness = 0;
-  private static int spleenUse = 0;
-  private static int daycount = 0;
-  private static int turnsPlayed = 0;
-  private static int currentRun = 0;
   private static long rollover = 0;
   private static int globalDaycount = 0;
 
@@ -226,24 +198,12 @@ public abstract class KoLCharacter {
             var elt = (FamiliarData) element;
             return KoLCharacter.isUsable(elt);
           });
-  public static String currentFamiliarImage = null;
-  public static FamiliarData[] currentPokeFam =
-      new FamiliarData[] {
-        FamiliarData.NO_FAMILIAR, FamiliarData.NO_FAMILIAR, FamiliarData.NO_FAMILIAR
-      };
-
-  // Minstrel data (Avatar of Boris)
-  public static AdventureResult currentInstrument = null;
-  public static int minstrelLevel = 0;
-  public static boolean minstrelAttention = false;
-
   // Pastamancer Pasta Thralls
 
   public static final LockableListModel<PastaThrallData> pastaThralls = new LockableListModel<>();
 
   private static KoLAdventure selectedLocation;
 
-  private static int autoAttackAction = 0;
   private static boolean ignoreZoneWarnings = false;
 
   // Put things that allocate AdventureResult objects AFTER previous
@@ -264,6 +224,36 @@ public abstract class KoLCharacter {
       new PreferenceModifiers("_voteModifier", ModifierType.LOCAL_VOTE);
 
   public static class State {
+    private List<String> avatar = Collections.emptyList();
+    private String title = "";
+    private long currentHP = 0;
+    private long maximumHP = 0;
+    private long baseMaxHP = 0;
+    private long currentMP = 0;
+    private long maximumMP = 0;
+    private long baseMaxMP = 0;
+    private int currentPP = 0;
+    private int maximumPP = 0;
+    private int youRobotEnergy = 0;
+    private int youRobotScraps = 0;
+    private int wildfireWater = 0;
+    private int audience = 0;
+    private LimitMode limitMode = LimitMode.NONE;
+    private long availableMeat = 0;
+    private long closetMeat = 0;
+    private int fullness = 0;
+    private int spleenUse = 0;
+    private int daycount = 0;
+    private int turnsPlayed = 0;
+    private int currentRun = 0;
+    private String currentFamiliarImage = null;
+    private FamiliarData[] currentPokeFam = {
+      FamiliarData.NO_FAMILIAR, FamiliarData.NO_FAMILIAR, FamiliarData.NO_FAMILIAR
+    };
+    private AdventureResult currentInstrument = null;
+    private int minstrelLevel = 0;
+    private boolean minstrelAttention = false;
+    private int autoAttackAction = 0;
     private final long[] triggerSubpoints = {Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE};
     private final int[] triggerItem = new int[3];
     private FamiliarData currentFamiliar = FamiliarData.NO_FAMILIAR;
@@ -462,11 +452,11 @@ public abstract class KoLCharacter {
   }
 
   public static final void setFullness(final int fullness) {
-    KoLCharacter.fullness = Math.max(0, fullness);
+    state().fullness = Math.max(0, fullness);
   }
 
   public static final int getFullness() {
-    return KoLCharacter.fullness;
+    return state().fullness;
   }
 
   public static boolean canExpandStomachCapacity() {
@@ -574,14 +564,14 @@ public abstract class KoLCharacter {
 
   public static void setSpleenUse(int spleenUse) {
     int value = Math.max(0, spleenUse);
-    if (KoLCharacter.spleenUse != value) {
-      KoLCharacter.spleenUse = value;
+    if (state().spleenUse != value) {
+      state().spleenUse = value;
       KoLCharacter.updateStatus();
     }
   }
 
   public static int getSpleenUse() {
-    return KoLCharacter.spleenUse;
+    return state().spleenUse;
   }
 
   public static boolean canExpandSpleenCapacity() {
@@ -658,9 +648,9 @@ public abstract class KoLCharacter {
     // Note that we assume that a "set" will do; the images will be overlaid
     // upon each other, rather than being arranged in a specific order.
 
-    if (KoLCharacter.avatar.size() == images.size()) {
+    if (state().avatar.size() == images.size()) {
       boolean changed = false;
-      Set<String> currentImages = new HashSet<>(KoLCharacter.avatar);
+      Set<String> currentImages = new HashSet<>(state().avatar);
       for (String image : images) {
         if (!currentImages.contains(image)) {
           changed = true;
@@ -672,7 +662,7 @@ public abstract class KoLCharacter {
       }
     }
 
-    KoLCharacter.avatar = images;
+    state().avatar = images;
 
     String prefix = KoLmafia.imageServerPath();
     boolean female = false;
@@ -702,7 +692,7 @@ public abstract class KoLCharacter {
    * @return The avatar for this character
    */
   public static final List<String> getAvatar() {
-    return KoLCharacter.avatar;
+    return state().avatar;
   }
 
   /**
@@ -711,7 +701,7 @@ public abstract class KoLCharacter {
    * @param title The title for this character
    */
   public static void setTitle(final String title) {
-    KoLCharacter.title = title;
+    state().title = title;
   }
 
   /**
@@ -720,7 +710,7 @@ public abstract class KoLCharacter {
    * @return The title for this character
    */
   public static String getTitle() {
-    return KoLCharacter.title;
+    return state().title;
   }
 
   private static Gender setGender() {
@@ -934,7 +924,7 @@ public abstract class KoLCharacter {
   }
 
   public static final int getAudience() {
-    return KoLCharacter.audience;
+    return state().audience;
   }
 
   public static final int getAudienceLimit() {
@@ -946,15 +936,15 @@ public abstract class KoLCharacter {
 
   public static final void setAudience(final int newAudience) {
     int limit = KoLCharacter.getAudienceLimit();
-    KoLCharacter.audience = newAudience > limit ? limit : Math.max(newAudience, -limit);
+    state().audience = newAudience > limit ? limit : Math.max(newAudience, -limit);
   }
 
   public static final void incrementAudience(final int incAudience) {
-    KoLCharacter.setAudience(KoLCharacter.audience + incAudience);
+    KoLCharacter.setAudience(state().audience + incAudience);
   }
 
   public static final void decrementAudience(final int decAudience) {
-    KoLCharacter.setAudience(KoLCharacter.audience - decAudience);
+    KoLCharacter.setAudience(state().audience - decAudience);
   }
 
   public static final int getAbsorbs() {
@@ -1201,37 +1191,36 @@ public abstract class KoLCharacter {
 
         switch (Preferences.getString("currentLlamaForm")) {
           case "Bird" -> {
-            KoLCharacter.limitMode = LimitMode.BIRD;
+            state().limitMode = LimitMode.BIRD;
             return;
           }
           case "Roach" -> {
-            KoLCharacter.limitMode = LimitMode.ROACH;
+            state().limitMode = LimitMode.ROACH;
             return;
           }
           case "Mole" -> {
-            KoLCharacter.limitMode = LimitMode.MOLE;
+            state().limitMode = LimitMode.MOLE;
             return;
           }
         }
 
         if (KoLConstants.activeEffects.contains(ASTRAL)) {
-          KoLCharacter.limitMode = LimitMode.ASTRAL;
+          state().limitMode = LimitMode.ASTRAL;
           return;
         }
 
         // The LimitMode can cleanup after itself without making requests
-        KoLCharacter.limitMode.finish();
+        state().limitMode.finish();
 
         // If it does require making requests, can't do it in a fight or choice
-        if (KoLCharacter.limitMode.requiresReset()
-            && !GenericRequest.abortIfInFightOrChoice(true)) {
+        if (state().limitMode.requiresReset() && !GenericRequest.abortIfInFightOrChoice(true)) {
           resetAfter = true;
         }
       }
       case BATMAN -> BatManager.setCombatSkills();
     }
 
-    KoLCharacter.limitMode = limitmode;
+    state().limitMode = limitmode;
 
     if (resetAfter) {
       KoLmafia.resetAfterLimitmode();
@@ -1243,7 +1232,7 @@ public abstract class KoLCharacter {
   }
 
   public static LimitMode getLimitMode() {
-    return KoLCharacter.limitMode;
+    return state().limitMode;
   }
 
   public static void enterLimitmode(final LimitMode limitmode) {
@@ -1251,7 +1240,7 @@ public abstract class KoLCharacter {
       return;
     }
 
-    KoLCharacter.limitMode = limitmode;
+    state().limitMode = limitmode;
 
     KoLCharacter.resetSkills();
     EquipmentManager.removeAllEquipment();
@@ -1293,9 +1282,9 @@ public abstract class KoLCharacter {
    * @param baseMaxHP The base value for the character's maximum HP
    */
   public static final void setHP(final long currentHP, final long maximumHP, final long baseMaxHP) {
-    KoLCharacter.currentHP = currentHP < 0 ? 0 : Math.min(currentHP, maximumHP);
-    KoLCharacter.maximumHP = maximumHP;
-    KoLCharacter.baseMaxHP = baseMaxHP;
+    state().currentHP = currentHP < 0 ? 0 : Math.min(currentHP, maximumHP);
+    state().maximumHP = maximumHP;
+    state().baseMaxHP = baseMaxHP;
 
     KoLCharacter.updateStatus();
   }
@@ -1306,7 +1295,7 @@ public abstract class KoLCharacter {
    * @return The character's current HP
    */
   public static final long getCurrentHP() {
-    return KoLCharacter.currentHP;
+    return state().currentHP;
   }
 
   /**
@@ -1315,7 +1304,7 @@ public abstract class KoLCharacter {
    * @return The character's maximum HP
    */
   public static final long getMaximumHP() {
-    return KoLCharacter.maximumHP;
+    return state().maximumHP;
   }
 
   /**
@@ -1324,7 +1313,7 @@ public abstract class KoLCharacter {
    * @return The base value for the character's maximum HP
    */
   public static final long getBaseMaxHP() {
-    return KoLCharacter.baseMaxHP;
+    return state().baseMaxHP;
   }
 
   /**
@@ -1335,9 +1324,9 @@ public abstract class KoLCharacter {
    * @param baseMaxMP The base value for the character's maximum MP
    */
   public static final void setMP(final long currentMP, final long maximumMP, final long baseMaxMP) {
-    KoLCharacter.currentMP = currentMP < 0 ? 0 : Math.min(currentMP, maximumMP);
-    KoLCharacter.maximumMP = maximumMP;
-    KoLCharacter.baseMaxMP = baseMaxMP;
+    state().currentMP = currentMP < 0 ? 0 : Math.min(currentMP, maximumMP);
+    state().maximumMP = maximumMP;
+    state().baseMaxMP = baseMaxMP;
 
     KoLCharacter.updateStatus();
   }
@@ -1348,7 +1337,7 @@ public abstract class KoLCharacter {
    * @return The character's current MP
    */
   public static final long getCurrentMP() {
-    return KoLCharacter.currentMP;
+    return state().currentMP;
   }
 
   /**
@@ -1357,7 +1346,7 @@ public abstract class KoLCharacter {
    * @return The character's maximum MP
    */
   public static final long getMaximumMP() {
-    return KoLCharacter.maximumMP;
+    return state().maximumMP;
   }
 
   /**
@@ -1366,7 +1355,7 @@ public abstract class KoLCharacter {
    * @return The base value for the character's maximum MP
    */
   public static final long getBaseMaxMP() {
-    return KoLCharacter.baseMaxMP;
+    return state().baseMaxMP;
   }
 
   /**
@@ -1375,7 +1364,7 @@ public abstract class KoLCharacter {
    * @param youRobotEnergy The character's current energy
    */
   public static final void setYouRobotEnergy(final int youRobotEnergy) {
-    KoLCharacter.youRobotEnergy = youRobotEnergy;
+    state().youRobotEnergy = youRobotEnergy;
 
     KoLCharacter.updateStatus();
   }
@@ -1386,7 +1375,7 @@ public abstract class KoLCharacter {
    * @return The character's energy
    */
   public static final int getYouRobotEnergy() {
-    return KoLCharacter.youRobotEnergy;
+    return state().youRobotEnergy;
   }
 
   /**
@@ -1395,7 +1384,7 @@ public abstract class KoLCharacter {
    * @param youRobotScraps The character's current scraps
    */
   public static final void setYouRobotScraps(final int youRobotScraps) {
-    KoLCharacter.youRobotScraps = youRobotScraps;
+    state().youRobotScraps = youRobotScraps;
 
     KoLCharacter.updateStatus();
   }
@@ -1406,7 +1395,7 @@ public abstract class KoLCharacter {
    * @return The character's scraps
    */
   public static final int getYouRobotScraps() {
-    return KoLCharacter.youRobotScraps;
+    return state().youRobotScraps;
   }
 
   /**
@@ -1416,8 +1405,8 @@ public abstract class KoLCharacter {
    * @param maximumPP The character's maximum PP value
    */
   public static final void setPP(final int currentPP, final int maximumPP) {
-    KoLCharacter.currentPP = currentPP;
-    KoLCharacter.maximumPP = maximumPP;
+    state().currentPP = currentPP;
+    state().maximumPP = maximumPP;
 
     KoLCharacter.updateStatus();
   }
@@ -1428,7 +1417,7 @@ public abstract class KoLCharacter {
    * @return The character's current PP
    */
   public static final int getCurrentPP() {
-    return KoLCharacter.currentPP;
+    return state().currentPP;
   }
 
   /**
@@ -1437,7 +1426,7 @@ public abstract class KoLCharacter {
    * @return The character's maximum PP
    */
   public static final int getMaximumPP() {
-    return KoLCharacter.maximumPP;
+    return state().maximumPP;
   }
 
   /**
@@ -1446,7 +1435,7 @@ public abstract class KoLCharacter {
    * @return The character's water
    */
   public static final int getWildfireWater() {
-    return KoLCharacter.wildfireWater;
+    return state().wildfireWater;
   }
 
   /**
@@ -1455,7 +1444,7 @@ public abstract class KoLCharacter {
    * @param wildfireWater The character's current water
    */
   public static final void setWildfireWater(final int wildfireWater) {
-    KoLCharacter.wildfireWater = wildfireWater;
+    state().wildfireWater = wildfireWater;
 
     KoLCharacter.updateStatus();
   }
@@ -1465,16 +1454,16 @@ public abstract class KoLCharacter {
   }
 
   public static final void resetCurrentPP() {
-    KoLCharacter.currentPP = KoLCharacter.maximumPP = calculateMaximumPP();
+    state().currentPP = state().maximumPP = calculateMaximumPP();
   }
 
   public static final void deltaPP(final int delta) {
-    KoLCharacter.currentPP += delta;
-    KoLCharacter.maximumPP += delta;
+    state().currentPP += delta;
+    state().maximumPP += delta;
   }
 
   public static final void spendPP(int pp) {
-    KoLCharacter.currentPP -= pp;
+    state().currentPP -= pp;
   }
 
   /**
@@ -1506,11 +1495,11 @@ public abstract class KoLCharacter {
    * @return The amount of meat in the character's closet.
    */
   public static final long getClosetMeat() {
-    return KoLCharacter.closetMeat;
+    return state().closetMeat;
   }
 
   public static final void setClosetMeat(final long closetMeat) {
-    KoLCharacter.closetMeat = closetMeat;
+    state().closetMeat = closetMeat;
   }
 
   /**
@@ -1538,8 +1527,8 @@ public abstract class KoLCharacter {
    * @param availableMeat The character's available meat for spending
    */
   public static final void setAvailableMeat(final long availableMeat) {
-    if (KoLCharacter.availableMeat != availableMeat) {
-      KoLCharacter.availableMeat = availableMeat;
+    if (state().availableMeat != availableMeat) {
+      state().availableMeat = availableMeat;
       MallSearchFrame.updateMeat();
     }
   }
@@ -1551,7 +1540,7 @@ public abstract class KoLCharacter {
    * @return The character's available meat for spending
    */
   public static final long getAvailableMeat() {
-    return KoLCharacter.getLimitMode().limitMeat() ? 0 : KoLCharacter.availableMeat;
+    return KoLCharacter.getLimitMode().limitMeat() ? 0 : state().availableMeat;
   }
 
   public static int freeRestsAvailable() {
@@ -1985,13 +1974,13 @@ public abstract class KoLCharacter {
 
   /** Accessor method to retrieve the total number of turns the character has used this run. */
   public static final int getCurrentRun() {
-    return KoLCharacter.currentRun;
+    return state().currentRun;
   }
 
   public static final void setCurrentRun(final int currentRun) {
     boolean changed =
-        KoLCharacter.currentRun != currentRun && KoLCharacter.currentRun != 0 && currentRun != 0;
-    KoLCharacter.currentRun = currentRun;
+        state().currentRun != currentRun && state().currentRun != 0 && currentRun != 0;
+    state().currentRun = currentRun;
     if (changed) {
       BanishManager.recalculate();
       TrackManager.recalculate();
@@ -2012,20 +2001,20 @@ public abstract class KoLCharacter {
    * ascensions.
    */
   public static final int getTurnsPlayed() {
-    return KoLCharacter.turnsPlayed;
+    return state().turnsPlayed;
   }
 
   public static final void setTurnsPlayed(final int turnsPlayed) {
-    KoLCharacter.turnsPlayed = turnsPlayed;
+    state().turnsPlayed = turnsPlayed;
   }
 
   /** Accessor method to retrieve the current daycount for this run */
   public static final int getCurrentDays() {
-    return KoLCharacter.daycount;
+    return state().daycount;
   }
 
   public static final void setCurrentDays(final int daycount) {
-    KoLCharacter.daycount = daycount;
+    state().daycount = daycount;
   }
 
   /** Accessor method to retrieve the global daycount */
@@ -3549,7 +3538,7 @@ public abstract class KoLCharacter {
    * @return String
    */
   public static final int getAutoAttackAction() {
-    return KoLCharacter.autoAttackAction;
+    return state().autoAttackAction;
   }
 
   /**
@@ -3558,7 +3547,7 @@ public abstract class KoLCharacter {
    * @param autoAttackAction the current auto attack action
    */
   public static final void setAutoAttackAction(final int autoAttackAction) {
-    KoLCharacter.autoAttackAction = autoAttackAction;
+    state().autoAttackAction = autoAttackAction;
   }
 
   public static final void setIgnoreZoneWarnings(boolean ignore) {
@@ -4183,9 +4172,7 @@ public abstract class KoLCharacter {
   }
 
   public static final String getFamiliarImage() {
-    return KoLCharacter.currentFamiliarImage == null
-        ? "debug.gif"
-        : KoLCharacter.currentFamiliarImage;
+    return state().currentFamiliarImage == null ? "debug.gif" : state().currentFamiliarImage;
   }
 
   public static final void setFamiliarImage() {
@@ -4209,7 +4196,7 @@ public abstract class KoLCharacter {
   public static final void setFamiliarImage(final String directory, final String image) {
     String path =
         (directory == null || directory.equals("itemimages")) ? image : (directory + "/" + image);
-    KoLCharacter.currentFamiliarImage = path;
+    state().currentFamiliarImage = path;
     FamiliarDatabase.setFamiliarImageLocation(KoLCharacter.getFamiliar().getId(), path);
     NamedListenerRegistry.fireChange("(familiar image)");
   }
@@ -4230,20 +4217,20 @@ public abstract class KoLCharacter {
     if (slot < 0 || slot > 2) {
       return FamiliarData.NO_FAMILIAR;
     }
-    return KoLCharacter.currentPokeFam[slot] == null
+    return state().currentPokeFam[slot] == null
         ? FamiliarData.NO_FAMILIAR
-        : KoLCharacter.currentPokeFam[slot];
+        : state().currentPokeFam[slot];
   }
 
   public static final FamiliarData[] getPokeTeam() {
-    return KoLCharacter.currentPokeFam;
+    return state().currentPokeFam;
   }
 
   public static final void setPokeFam(final int slot, final FamiliarData familiar) {
     if (slot < 0 || slot > 2) {
       return;
     }
-    KoLCharacter.currentPokeFam[slot] = familiar;
+    state().currentPokeFam[slot] = familiar;
   }
 
   /**
@@ -4252,21 +4239,25 @@ public abstract class KoLCharacter {
    * @return AdventureResult The current instrument
    */
   public static final AdventureResult getCurrentInstrument() {
-    return KoLCharacter.currentInstrument;
+    return state().currentInstrument;
   }
 
   public static final void setCurrentInstrument(AdventureResult instrument) {
-    KoLCharacter.currentInstrument = instrument;
+    state().currentInstrument = instrument;
     KoLCharacter.recalculateAdjustments();
     KoLCharacter.updateStatus();
   }
 
+  public static boolean getMinstrelAttention() {
+    return state().minstrelAttention;
+  }
+
   public static final int getMinstrelLevel() {
-    return KoLCharacter.minstrelLevel;
+    return state().minstrelLevel;
   }
 
   public static final void setMinstrelLevel(int minstrelLevel) {
-    KoLCharacter.minstrelLevel = minstrelLevel;
+    state().minstrelLevel = minstrelLevel;
     KoLCharacter.recalculateAdjustments();
     KoLCharacter.updateStatus();
   }
@@ -4277,9 +4268,9 @@ public abstract class KoLCharacter {
 
   public static final void setClancy(
       final int level, final AdventureResult instrument, final boolean attention) {
-    KoLCharacter.minstrelLevel = level;
-    KoLCharacter.currentInstrument = instrument;
-    KoLCharacter.minstrelAttention = attention;
+    state().minstrelLevel = level;
+    state().currentInstrument = instrument;
+    state().minstrelAttention = attention;
     KoLCharacter.recalculateAdjustments();
     KoLCharacter.updateStatus();
   }
@@ -5385,9 +5376,8 @@ public abstract class KoLCharacter {
           DoubleModifier.MOX, -KoLCharacter.getRadSickness(), ModifierType.PATH, "Rads");
     }
 
-    if (KoLCharacter.inAxecore() && KoLCharacter.currentInstrument != null) {
-      newModifiers.applyMinstrelModifiers(
-          KoLCharacter.minstrelLevel, KoLCharacter.currentInstrument);
+    if (KoLCharacter.inAxecore() && state().currentInstrument != null) {
+      newModifiers.applyMinstrelModifiers(state().minstrelLevel, state().currentInstrument);
     }
 
     if (KoLCharacter.isJarlsberg() && state().companion != null) {
