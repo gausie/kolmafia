@@ -76,11 +76,6 @@ public class IslandManager {
   private static int hippyMin = 0;
   private static int hippyMax = 0;
 
-  // Data about sidequests
-  private static String currentJunkyardTool = "";
-  private static String currentJunkyardLocation = "";
-  private static int currentNunneryMeat = 0;
-
   public enum Quest {
     NONE,
     JUNKYARD,
@@ -119,12 +114,6 @@ public class IslandManager {
       Preferences.setInteger("lastBattlefieldReset", KoLCharacter.getAscensions());
       IslandManager.resetIsland();
     }
-
-    // Set variables from user settings
-
-    IslandManager.currentJunkyardTool = Preferences.getString("currentJunkyardTool");
-    IslandManager.currentJunkyardLocation = Preferences.getString("currentJunkyardLocation");
-    IslandManager.currentNunneryMeat = Preferences.getInteger("currentNunneryMeat");
   }
 
   private static Quest quest = Quest.NONE;
@@ -220,7 +209,7 @@ public class IslandManager {
   }
 
   public static final int currentNunneryMeat() {
-    return IslandManager.currentNunneryMeat;
+    return Preferences.getInteger("currentNunneryMeat");
   }
 
   public static final int fratboysDefeatedPerBattle() {
@@ -260,18 +249,16 @@ public class IslandManager {
   }
 
   public static final void resetGremlinTool() {
-    IslandManager.currentJunkyardTool = "";
     Preferences.setString("currentJunkyardTool", "");
-    IslandManager.currentJunkyardLocation = "Yossarian";
     Preferences.setString("currentJunkyardLocation", "Yossarian");
   }
 
   public static final String currentJunkyardTool() {
-    return IslandManager.currentJunkyardTool;
+    return Preferences.getString("currentJunkyardTool");
   }
 
   public static final String currentJunkyardLocation() {
-    return IslandManager.currentJunkyardLocation;
+    return Preferences.getString("currentJunkyardLocation");
   }
 
   public static final boolean junkyardQuestActive() {
@@ -317,10 +304,7 @@ public class IslandManager {
 
   public static final void addNunneryMeat(final AdventureResult result) {
     int delta = result.getCount();
-    IslandManager.currentNunneryMeat =
-        Preferences.increment("currentNunneryMeat", delta, 100000, false);
-
-    int recovered = IslandManager.currentNunneryMeat;
+    int recovered = Preferences.increment("currentNunneryMeat", delta, 100000, false);
     int remaining = 100000 - recovered;
     String message =
         "The nuns take "
@@ -1175,8 +1159,8 @@ public class IslandManager {
   };
 
   private static void parseJunkyard(final String responseText) {
-    String tool = IslandManager.currentJunkyardTool;
-    String location = IslandManager.currentJunkyardLocation;
+    String tool = Preferences.getString("currentJunkyardTool");
+    String location = Preferences.getString("currentJunkyardLocation");
     boolean done = false;
 
     // The last time I saw my <tool> it was <location>.
@@ -1216,10 +1200,8 @@ public class IslandManager {
       done = true;
     }
 
-    if (!location.equals(IslandManager.currentJunkyardLocation)) {
-      IslandManager.currentJunkyardTool = tool;
+    if (!location.equals(Preferences.getString("currentJunkyardLocation"))) {
       Preferences.setString("currentJunkyardTool", tool);
-      IslandManager.currentJunkyardLocation = location;
       Preferences.setString("currentJunkyardLocation", location);
     }
 
