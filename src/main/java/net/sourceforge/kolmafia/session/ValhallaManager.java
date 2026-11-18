@@ -36,7 +36,6 @@ import net.sourceforge.kolmafia.request.MicroBreweryRequest;
 import net.sourceforge.kolmafia.request.PlaceRequest;
 import net.sourceforge.kolmafia.request.StorageRequest;
 import net.sourceforge.kolmafia.request.StorageRequest.StorageRequestType;
-import net.sourceforge.kolmafia.request.UntinkerRequest;
 import net.sourceforge.kolmafia.request.UseItemRequest;
 import net.sourceforge.kolmafia.request.coinmaster.HermitRequest;
 
@@ -186,7 +185,6 @@ public class ValhallaManager {
       KoLmafia.resetCounters();
       ValhallaManager.resetPerAscensionCounters();
 
-      UntinkerRequest.reset();
       KoLCharacter.setGuildStoreOpen(false);
     } finally {
       PreferenceListenerRegistry.deferPreferenceListeners(false);

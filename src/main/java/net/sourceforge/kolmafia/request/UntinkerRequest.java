@@ -28,19 +28,20 @@ public class UntinkerRequest extends GenericRequest {
   private static final GenericRequest AVAILABLE_CHECKER =
       new PlaceRequest("forestvillage", "fv_untinker", true);
 
-  private static boolean canUntinker;
-  private static int lastUserId = -1;
+  public static class State {
+    private boolean checked = false;
+    private boolean canUntinker = false;
+  }
+
+  private static State state() {
+    return KoLmafia.characterState().untinkerRequest;
+  }
 
   private static final AdventureResult SCREWDRIVER = ItemPool.get(ItemPool.RUSTY_SCREWDRIVER, -1);
 
   private final int itemId;
   private int iterationsNeeded;
   private AdventureResult item;
-
-  public static final void reset() {
-    UntinkerRequest.canUntinker = false;
-    UntinkerRequest.lastUserId = -1;
-  }
 
   public UntinkerRequest(final int itemId) {
     this(itemId, Integer.MAX_VALUE);
@@ -99,9 +100,9 @@ public class UntinkerRequest extends GenericRequest {
       UntinkerRequest.AVAILABLE_CHECKER.run();
 
       if (!UntinkerRequest.AVAILABLE_CHECKER.responseText.contains("<select")) {
-        UntinkerRequest.canUntinker = UntinkerRequest.completeQuest();
+        state().canUntinker = UntinkerRequest.completeQuest();
 
-        if (!UntinkerRequest.canUntinker) {
+        if (!state().canUntinker) {
           return;
         }
 
@@ -144,8 +145,8 @@ public class UntinkerRequest extends GenericRequest {
       QuestDatabase.setQuestProgress(Quest.UNTINKER, QuestDatabase.FINISHED);
     }
 
-    UntinkerRequest.lastUserId = KoLCharacter.getPlayerId();
-    UntinkerRequest.canUntinker =
+    state().checked = true;
+    state().canUntinker =
         responseText.contains("you don't have anything like that")
             || responseText.contains("<select name=whichitem>");
 
@@ -167,11 +168,11 @@ public class UntinkerRequest extends GenericRequest {
   }
 
   public static final boolean canUntinker() {
-    if (UntinkerRequest.lastUserId == KoLCharacter.getPlayerId()) {
-      return UntinkerRequest.canUntinker;
+    if (state().checked) {
+      return state().canUntinker;
     }
 
-    UntinkerRequest.lastUserId = KoLCharacter.getPlayerId();
+    state().checked = true;
 
     // If the person does not have the accomplishment, visit
     // the untinker to ensure that they get the quest.
@@ -181,11 +182,11 @@ public class UntinkerRequest extends GenericRequest {
     // "I can take apart anything that's put together with meat
     // paste, but you don't have anything like that..."
 
-    UntinkerRequest.canUntinker =
+    state().canUntinker =
         UntinkerRequest.AVAILABLE_CHECKER.responseText.contains("you don't have anything like that")
             || UntinkerRequest.AVAILABLE_CHECKER.responseText.contains("<select name=whichitem>");
 
-    return UntinkerRequest.canUntinker;
+    return state().canUntinker;
   }
 
   public static final boolean completeQuest() {
