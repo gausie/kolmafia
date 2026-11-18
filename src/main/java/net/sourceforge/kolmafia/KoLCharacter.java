@@ -208,12 +208,11 @@ public abstract class KoLCharacter {
         ItemPool.get(ItemPool.MARBLE_WAND, 1)
       };
 
-  private static final PreferenceModifiers mummeryMods =
-      new PreferenceModifiers("_mummeryMods", ModifierType.MUMMERY);
-  private static final PreferenceModifiers voteMods =
-      new PreferenceModifiers("_voteModifier", ModifierType.LOCAL_VOTE);
-
   public static class State {
+    private final PreferenceModifiers mummeryMods =
+        new PreferenceModifiers("_mummeryMods", ModifierType.MUMMERY);
+    private final PreferenceModifiers voteMods =
+        new PreferenceModifiers("_voteModifier", ModifierType.LOCAL_VOTE);
     private List<String> avatar = Collections.emptyList();
     private String title = "";
     private long currentHP = 0;
@@ -5272,7 +5271,7 @@ public abstract class KoLCharacter {
     }
 
     // Mummery
-    newModifiers.add(mummeryMods.get());
+    newModifiers.add(state().mummeryMods.get());
 
     // Add modifiers from inventory
     if (InventoryManager.getCount(ItemPool.FISHING_POLE) > 0) {
@@ -5295,7 +5294,7 @@ public abstract class KoLCharacter {
     newModifiers.add(ModifierDatabase.getModifiers(ModifierType.HORSERY, horsery));
 
     // Voting Booth
-    newModifiers.add(voteMods.get());
+    newModifiers.add(state().voteMods.get());
 
     // Miscellaneous
     newModifiers.add(ModifierDatabase.getModifiers(ModifierType.GENERATED, "_userMods"));

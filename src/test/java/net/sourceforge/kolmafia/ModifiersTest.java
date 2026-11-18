@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.sourceforge.kolmafia.AscensionPath.Path;
 import net.sourceforge.kolmafia.equipment.Slot;
+import net.sourceforge.kolmafia.listener.PreferenceListenerRegistry;
 import net.sourceforge.kolmafia.modifiers.BitmapModifier;
 import net.sourceforge.kolmafia.modifiers.BooleanModifier;
 import net.sourceforge.kolmafia.modifiers.DerivedModifier;
@@ -2381,6 +2382,39 @@ public class ModifiersTest {
         }
       }
       assertThat(modifier.getTag() + value, matchesPattern(modifier.getTagPattern()));
+    }
+  }
+
+  @Nested
+  class PreferenceModifiers {
+    @ParameterizedTest
+    @ValueSource(strings = {"_mummeryMods", "_voteModifier"})
+    void seesChangesMadeWhileListenersAreDeferred(final String property) {
+      KoLCharacter.recalculateAdjustments();
+      PreferenceListenerRegistry.deferPreferenceListeners(true);
+      try (var cleanups = withProperty(property, "Item Drop: +25")) {
+        KoLCharacter.recalculateAdjustments();
+        assertThat(
+            KoLCharacter.getCurrentModifiers().getDouble(DoubleModifier.ITEMDROP), equalTo(25.0));
+      } finally {
+        PreferenceListenerRegistry.deferPreferenceListeners(false);
+      }
+    }
+
+    @Test
+    void eachPlayerHasTheirOwnModifiers() {
+      try (var cleanups = withProperty("_mummeryMods", "Item Drop: +25")) {
+        KoLCharacter.recalculateAdjustments();
+        assertThat(
+            KoLCharacter.getCurrentModifiers().getDouble(DoubleModifier.ITEMDROP), equalTo(25.0));
+
+        KoLCharacter.reset("ModifiersTestOther");
+        KoLCharacter.recalculateAdjustments();
+        assertThat(
+            KoLCharacter.getCurrentModifiers().getDouble(DoubleModifier.ITEMDROP), equalTo(0.0));
+      } finally {
+        KoLCharacter.reset("ModifiersTest");
+      }
     }
   }
 }
