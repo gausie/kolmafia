@@ -60,7 +60,7 @@ class PreferencesTest {
     String EMPTY_USER = "Empty";
     KoLCharacter.reset(EMPTY_USER);
     KoLCharacter.reset(true);
-    KoLCharacter.setUserId(0);
+    KoLCharacter.setPlayerId(0);
     File userFile = new File("settings/" + EMPTY_USER.toLowerCase() + "_prefs.txt");
     File backupUserFile = new File("settings/" + EMPTY_USER.toLowerCase() + "_prefs.bak");
     verboseDelete(userFile);
@@ -96,7 +96,7 @@ class PreferencesTest {
 
   @Test
   void BaseUserName() {
-    String testName = KoLCharacter.getUserName();
+    String testName = KoLCharacter.getPlayerName();
     String result = Preferences.baseUserName(testName);
     assertEquals(testName.toLowerCase(), result, "Base User Name does not match");
   }
@@ -121,7 +121,7 @@ class PreferencesTest {
 
   @Test
   void PreferenceProperties() {
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     Preferences.setString("userPref", "local");
 
     boolean result = Preferences.isGlobalProperty("userPref");
@@ -279,7 +279,7 @@ class PreferencesTest {
 
   @Test
   void perUserString() {
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     String propName = "saveState";
     String propValue = "Vicuña"; // see me sneak a character set test in here...
 
@@ -290,7 +290,7 @@ class PreferencesTest {
 
   @Test
   void perUserBoolean() {
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     String propName = "saveSettingsOnSet";
 
     Preferences.setBoolean(userName, propName, true);
@@ -300,7 +300,7 @@ class PreferencesTest {
 
   @Test
   void perUserInteger() {
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     String propName = "saveState";
     Integer propValue = 44;
 
@@ -313,7 +313,7 @@ class PreferencesTest {
 
   @Test
   void perUserLong() {
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     String propName = "saveState";
     Long propValue = 443L;
 
@@ -326,7 +326,7 @@ class PreferencesTest {
 
   @Test
   void perUserFloat() {
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     String propName = "saveState";
     Float propValue = 443.3f;
 
@@ -339,7 +339,7 @@ class PreferencesTest {
 
   @Test
   void perUserDouble() {
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     String propName = "saveState";
     Double propValue = 443d;
 
@@ -571,7 +571,7 @@ class PreferencesTest {
     assertFalse(Preferences.propertyExists(name, false));
     assertFalse(Preferences.isGlobalProperty(name));
     // Create it as user
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     Preferences.setString(userName, name, value);
     // Exists as user
     assertFalse(Preferences.propertyExists(name, true));
@@ -659,7 +659,7 @@ class PreferencesTest {
   public void exerciseGetStringVariant() {
     String name = "makeMineAlso"; // makeAndTestUserProperty using the same name breaks
     String value = "the P Funk";
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
     Preferences.setString(userName, name, value);
     assertEquals(value, Preferences.getString(name, false));
     name = "lastUsername"; // global

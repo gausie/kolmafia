@@ -281,7 +281,7 @@ public class MoodTrigger implements Comparable<MoodTrigger> {
     if (this.skill != null) {
       int casts = Math.max(this.count, this.count * multiplicity);
       this.skill.setBuffCount(casts);
-      this.skill.setTarget(KoLCharacter.getUserName());
+      this.skill.setTarget(KoLCharacter.getPlayerName());
       if (this.effect != null) {
         this.skill.setDesiredEffect(this.effect.getEffectId());
       }

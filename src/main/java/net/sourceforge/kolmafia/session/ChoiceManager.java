@@ -2454,7 +2454,7 @@ public abstract class ChoiceManager {
       ChoiceManager.action = PostChoiceAction.NONE;
       switch (action) {
         case INITIALIZE:
-          LoginManager.login(KoLCharacter.getUserName());
+          LoginManager.login(KoLCharacter.getPlayerName());
           break;
         case ASCEND:
           ValhallaManager.postAscension();

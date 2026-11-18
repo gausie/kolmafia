@@ -29,7 +29,7 @@ public class ChibiBuddyManager {
     var rng = new Random();
     var player =
         (contacts.size() == 0)
-            ? KoLCharacter.getUserName()
+            ? KoLCharacter.getPlayerName()
             : contacts.get(rng.nextInt(contacts.size()));
     return "Li'l " + player;
   }

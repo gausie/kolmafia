@@ -33,7 +33,7 @@ public class QuestLogRequestTest {
   }
 
   private static Cleanups withQuestPlayerName() {
-    var currentUser = KoLCharacter.getUserName();
+    var currentUser = KoLCharacter.getPlayerName();
     KoLCharacter.reset("Ryo_Sangnoir");
     QuestDatabase.reset();
     return new Cleanups(

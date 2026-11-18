@@ -24,7 +24,7 @@ class SpelunkyRequestTest {
   public void resetCharAndPrefs() {
     KoLCharacter.reset("");
     KoLCharacter.reset(true);
-    KoLCharacter.setUserId(0);
+    KoLCharacter.setPlayerId(0);
   }
 
   @Test

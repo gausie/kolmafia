@@ -322,7 +322,7 @@ public class ChatParser {
     String sender = line.substring(0, line.indexOf(" ("));
     sender = KoLConstants.ANYTAG_PATTERN.matcher(sender).replaceAll("");
 
-    String recipient = KoLCharacter.getUserName();
+    String recipient = KoLCharacter.getPlayerName();
 
     String content = line.substring(line.indexOf(":") + 9).trim();
     if (Preferences.getBoolean("chatBeep")) {
@@ -335,7 +335,7 @@ public class ChatParser {
 
   private static void parsePrivateSendMessage(
       final List<ChatMessage> chatMessages, final String line) {
-    String sender = KoLCharacter.getUserName();
+    String sender = KoLCharacter.getPlayerName();
 
     String recipient = line.substring(0, line.indexOf(":"));
     recipient = KoLConstants.ANYTAG_PATTERN.matcher(recipient).replaceAll("").substring(11);

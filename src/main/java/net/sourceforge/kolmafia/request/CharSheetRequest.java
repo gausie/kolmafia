@@ -83,7 +83,7 @@ public class CharSheetRequest extends GenericRequest {
     }
 
     var id = tokens[pos];
-    KoLCharacter.setUserId(StringUtilities.parseInt(id.substring(3, id.length() - 1)));
+    KoLCharacter.setPlayerId(StringUtilities.parseInt(id.substring(3, id.length() - 1)));
     pos++;
 
     String className = tokens[++pos].trim();

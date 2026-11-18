@@ -585,7 +585,7 @@ public class MallSearchRequest extends GenericRequest {
         continue;
       }
 
-      if (KoLCharacter.getUserId() == storeId) {
+      if (KoLCharacter.getPlayerId() == storeId) {
         // Add a blue gradient background and a title attribute to explain.
         store =
             store.replaceFirst(

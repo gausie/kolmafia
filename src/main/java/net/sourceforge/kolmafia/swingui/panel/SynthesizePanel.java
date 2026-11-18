@@ -133,7 +133,7 @@ public class SynthesizePanel extends JPanel implements ActionListener, Listener 
   }
 
   private static boolean haveSpleenAvailable() {
-    boolean loggedIn = KoLCharacter.getUserId() > 0;
+    boolean loggedIn = KoLCharacter.getPlayerId() > 0;
     return !loggedIn || KoLCharacter.getSpleenLimit() > KoLCharacter.getSpleenUse();
   }
 
@@ -153,7 +153,7 @@ public class SynthesizePanel extends JPanel implements ActionListener, Listener 
   private JPanel addFilters() {
     JPanel filterPanel = new JPanel();
 
-    boolean loggedIn = KoLCharacter.getUserId() > 0;
+    boolean loggedIn = KoLCharacter.getPlayerId() > 0;
     this.availableChecked = loggedIn && !KoLCharacter.canInteract();
     this.chocolateChecked = false;
     this.blacklistChecked = true;
@@ -824,7 +824,7 @@ public class SynthesizePanel extends JPanel implements ActionListener, Listener 
     protected void execute() {
       if (SynthesizePanel.this.candy1() == null
           || SynthesizePanel.this.candy2() == null
-          || KoLCharacter.getUserId() == 0) {
+          || KoLCharacter.getPlayerId() == 0) {
         return;
       }
 

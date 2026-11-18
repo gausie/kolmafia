@@ -331,8 +331,8 @@ public class UseSkillRequest extends GenericRequest implements Comparable<UseSki
     if (this.isBuff) {
       if (target == null
           || target.trim().isEmpty()
-          || target.equals(KoLCharacter.getPlayerId())
-          || target.equals(KoLCharacter.getUserName())) {
+          || target.equals(String.valueOf(KoLCharacter.getPlayerId()))
+          || target.equals(KoLCharacter.getPlayerName())) {
         this.target = null;
         this.addFormField("targetplayer", KoLCharacter.getPlayerId());
       } else {
@@ -1825,7 +1825,7 @@ public class UseSkillRequest extends GenericRequest implements Comparable<UseSki
   public static final UseSkillRequest getInstance(
       final int skillId, final String target, final int buffCount, final int desiredEffect) {
     UseSkillRequest request = new UseSkillRequest(skillId);
-    request.setTarget(target == null || target.isEmpty() ? KoLCharacter.getUserName() : target);
+    request.setTarget(target == null || target.isEmpty() ? KoLCharacter.getPlayerName() : target);
     request.setBuffCount(buffCount);
     request.setDesiredEffect(desiredEffect);
     return request;

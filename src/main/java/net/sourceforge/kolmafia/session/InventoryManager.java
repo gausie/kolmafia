@@ -1774,7 +1774,7 @@ public abstract class InventoryManager {
   }
 
   public static void checkJickSword() {
-    var playerId = KoLCharacter.getUserId();
+    var playerId = KoLCharacter.getPlayerId();
     if (playerId <= 0) {
       return;
     }
@@ -2097,7 +2097,7 @@ public abstract class InventoryManager {
       return true;
     }
     // If we've already nagged, don't nag. Unless the user wants us to nag. Then, nag.
-    if (InventoryManager.askedAboutCrafting == KoLCharacter.getUserId()
+    if (InventoryManager.askedAboutCrafting == KoLCharacter.getPlayerId()
         && Preferences.getInteger("promptAboutCrafting") < 2) {
       return true;
     }
@@ -2144,7 +2144,7 @@ public abstract class InventoryManager {
       return false;
     }
 
-    InventoryManager.askedAboutCrafting = KoLCharacter.getUserId();
+    InventoryManager.askedAboutCrafting = KoLCharacter.getPlayerId();
 
     return true;
   }

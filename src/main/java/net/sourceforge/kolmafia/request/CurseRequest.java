@@ -26,7 +26,7 @@ public class CurseRequest extends GenericRequest {
   private static final AdventureResult MARSHMALLOW = ItemPool.get(ItemPool.MARSHMALLOW, 1);
 
   public CurseRequest(final AdventureResult item) {
-    this(item, KoLCharacter.getPlayerId(), "");
+    this(item, String.valueOf(KoLCharacter.getPlayerId()), "");
   }
 
   public CurseRequest(final AdventureResult item, final String target, final String message) {

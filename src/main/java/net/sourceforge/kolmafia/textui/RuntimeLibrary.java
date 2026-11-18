@@ -5296,7 +5296,7 @@ public abstract class RuntimeLibrary {
 
   public static Value session_logs(ScriptRuntime controller, final Value dayCount) {
     return RuntimeLibrary.getSessionLogs(
-        controller, KoLCharacter.getUserName(), (int) dayCount.intValue());
+        controller, KoLCharacter.getPlayerName(), (int) dayCount.intValue());
   }
 
   public static Value session_logs(
@@ -7448,11 +7448,11 @@ public abstract class RuntimeLibrary {
   }
 
   public static Value my_name(ScriptRuntime controller) {
-    return new Value(KoLCharacter.getUserName());
+    return new Value(KoLCharacter.getPlayerName());
   }
 
   public static Value my_id(ScriptRuntime controller) {
-    return new Value(KoLCharacter.getPlayerId());
+    return new Value(String.valueOf(KoLCharacter.getPlayerId()));
   }
 
   public static Value my_hash(ScriptRuntime controller) {

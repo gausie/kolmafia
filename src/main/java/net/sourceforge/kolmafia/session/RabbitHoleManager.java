@@ -890,7 +890,7 @@ public abstract class RabbitHoleManager {
     }
     board = new Board(config);
 
-    if (save && !KoLCharacter.getUserName().equals("")) {
+    if (save && !KoLCharacter.getPlayerName().equals("")) {
       Preferences.setString("lastChessboard", board.config());
     }
   }

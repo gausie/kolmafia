@@ -239,7 +239,7 @@ public class RequestLogger extends NullStream {
 
   public static PrintStream openStream(
       final String filename, final PrintStream originalStream, boolean hasLocation) {
-    if (!hasLocation && KoLCharacter.getUserName().isEmpty()) {
+    if (!hasLocation && KoLCharacter.getPlayerName().isEmpty()) {
       return NullStream.INSTANCE;
     }
 
@@ -296,7 +296,7 @@ public class RequestLogger extends NullStream {
     RequestLogger.sessionStream =
         RequestLogger.openStream(
             KoLConstants.SESSIONS_DIRECTORY
-                + StringUtilities.globalStringReplace(KoLCharacter.getUserName(), " ", "_")
+                + StringUtilities.globalStringReplace(KoLCharacter.getPlayerName(), " ", "_")
                 + "_"
                 + KoLConstants.DAILY_FORMAT.format(new Date())
                 + ".txt",

@@ -173,12 +173,6 @@ public abstract class KoLCharacter {
   // Create this early before subsequent initializers want to look at it.
   private static final Modifiers currentModifiers = new Modifiers();
 
-  // Things that cannot be changed
-
-  private static String username = "";
-  private static int userId = 0;
-  private static String playerId = "0";
-
   public static final int MAX_BASEPOINTS = 65535;
 
   public static final SortedListModel<String> battleSkillNames = new SortedListModel<>();
@@ -312,25 +306,25 @@ public abstract class KoLCharacter {
     return KoLmafia.characterState().kolCharacter;
   }
 
-  public static final void reset(final String newUserName) {
-    if (newUserName.equals(KoLCharacter.username)) {
+  public static final void reset(final String newPlayerName) {
+    if (newPlayerName.equals(KoLCharacter.getPlayerName())) {
       return;
     }
 
     // Check that character names contain a narrow range of characters. Note
     // that we explicitly allow empty usernames so we can revert to the initial
     // not-logged-in state.
-    if (!newUserName.matches("^[a-zA-Z_ 0-9]{3,30}$") && !newUserName.isEmpty()) {
+    if (!newPlayerName.matches("^[a-zA-Z_ 0-9]{3,30}$") && !newPlayerName.isEmpty()) {
       return;
     }
 
     // Apparently the CodeQL security scan requires this as a fix...
-    if (newUserName.contains("..")) {
+    if (newPlayerName.contains("..")) {
       return;
     }
 
-    KoLCharacter.username = newUserName;
-    Preferences.reset(KoLCharacter.username);
+    KoLmafia.resetCharacterState(newPlayerName, 0);
+    Preferences.reset(newPlayerName);
     KoLCharacter.reset(true);
   }
 
@@ -596,41 +590,33 @@ public abstract class KoLCharacter {
    *
    * @return The name of this character
    */
-  public static final String getUserName() {
-    return KoLCharacter.username;
+  public static final String getPlayerName() {
+    var state = KoLmafia.characterState();
+    return state == null ? "" : state.getPlayerName();
   }
 
   public static final String baseUserName() {
-    return Preferences.baseUserName(KoLCharacter.username);
+    return Preferences.baseUserName(KoLCharacter.getPlayerName());
   }
 
   /**
-   * Accessor method to set the user Id associated with this character.
+   * Accessor method to set the player Id associated with this character.
    *
-   * @param userId The user Id associated with this character
+   * @param playerId The player Id associated with this character
    */
-  public static final void setUserId(final int userId) {
-    KoLCharacter.userId = userId;
-    KoLCharacter.playerId = String.valueOf(userId);
-    ContactManager.registerPlayerId(KoLCharacter.username, String.valueOf(userId));
+  public static final void setPlayerId(final int playerId) {
+    KoLmafia.characterState().setPlayerId(playerId);
+    ContactManager.registerPlayerId(KoLCharacter.getPlayerName(), String.valueOf(playerId));
   }
 
   /**
-   * Accessor method to retrieve the user Id associated with this character.
+   * Accessor method to retrieve the player Id associated with this character.
    *
-   * @return The user Id associated with this character
+   * @return The player Id associated with this character
    */
-  public static final String getPlayerId() {
-    return KoLCharacter.playerId;
-  }
-
-  /**
-   * Accessor method to retrieve the user Id associated with this character.
-   *
-   * @return The user Id associated with this character
-   */
-  public static final int getUserId() {
-    return KoLCharacter.userId;
+  public static final int getPlayerId() {
+    var state = KoLmafia.characterState();
+    return state == null ? 0 : state.getPlayerId();
   }
 
   /**

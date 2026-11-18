@@ -2821,15 +2821,15 @@ public class Player {
   }
 
   /**
-   * Sets the user id
+   * Sets the player id
    *
-   * @param id The user id
+   * @param id The player id
    * @return Returns value to previous value
    */
-  public static Cleanups withUserId(final int id) {
-    var oldId = KoLCharacter.getUserId();
-    KoLCharacter.setUserId(id);
-    return new Cleanups(() -> KoLCharacter.setUserId(oldId));
+  public static Cleanups withPlayerId(final int id) {
+    var oldId = KoLCharacter.getPlayerId();
+    KoLCharacter.setPlayerId(id);
+    return new Cleanups(() -> KoLCharacter.setPlayerId(oldId));
   }
 
   /**

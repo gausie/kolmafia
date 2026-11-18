@@ -329,7 +329,7 @@ public class MallPurchaseRequest extends PurchaseRequest {
 
   @Override
   public void run() {
-    if (this.shopId == KoLCharacter.getUserId()) {
+    if (this.shopId == KoLCharacter.getPlayerId()) {
       return;
     }
 

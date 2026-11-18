@@ -77,7 +77,7 @@ public class FightRequestTest {
   public void beforeEach() {
     KoLCharacter.reset("");
     KoLCharacter.reset("FightRequestTest");
-    KoLCharacter.setUserId(1);
+    KoLCharacter.setPlayerId(1);
     KoLConstants.availableCombatSkillsList.clear();
     KoLConstants.availableCombatSkillsSet.clear();
     KoLAdventure.setLastAdventure("None");

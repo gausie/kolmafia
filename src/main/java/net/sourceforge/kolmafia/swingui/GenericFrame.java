@@ -326,7 +326,7 @@ public abstract class GenericFrame extends JFrame implements Runnable, FocusList
       return;
     }
 
-    String username = KoLCharacter.getUserName();
+    String username = KoLCharacter.getPlayerName();
     if (username.equals("")) {
       username = "Not Logged In";
     }

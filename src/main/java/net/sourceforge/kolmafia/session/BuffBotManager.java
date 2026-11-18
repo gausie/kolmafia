@@ -192,8 +192,8 @@ public abstract class BuffBotManager {
       document.println();
 
       document.println("<botdata>");
-      document.println("<name>" + KoLCharacter.getUserName() + "</name>");
-      document.println("<playerid>" + KoLCharacter.getUserId() + "</playerid>");
+      document.println("<name>" + KoLCharacter.getPlayerName() + "</name>");
+      document.println("<playerid>" + KoLCharacter.getPlayerId() + "</playerid>");
 
       document.println("<free-list>");
       Offering currentCast;
@@ -705,7 +705,7 @@ public abstract class BuffBotManager {
     private final StringBuffer stringForm;
 
     public Offering(final String buffName, final int price, final int casts) {
-      this(buffName, KoLCharacter.getUserName(), price, 0, false);
+      this(buffName, KoLCharacter.getPlayerName(), price, 0, false);
       int buffId = SkillDatabase.getSkillId(buffName);
 
       this.casts[0] = casts;

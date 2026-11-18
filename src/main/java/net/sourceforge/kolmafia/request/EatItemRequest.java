@@ -72,7 +72,7 @@ public class EatItemRequest extends UseItemRequest {
   }
 
   public static final void ignorePrompt() {
-    EatItemRequest.ignorePrompt = KoLCharacter.getUserId();
+    EatItemRequest.ignorePrompt = KoLCharacter.getPlayerId();
   }
 
   public static final void clearFoodHelper() {
@@ -375,7 +375,7 @@ public class EatItemRequest extends UseItemRequest {
       return false;
     }
 
-    if (EatItemRequest.ignorePrompt == KoLCharacter.getUserId()) {
+    if (EatItemRequest.ignorePrompt == KoLCharacter.getPlayerId()) {
       return true;
     }
 
@@ -420,7 +420,7 @@ public class EatItemRequest extends UseItemRequest {
 
   public static boolean askAboutMilk(final String name, final int count) {
     // If user specifically said not to worry about milk, don't nag
-    int myUserId = KoLCharacter.getUserId();
+    int myUserId = KoLCharacter.getPlayerId();
     if (EatItemRequest.ignorePrompt == myUserId) {
       return true;
     }
@@ -540,7 +540,7 @@ public class EatItemRequest extends UseItemRequest {
     }
 
     // If we've already asked about Garish, don't nag
-    if (EatItemRequest.askedAboutGarish == KoLCharacter.getUserId()) {
+    if (EatItemRequest.askedAboutGarish == KoLCharacter.getPlayerId()) {
       return true;
     }
 
@@ -562,20 +562,20 @@ public class EatItemRequest extends UseItemRequest {
       }
     }
 
-    if (EatItemRequest.ignorePrompt != KoLCharacter.getUserId()
+    if (EatItemRequest.ignorePrompt != KoLCharacter.getPlayerId()
         && !InputFieldUtilities.confirm(
             "Are you sure you want to eat Lasagna without Potion of the Field Gar ?")) {
       return false;
     }
 
-    EatItemRequest.askedAboutGarish = KoLCharacter.getUserId();
+    EatItemRequest.askedAboutGarish = KoLCharacter.getPlayerId();
 
     return true;
   }
 
   private static boolean askAboutMayodiol(final int id) {
     // If we've already asked about Mayodiol, don't nag
-    if (EatItemRequest.askedAboutMayodiol == KoLCharacter.getUserId()) {
+    if (EatItemRequest.askedAboutMayodiol == KoLCharacter.getPlayerId()) {
       return true;
     }
 
@@ -618,7 +618,7 @@ public class EatItemRequest extends UseItemRequest {
       }
     }
 
-    EatItemRequest.askedAboutMayodiol = KoLCharacter.getUserId();
+    EatItemRequest.askedAboutMayodiol = KoLCharacter.getPlayerId();
 
     return true;
   }

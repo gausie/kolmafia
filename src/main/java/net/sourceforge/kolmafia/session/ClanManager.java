@@ -129,7 +129,7 @@ public abstract class ClanManager {
       return;
     }
 
-    ProfileRequest request = new ProfileRequest(KoLCharacter.getUserName());
+    ProfileRequest request = new ProfileRequest(KoLCharacter.getPlayerName());
     RequestThread.postRequest(request);
   }
 

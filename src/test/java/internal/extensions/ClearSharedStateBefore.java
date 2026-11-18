@@ -43,7 +43,7 @@ public class ClearSharedStateBefore implements BeforeAllCallback {
     // But, if username is already "", then it doesn't do the bulk of resetting state.
     KoLCharacter.reset(true);
     Preferences.reset("");
-    KoLCharacter.setUserId(0);
+    KoLCharacter.setPlayerId(0);
   }
 
   public void restoreOtherStates() {

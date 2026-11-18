@@ -646,7 +646,7 @@ public class MonsterDatabase {
     }
     MONSTER_ALIASES.clear();
 
-    String playerName = KoLCharacter.getUserName();
+    String playerName = KoLCharacter.getPlayerName();
     if (playerName.equals("")) {
       return;
     }

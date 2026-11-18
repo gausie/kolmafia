@@ -251,7 +251,7 @@ public class PeeVPeeRequest extends GenericRequest {
     }
   }
 
-  private static final String STAT_STRING = KoLCharacter.getUserName().toLowerCase() + " lost ";
+  private static final String STAT_STRING = KoLCharacter.getPlayerName().toLowerCase() + " lost ";
 
   private static void parseStatLoss(final String responseText) {
     String[] blocks = responseText.split("<td>");

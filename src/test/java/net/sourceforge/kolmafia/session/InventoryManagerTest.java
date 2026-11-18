@@ -10,8 +10,8 @@ import static internal.helpers.Player.withItem;
 import static internal.helpers.Player.withMeat;
 import static internal.helpers.Player.withNPCStoreReset;
 import static internal.helpers.Player.withNoItems;
+import static internal.helpers.Player.withPlayerId;
 import static internal.helpers.Player.withProperty;
-import static internal.helpers.Player.withUserId;
 import static internal.matchers.Preference.isSetTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -396,7 +396,7 @@ public class InventoryManagerTest {
 
     @Test
     public void JickSwordWillSetModsForUser() {
-      var cleanups = withUserId(1197090);
+      var cleanups = withPlayerId(1197090);
       try (cleanups) {
         InventoryManager.checkJickSword();
         var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.JICK_SWORD);

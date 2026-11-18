@@ -22,7 +22,7 @@ public class LogoutManager {
   public static void prepare() {
     // If there's no user to worry about, we're done now.
 
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
 
     if (userName == null || userName.equals("")) {
       return;
@@ -47,7 +47,7 @@ public class LogoutManager {
   private static void doLogout() {
     // If there's no user to worry about, we're done now.
 
-    String userName = KoLCharacter.getUserName();
+    String userName = KoLCharacter.getPlayerName();
 
     if (userName == null || userName.equals("")) {
       return;

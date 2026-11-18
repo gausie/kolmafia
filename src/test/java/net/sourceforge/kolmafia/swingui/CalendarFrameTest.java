@@ -50,7 +50,7 @@ class CalendarFrameTest {
   public void resetCharAndPrefs() {
     KoLCharacter.reset("");
     KoLCharacter.reset(true);
-    KoLCharacter.setUserId(0);
+    KoLCharacter.setPlayerId(0);
     File userFile = new File("settings/" + USER_NAME.toLowerCase() + "_prefs.txt");
     if (userFile.exists()) {
       userFile.delete();

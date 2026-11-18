@@ -237,7 +237,7 @@ public class CharSheetRequestTest {
 
   @ParameterizedTest
   @CsvSource({"normal, 123", "unbuffed_stats, 1199739", "grey_you, 2395753"})
-  public void parsePlayerId(String page, String expected) {
+  public void parsePlayerId(String page, int expected) {
     String html = html("request/test_charsheet_" + page + ".html");
     CharSheetRequest.parseStatus(html);
 

@@ -144,7 +144,7 @@ public class UntinkerRequest extends GenericRequest {
       QuestDatabase.setQuestProgress(Quest.UNTINKER, QuestDatabase.FINISHED);
     }
 
-    UntinkerRequest.lastUserId = KoLCharacter.getUserId();
+    UntinkerRequest.lastUserId = KoLCharacter.getPlayerId();
     UntinkerRequest.canUntinker =
         responseText.contains("you don't have anything like that")
             || responseText.contains("<select name=whichitem>");
@@ -167,11 +167,11 @@ public class UntinkerRequest extends GenericRequest {
   }
 
   public static final boolean canUntinker() {
-    if (UntinkerRequest.lastUserId == KoLCharacter.getUserId()) {
+    if (UntinkerRequest.lastUserId == KoLCharacter.getPlayerId()) {
       return UntinkerRequest.canUntinker;
     }
 
-    UntinkerRequest.lastUserId = KoLCharacter.getUserId();
+    UntinkerRequest.lastUserId = KoLCharacter.getPlayerId();
 
     // If the person does not have the accomplishment, visit
     // the untinker to ensure that they get the quest.

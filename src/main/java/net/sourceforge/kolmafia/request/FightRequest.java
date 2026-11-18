@@ -2019,12 +2019,12 @@ public class FightRequest extends GenericRequest {
       RequestLogger.printLine("Strategy: " + action);
     }
 
-    if (FightRequest.lastUserId != KoLCharacter.getUserId()) {
-      FightRequest.lastUserId = KoLCharacter.getUserId();
+    if (FightRequest.lastUserId != KoLCharacter.getPlayerId()) {
+      FightRequest.lastUserId = KoLCharacter.getPlayerId();
       FightRequest.lostInitiativeMessage =
-          "Round 0: " + KoLCharacter.getUserName() + " loses initiative!";
+          "Round 0: " + KoLCharacter.getPlayerName() + " loses initiative!";
       FightRequest.wonInitiativeMessage =
-          "Round 0: " + KoLCharacter.getUserName() + " wins initiative!";
+          "Round 0: " + KoLCharacter.getPlayerName() + " wins initiative!";
     }
 
     boolean shouldLogAction = Preferences.getBoolean("logBattleAction");
@@ -5947,7 +5947,7 @@ public class FightRequest extends GenericRequest {
       // Save limitmode so we can log appropriately
       this.limitmode = KoLCharacter.getLimitMode();
       boolean isBatfellow = (this.limitmode == LimitMode.BATMAN);
-      this.name = isBatfellow ? "Batfellow" : KoLCharacter.getUserName();
+      this.name = isBatfellow ? "Batfellow" : KoLCharacter.getPlayerName();
 
       this.location = KoLAdventure.lastLocationName == null ? "" : KoLAdventure.lastLocationName;
       this.adventure = KoLAdventure.lastVisitedLocation;
@@ -9209,7 +9209,7 @@ public class FightRequest extends GenericRequest {
         && !FightRequest.choiceFollowsFight) {
       Runnable initializeRunner =
           () -> {
-            LoginManager.login(KoLCharacter.getUserName());
+            LoginManager.login(KoLCharacter.getPlayerName());
             FightRequest.initializeAfterFight = false;
           };
 
@@ -12158,7 +12158,7 @@ public class FightRequest extends GenericRequest {
 
     var limitmode = KoLCharacter.getLimitMode();
     boolean isBatfellow = (limitmode == LimitMode.BATMAN);
-    String name = isBatfellow ? "Batfellow" : KoLCharacter.getUserName();
+    String name = isBatfellow ? "Batfellow" : KoLCharacter.getPlayerName();
 
     boolean shouldLogAction = Preferences.getBoolean("logBattleAction");
     StringBuilder action = new StringBuilder();

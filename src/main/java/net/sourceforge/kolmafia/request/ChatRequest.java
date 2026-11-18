@@ -67,7 +67,7 @@ public class ChatRequest extends GenericRequest {
   public ChatRequest(final List<String> grafs) {
     super("submitnewchat.php", true);
 
-    this.addFormField("playerid", String.valueOf(KoLCharacter.getUserId()));
+    this.addFormField("playerid", String.valueOf(KoLCharacter.getPlayerId()));
     this.addFormField("j", "1");
 
     for (String graf : grafs) {
@@ -99,7 +99,7 @@ public class ChatRequest extends GenericRequest {
     newURLString.append(GenericRequest.passwordHash);
 
     newURLString.append("&playerid=");
-    newURLString.append(KoLCharacter.getUserId());
+    newURLString.append(KoLCharacter.getPlayerId());
 
     newURLString.append("&graf=");
     newURLString.append(GenericRequest.encodeURL(graf, StandardCharsets.ISO_8859_1));

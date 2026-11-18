@@ -33,7 +33,8 @@ public class ContactListRequest extends GenericRequest {
   public static final void parseResponse(final String urlString, final String responseText) {
     ContactManager.clearMailContacts();
 
-    ContactManager.addMailContact(KoLCharacter.getUserName(), KoLCharacter.getPlayerId());
+    ContactManager.addMailContact(
+        KoLCharacter.getPlayerName(), String.valueOf(KoLCharacter.getPlayerId()));
 
     Matcher listMatcher = ContactListRequest.LIST_PATTERN.matcher(responseText);
 

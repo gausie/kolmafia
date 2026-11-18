@@ -61,7 +61,7 @@ public class LogStream extends PrintStream {
       newStream.println("=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=");
       newStream.println(" Timestamp: " + (new Date()).toString());
       newStream.println("=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=");
-      newStream.println(" User: " + KoLCharacter.getUserName());
+      newStream.println(" User: " + KoLCharacter.getPlayerName());
       newStream.println(" Current run: " + KoLCharacter.getCurrentRun());
       newStream.println(" MRU Script: " + KoLConstants.scriptMRUList.getFirst());
       newStream.println("=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=");

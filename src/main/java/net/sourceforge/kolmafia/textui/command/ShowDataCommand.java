@@ -125,7 +125,7 @@ public class ShowDataCommand extends AbstractCommand {
     }
 
     if (desiredData.equals("session")) {
-      desiredStream.println("Player: " + KoLCharacter.getUserName());
+      desiredStream.println("Player: " + KoLCharacter.getPlayerName());
       desiredStream.println("Session Id: " + GenericRequest.sessionId);
       desiredStream.println("Password Hash: " + GenericRequest.passwordHash);
       desiredStream.println("Current Server: " + GenericRequest.getRootHostName());
@@ -134,7 +134,7 @@ public class ShowDataCommand extends AbstractCommand {
     }
 
     if (desiredData.equals("status")) {
-      desiredStream.println("Name: " + KoLCharacter.getUserName());
+      desiredStream.println("Name: " + KoLCharacter.getPlayerName());
       desiredStream.println("Class: " + KoLCharacter.getAscensionClassName());
       desiredStream.println();
 

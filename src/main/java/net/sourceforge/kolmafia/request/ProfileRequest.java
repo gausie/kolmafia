@@ -246,7 +246,7 @@ public class ProfileRequest extends GenericRequest implements Comparable<Profile
     }
 
     // If we're looking at our own profile, update ClanManager
-    if (this.playerId.equals(KoLCharacter.getPlayerId())) {
+    if (this.playerId.equals(String.valueOf(KoLCharacter.getPlayerId()))) {
       ClanManager.setClanId(this.clanId);
       ClanManager.setClanName(this.clanName);
     }

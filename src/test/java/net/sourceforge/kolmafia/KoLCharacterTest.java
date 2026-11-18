@@ -44,34 +44,34 @@ public class KoLCharacterTest {
   public void rejectsUsernameWithTwoPeriods() {
     KoLCharacter.reset("");
     KoLCharacter.reset(true);
-    KoLCharacter.setUserId(0);
+    KoLCharacter.setPlayerId(0);
     KoLCharacter.reset("test..name");
     // Unset value.
-    assertEquals("", KoLCharacter.getUserName());
+    assertEquals("", KoLCharacter.getPlayerName());
   }
 
   @Test
   public void rejectsUsernameWithForwardSlash() {
     KoLCharacter.reset("");
     KoLCharacter.reset(true);
-    KoLCharacter.setUserId(0);
+    KoLCharacter.setPlayerId(0);
     KoLCharacter.reset("test/name");
-    assertEquals("", KoLCharacter.getUserName());
+    assertEquals("", KoLCharacter.getPlayerName());
   }
 
   @Test
   public void rejectsUsernameWithBackslash() {
     KoLCharacter.reset("");
     KoLCharacter.reset(true);
-    KoLCharacter.setUserId(0);
+    KoLCharacter.setPlayerId(0);
     KoLCharacter.reset("test\\name");
-    assertEquals("", KoLCharacter.getUserName());
+    assertEquals("", KoLCharacter.getPlayerName());
   }
 
   @Test
   public void acceptsUsernameWithOnlyLetters() {
     KoLCharacter.reset("testname");
-    assertEquals("testname", KoLCharacter.getUserName());
+    assertEquals("testname", KoLCharacter.getPlayerName());
   }
 
   @Test

@@ -1,7 +1,7 @@
 package net.sourceforge.kolmafia.webui;
 
+import static internal.helpers.Player.withPlayerId;
 import static internal.helpers.Player.withProperty;
-import static internal.helpers.Player.withUserId;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
@@ -64,7 +64,7 @@ public class MallSearchDecoratorTest {
 
     StringBuffer buffer = new StringBuffer(testString);
 
-    var cleanups = withUserId(11112);
+    var cleanups = withPlayerId(11112);
 
     try (cleanups) {
       MallSearchRequest.decorateMallSearchHighlightStores(buffer);

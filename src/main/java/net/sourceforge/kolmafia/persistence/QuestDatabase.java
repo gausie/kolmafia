@@ -199,7 +199,7 @@ public class QuestDatabase {
   }
 
   public static void reset() {
-    String username = KoLCharacter.getUserName();
+    String username = KoLCharacter.getPlayerName();
     try (BufferedReader reader =
         FileUtilities.getVersionedReader("questslog.txt", KoLConstants.QUESTSLOG_VERSION)) {
       ArrayList<QuestLogEntry> quests = new ArrayList<>();

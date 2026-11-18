@@ -66,10 +66,11 @@ public abstract class SystemTrayFrame {
   }
 
   public static void updateToolTip() {
-    if (KoLCharacter.getUserName().equals("")) {
+    if (KoLCharacter.getPlayerName().equals("")) {
       SystemTrayFrame.updateToolTip(StaticEntity.getVersion());
     } else {
-      SystemTrayFrame.updateToolTip(StaticEntity.getVersion() + ": " + KoLCharacter.getUserName());
+      SystemTrayFrame.updateToolTip(
+          StaticEntity.getVersion() + ": " + KoLCharacter.getPlayerName());
     }
   }
 

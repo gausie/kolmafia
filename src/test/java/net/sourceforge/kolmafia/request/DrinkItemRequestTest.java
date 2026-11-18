@@ -345,7 +345,7 @@ class DrinkItemRequestTest {
             withEquipped(Slot.ACCESSORY2, "Radio Free Baseball Cap"),
             withEquipped(Slot.ACCESSORY3, "bejeweled pledge pin"),
             withHttpClientBuilder(builder),
-            Player.withUserId(12345),
+            Player.withPlayerId(12345),
             withUserInterface(new SwingUserInterface()));
     try (cleanups) {
       var frame = new GenericPanelFrame("Test Frame");

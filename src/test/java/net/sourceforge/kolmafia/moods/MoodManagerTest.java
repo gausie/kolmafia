@@ -36,7 +36,7 @@ class MoodManagerTest {
   public void resetCharAndPrefs() {
     KoLCharacter.reset("");
     KoLCharacter.reset(true);
-    KoLCharacter.setUserId(0);
+    KoLCharacter.setPlayerId(0);
   }
 
   public BufferedReader mockedReader() {

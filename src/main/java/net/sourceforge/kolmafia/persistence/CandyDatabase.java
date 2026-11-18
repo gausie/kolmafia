@@ -242,7 +242,7 @@ public class CandyDatabase {
   }
 
   public static int defaultFlags() {
-    boolean loggedIn = KoLCharacter.getUserId() > 0;
+    boolean loggedIn = KoLCharacter.getPlayerId() > 0;
     boolean available = loggedIn && !KoLCharacter.canInteract();
     boolean chocolate = false;
     boolean noblacklist = false;

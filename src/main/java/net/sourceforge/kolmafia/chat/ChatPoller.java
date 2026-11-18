@@ -411,7 +411,7 @@ public class ChatPoller extends Thread {
       JSONObject whoObj = msg.getJSONObject("who");
       String sender = whoObj != null ? whoObj.getString("name") : null;
       String senderId = whoObj != null ? whoObj.getString("id") : null;
-      boolean mine = KoLCharacter.getPlayerId().equals(senderId);
+      boolean mine = String.valueOf(KoLCharacter.getPlayerId()).equals(senderId);
 
       JSONObject forObj = msg.getJSONObject("for");
       String recipient = forObj != null ? forObj.getString("name") : null;
@@ -460,7 +460,7 @@ public class ChatPoller extends Thread {
           }
           recipient = channel;
         } else {
-          recipient = KoLCharacter.getUserName().replace(" ", "_");
+          recipient = KoLCharacter.getPlayerName().replace(" ", "_");
         }
       }
 

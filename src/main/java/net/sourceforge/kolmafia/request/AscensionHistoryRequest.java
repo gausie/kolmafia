@@ -128,7 +128,7 @@ public class AscensionHistoryRequest extends GenericRequest
     }
 
     // Only continue if looking at ourself
-    if (playerId == null || !playerId.equals(KoLCharacter.getPlayerId())) {
+    if (playerId == null || !playerId.equals(String.valueOf(KoLCharacter.getPlayerId()))) {
       return;
     }
 

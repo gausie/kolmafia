@@ -60,7 +60,7 @@ public class DrinkItemRequest extends UseItemRequest {
   }
 
   public static final void ignorePrompt() {
-    DrinkItemRequest.ignorePrompt = KoLCharacter.getUserId();
+    DrinkItemRequest.ignorePrompt = KoLCharacter.getPlayerId();
   }
 
   public static final void clearBoozeHelper() {
@@ -434,7 +434,7 @@ public class DrinkItemRequest extends UseItemRequest {
       return false;
     }
 
-    if (DrinkItemRequest.ignorePrompt == KoLCharacter.getUserId()) {
+    if (DrinkItemRequest.ignorePrompt == KoLCharacter.getPlayerId()) {
       return true;
     }
 
@@ -487,7 +487,7 @@ public class DrinkItemRequest extends UseItemRequest {
       return true;
     }
 
-    int myUserId = KoLCharacter.getUserId();
+    int myUserId = KoLCharacter.getPlayerId();
 
     // If we are not in Nuclear Autumn or don't have 7th Floor, don't even consider Drunk and
     // Avuncular
@@ -580,7 +580,7 @@ public class DrinkItemRequest extends UseItemRequest {
     }
 
     // If we've already asked about Tuxedo, don't nag
-    if (DrinkItemRequest.askedAboutTuxedo == KoLCharacter.getUserId()) {
+    if (DrinkItemRequest.askedAboutTuxedo == KoLCharacter.getPlayerId()) {
       return true;
     }
 
@@ -607,12 +607,12 @@ public class DrinkItemRequest extends UseItemRequest {
       }
     }
 
-    if (DrinkItemRequest.ignorePrompt != KoLCharacter.getUserId()
+    if (DrinkItemRequest.ignorePrompt != KoLCharacter.getPlayerId()
         && !InputFieldUtilities.confirm("Are you sure you want to drink without Tuxedo ?")) {
       return false;
     }
 
-    DrinkItemRequest.askedAboutTuxedo = KoLCharacter.getUserId();
+    DrinkItemRequest.askedAboutTuxedo = KoLCharacter.getPlayerId();
 
     return true;
   }
@@ -624,7 +624,7 @@ public class DrinkItemRequest extends UseItemRequest {
     }
 
     // If we've already asked about Pinky Ring, don't nag
-    if (DrinkItemRequest.askedAboutPinkyRing == KoLCharacter.getUserId()) {
+    if (DrinkItemRequest.askedAboutPinkyRing == KoLCharacter.getPlayerId()) {
       return true;
     }
 
@@ -668,13 +668,13 @@ public class DrinkItemRequest extends UseItemRequest {
       }
     }
 
-    if (DrinkItemRequest.ignorePrompt != KoLCharacter.getUserId()
+    if (DrinkItemRequest.ignorePrompt != KoLCharacter.getPlayerId()
         && !InputFieldUtilities.confirm(
             "Are you sure you want to drink without mafia pinky ring ?")) {
       return false;
     }
 
-    DrinkItemRequest.askedAboutPinkyRing = KoLCharacter.getUserId();
+    DrinkItemRequest.askedAboutPinkyRing = KoLCharacter.getPlayerId();
 
     return true;
   }

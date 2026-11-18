@@ -1232,7 +1232,7 @@ public class CompactSidePane extends JPanel implements Runnable {
       int baseWeight = current.getWeight();
 
       StringBuilder tooltip = new StringBuilder();
-      if (current.getOwnerId() != KoLCharacter.getUserId()) {
+      if (current.getOwnerId() != KoLCharacter.getPlayerId()) {
         tooltip.append(current.getOwner());
         tooltip.append("'s ");
       }

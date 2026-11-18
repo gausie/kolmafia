@@ -281,7 +281,7 @@ public class ChatFormatter {
       return "green";
     }
 
-    if (sender.equalsIgnoreCase(KoLCharacter.getUserName())
+    if (sender.equalsIgnoreCase(KoLCharacter.getPlayerName())
         && ChatFormatter.chatColors.containsKey("chatcolorself")) {
       return ChatFormatter.chatColors.get("chatcolorself");
     }
@@ -323,7 +323,7 @@ public class ChatFormatter {
   public static void addHighlighting() {
     String highlight =
         InputFieldUtilities.input(
-            "What word/phrase would you like to highlight?", KoLCharacter.getUserName());
+            "What word/phrase would you like to highlight?", KoLCharacter.getPlayerName());
 
     addHighlighting(highlight);
   }

@@ -312,7 +312,7 @@ public class UseItemRequest extends GenericRequest {
 
   public static boolean askAboutPvP(final String itemName) {
     // If we've already asked about PvP, don't nag.
-    if (UseItemRequest.askedAboutPvP == KoLCharacter.getUserId()) {
+    if (UseItemRequest.askedAboutPvP == KoLCharacter.getPlayerId()) {
       return true;
     }
 
@@ -333,7 +333,7 @@ public class UseItemRequest extends GenericRequest {
       return false;
     }
 
-    UseItemRequest.askedAboutPvP = KoLCharacter.getUserId();
+    UseItemRequest.askedAboutPvP = KoLCharacter.getPlayerId();
 
     return true;
   }

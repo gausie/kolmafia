@@ -321,7 +321,7 @@ public abstract class ChatManager {
     } else if (recipient.equals("/talkie")) {
       // Allow chatbot scripts to process talkie messages
       ChatManager.processCommand(sender, content, recipient);
-    } else if (StringUtilities.globalStringReplace(KoLCharacter.getUserName(), " ", "_")
+    } else if (StringUtilities.globalStringReplace(KoLCharacter.getPlayerName(), " ", "_")
         .equalsIgnoreCase(recipient)) {
 
       if (Preferences.getBoolean("chatBeep")) {
