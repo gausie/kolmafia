@@ -320,8 +320,6 @@ public class Modifiers {
     damage = Math.min(damage, this.doubles.getDouble(DoubleModifier.SLEAZE_DAMAGE));
     damage = Math.min(damage, this.doubles.getDouble(DoubleModifier.SPOOKY_DAMAGE));
     damage = Math.min(damage, this.doubles.getDouble(DoubleModifier.STENCH_DAMAGE));
-    // TODO: check if there is a point to this -- we never read the cached value?
-    this.setDouble(DoubleModifier.PRISMATIC_DAMAGE, damage);
     return damage;
   }
 

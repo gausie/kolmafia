@@ -35,6 +35,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import net.sourceforge.kolmafia.AscensionPath.Path;
 import net.sourceforge.kolmafia.equipment.Slot;
@@ -60,6 +62,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -2468,6 +2471,59 @@ public class ModifiersTest {
         }
       }
       assertThat(modifier.getTag() + value, matchesPattern(modifier.getTagPattern()));
+    }
+  }
+
+  @Nested
+  class PrismaticDamage {
+    @Test
+    @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    public void concurrentReadsDoNotCorruptModifiers() {
+      var threadCount = 4;
+      var rounds = 20_000;
+      var round = new AtomicInteger();
+      var finished = new AtomicInteger();
+      var current = new AtomicReference<Modifiers>();
+      var workerError = new AtomicReference<Throwable>();
+      for (var i = 0; i < threadCount; i++) {
+        var thread =
+            new Thread(
+                () -> {
+                  for (var seen = 1; seen <= rounds; seen++) {
+                    while (round.get() < seen) Thread.onSpinWait();
+                    try {
+                      current.get().getDouble(DoubleModifier.PRISMATIC_DAMAGE);
+                    } catch (Throwable t) {
+                      workerError.compareAndSet(null, t);
+                    }
+                    finished.incrementAndGet();
+                  }
+                });
+        thread.setDaemon(true);
+        thread.start();
+      }
+
+      try {
+        for (var r = 1; r <= rounds; r++) {
+          var mods = new Modifiers();
+          mods.setDouble(DoubleModifier.COLD_DAMAGE, 10);
+          mods.setDouble(DoubleModifier.HOT_DAMAGE, 5);
+          mods.setDouble(DoubleModifier.SLEAZE_DAMAGE, 7);
+          mods.setDouble(DoubleModifier.SPOOKY_DAMAGE, 9);
+          mods.setDouble(DoubleModifier.STENCH_DAMAGE, 8);
+          current.set(mods);
+          round.set(r);
+          while (finished.get() < r * threadCount) Thread.onSpinWait();
+
+          assertThat("round " + r, workerError.get(), nullValue());
+          assertThat(
+              "round " + r,
+              new Modifiers(mods).getDouble(DoubleModifier.PRISMATIC_DAMAGE),
+              is(5.0));
+        }
+      } finally {
+        round.set(rounds);
+      }
     }
   }
 }
