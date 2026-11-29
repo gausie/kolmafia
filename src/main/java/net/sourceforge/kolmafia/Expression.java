@@ -786,14 +786,16 @@ public class Expression {
     bytecode = Arrays.copyOf(this.bytecode, this.bytecode.length + other.bytecode.length);
     System.arraycopy(other.bytecode, 0, bytecode, bytecodeOffset, other.bytecode.length);
 
-    if (this.literals == null) {
-      this.literals = other.literals;
-    } else {
-      char literalOffset = (char) this.literals.size();
-      this.literals.addAll(other.literals);
-      for (int i = bytecodeOffset; i < bytecode.length; i++) {
-        if (other.bytecode[i] > '\u00FF') {
-          bytecode[bytecodeOffset + i] += literalOffset;
+    if (other.literals != null) {
+      if (this.literals == null) {
+        this.literals = new ArrayList<>(other.literals);
+      } else {
+        char literalOffset = (char) this.literals.size();
+        this.literals.addAll(other.literals);
+        for (int i = 0; i < other.bytecode.length; i++) {
+          if (other.bytecode[i] > '\u00FF') {
+            bytecode[bytecodeOffset + i] += literalOffset;
+          }
         }
       }
     }

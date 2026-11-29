@@ -663,4 +663,26 @@ public class ModifierExpressionTest {
       }
     }
   }
+
+  @Nested
+  class Combine {
+    @Test
+    public void combinesExpressionsThatBothUseLiterals() {
+      var exp = new ModifierExpression("1.5", "first");
+      exp.combine(new ModifierExpression("2.5", "second"), '+');
+
+      assertThat(exp.eval(), is(4.0));
+    }
+
+    @Test
+    public void combiningIntoAnExpressionWithoutLiteralsLeavesTheOtherAlone() {
+      var exp = new ModifierExpression("1", "first");
+      var other = new ModifierExpression("2.5", "second");
+      exp.combine(other, '+');
+      exp.combine(new ModifierExpression("0.5", "third"), '+');
+
+      assertThat(exp.eval(), is(4.0));
+      assertThat(other.eval(), is(2.5));
+    }
+  }
 }
