@@ -4,16 +4,17 @@ import net.sourceforge.kolmafia.modifiers.Lookup;
 import net.sourceforge.kolmafia.objectpool.EffectPool;
 
 public class ModifierExpression extends Expression {
-  private boolean usesUnarmed;
+  private final boolean usesUnarmed;
 
   public ModifierExpression(String text, String lookupString) {
     super(text, lookupString);
     this.usesUnarmed = text.contains("unarmed");
   }
 
-  public ModifierExpression(ModifierExpression source) {
-    super(source);
-    this.usesUnarmed = source.usesUnarmed;
+  private ModifierExpression(
+      final ModifierExpression first, final ModifierExpression second, final char combiner) {
+    super(first, second, combiner);
+    this.usesUnarmed = first.usesUnarmed || second.usesUnarmed;
   }
 
   public ModifierExpression(String text, Lookup lookup) {
@@ -155,13 +156,8 @@ public class ModifierExpression extends Expression {
     return null;
   }
 
-  @Override
-  protected void combine(Expression other, char combiner) {
-    if (other instanceof ModifierExpression e && e.usesUnarmed) {
-      this.usesUnarmed = true;
-    }
-
-    super.combine(other, combiner);
+  public ModifierExpression combine(final ModifierExpression other, final char combiner) {
+    return new ModifierExpression(this, other, combiner);
   }
 
   public boolean usesUnarmed() {

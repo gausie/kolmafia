@@ -92,12 +92,53 @@ public class Expression {
     this.text = null;
   }
 
-  protected Expression(Expression source) {
-    this.name = source.name;
-    this.bytecode = source.bytecode.clone();
-    this.literals = source.literals == null ? null : new ArrayList<>(source.literals);
-    this.effect = source.effect;
-    this.error = source.error == null ? null : new StringBuilder(source.error);
+  protected Expression(Expression first, Expression second, char combiner) {
+    // Check if the combiner is a known binary opcode
+    switch (combiner) {
+      case '+':
+      case '-':
+      case '*':
+      case '/':
+      case '%':
+      case '^':
+      case '<':
+      case '≤':
+      case '>':
+      case '≥':
+      case '=':
+      case '≠':
+      case 'x':
+      case 'm':
+        break;
+      default:
+        throw new IllegalArgumentException("Combiner must be a binary operator");
+    }
+
+    this.name = first.name;
+    this.effect = first.effect;
+    this.error = first.error;
+
+    int bytecodeOffset = first.bytecode.length - 1;
+    this.bytecode = Arrays.copyOf(first.bytecode, first.bytecode.length + second.bytecode.length);
+    System.arraycopy(second.bytecode, 0, this.bytecode, bytecodeOffset, second.bytecode.length);
+
+    if (second.literals == null) {
+      this.literals = first.literals;
+    } else if (first.literals == null) {
+      this.literals = second.literals;
+    } else {
+      char literalOffset = (char) first.literals.size();
+      this.literals = new ArrayList<>(first.literals);
+      this.literals.addAll(second.literals);
+      for (int i = 0; i < second.bytecode.length; i++) {
+        if (second.bytecode[i] > '\u00FF') {
+          this.bytecode[bytecodeOffset + i] += literalOffset;
+        }
+      }
+    }
+
+    this.bytecode[this.bytecode.length - 2] = combiner;
+    this.bytecode[this.bytecode.length - 1] = 'r';
   }
 
   public static Expression getInstance(String text, String name) {
@@ -753,54 +794,5 @@ public class Expression {
 
   protected String function() {
     return null;
-  }
-
-  protected void combine(Expression other, char combiner) {
-    if (this.getClass() != other.getClass()) {
-      throw new IllegalArgumentException("Cannot combine expressions of different types");
-    }
-
-    // Check if the combiner is a known binary opcode
-    switch (combiner) {
-      case '+':
-      case '-':
-      case '*':
-      case '/':
-      case '%':
-      case '^':
-      case '<':
-      case '≤':
-      case '>':
-      case '≥':
-      case '=':
-      case '≠':
-      case 'x':
-      case 'm':
-        break;
-      default:
-        throw new IllegalArgumentException("Combiner must be a binary operator");
-    }
-
-    int bytecodeOffset = this.bytecode.length - 1;
-
-    bytecode = Arrays.copyOf(this.bytecode, this.bytecode.length + other.bytecode.length);
-    System.arraycopy(other.bytecode, 0, bytecode, bytecodeOffset, other.bytecode.length);
-
-    if (other.literals != null) {
-      if (this.literals == null) {
-        this.literals = new ArrayList<>(other.literals);
-      } else {
-        char literalOffset = (char) this.literals.size();
-        this.literals.addAll(other.literals);
-        for (int i = 0; i < other.bytecode.length; i++) {
-          if (other.bytecode[i] > '\u00FF') {
-            bytecode[bytecodeOffset + i] += literalOffset;
-          }
-        }
-      }
-    }
-
-    this.bytecode[this.bytecode.length - 2] = combiner;
-    this.bytecode[this.bytecode.length - 1] = 'r';
   }
 }

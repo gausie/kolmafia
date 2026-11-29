@@ -696,9 +696,7 @@ public non-sealed class Modifiers extends ModifiersView {
     if (existingExpression == null) {
       this.expressions.put(modifier, expression);
     } else {
-      var combined = new ModifierExpression(existingExpression);
-      combined.combine(expression, '+');
-      this.expressions.put(modifier, combined);
+      this.expressions.put(modifier, existingExpression.combine(expression, '+'));
     }
   }
 
