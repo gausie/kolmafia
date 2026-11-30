@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -67,7 +68,7 @@ public class ModifierDatabase {
   private static final TwoLevelEnumHashMap<ModifierType, IntOrString, String>
       modifierStringsByName = new TwoLevelEnumHashMap<>(ModifierType.class);
   private static final TwoLevelEnumHashMap<ModifierType, IntOrString, ModifiersSnapshot>
-      modifiersByName = new TwoLevelEnumHashMap<>(ModifierType.class);
+      modifiersByName = new TwoLevelEnumHashMap<>(ModifierType.class, ConcurrentHashMap::new);
   private static final Map<String, Modifier> modifierTypesByName = new HashMap<>();
   private static final Map<String, String> familiarEffectByName = new HashMap<>();
   private static final Set<Lookup> inventorySkillProviders = new HashSet<>();
@@ -504,7 +505,11 @@ public class ModifierDatabase {
       parsed.setVariable(parsed.override(lookup));
       parsed.applyPathModifiers();
       modifiers = parsed.build();
-      putCachedModifiers(lookup, modifiers);
+      var cachedByAnotherThread =
+          modifiersByName.putIfAbsent(cacheLookup.type, cacheLookup.getKey(), modifiers);
+      if (cachedByAnotherThread != null) {
+        modifiers = cachedByAnotherThread;
+      }
     }
 
     return modifiers;

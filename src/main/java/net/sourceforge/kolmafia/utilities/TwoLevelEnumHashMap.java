@@ -4,12 +4,23 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public class TwoLevelEnumHashMap<K1 extends Enum<K1>, K2, V> {
   private final Map<K1, Map<K2, V>> level1;
+  private final Supplier<Map<K2, V>> level2Factory;
 
   public TwoLevelEnumHashMap(Class<K1> k1Class) {
     this.level1 = new EnumMap<>(k1Class);
+    this.level2Factory = HashMap::new;
+  }
+
+  public TwoLevelEnumHashMap(Class<K1> k1Class, Supplier<Map<K2, V>> level2Factory) {
+    this.level1 = new EnumMap<>(k1Class);
+    this.level2Factory = level2Factory;
+    for (var k1 : k1Class.getEnumConstants()) {
+      this.level1.put(k1, level2Factory.get());
+    }
   }
 
   public int size() {
@@ -31,13 +42,13 @@ public class TwoLevelEnumHashMap<K1 extends Enum<K1>, K2, V> {
   }
 
   public V put(K1 k1, K2 k2, V value) {
-    Map<K2, V> level2 = this.level1.computeIfAbsent(k1, _ -> new HashMap<>());
+    Map<K2, V> level2 = this.level1.computeIfAbsent(k1, _ -> this.level2Factory.get());
 
     return level2.put(k2, value);
   }
 
   public V putIfAbsent(K1 k1, K2 k2, V value) {
-    Map<K2, V> level2 = this.level1.computeIfAbsent(k1, _ -> new HashMap<>());
+    Map<K2, V> level2 = this.level1.computeIfAbsent(k1, _ -> this.level2Factory.get());
 
     return level2.putIfAbsent(k2, value);
   }
@@ -53,6 +64,6 @@ public class TwoLevelEnumHashMap<K1 extends Enum<K1>, K2, V> {
   }
 
   public void clear() {
-    this.level1.clear();
+    this.level1.values().forEach(Map::clear);
   }
 }
