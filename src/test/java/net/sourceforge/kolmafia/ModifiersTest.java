@@ -2526,4 +2526,26 @@ public class ModifiersTest {
       }
     }
   }
+
+  @Nested
+  class VariablePassiveSkills {
+    @Test
+    public void followTheCharacterWithoutASkillChange() {
+      var cleanups =
+          new Cleanups(
+              withClass(AscensionClass.SAUCEROR), withSkill("Intrinsic Spiciness"), withLevel(5));
+
+      try (cleanups) {
+        var before = new Modifiers();
+        before.applyPassiveModifiers(false);
+        assertThat(before.getDouble(DoubleModifier.SAUCE_SPELL_DAMAGE), is(5.0));
+
+        try (var levelUp = withLevel(6)) {
+          var after = new Modifiers();
+          after.applyPassiveModifiers(false);
+          assertThat(after.getDouble(DoubleModifier.SAUCE_SPELL_DAMAGE), is(6.0));
+        }
+      }
+    }
+  }
 }

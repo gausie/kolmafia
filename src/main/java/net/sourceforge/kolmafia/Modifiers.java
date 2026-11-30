@@ -71,9 +71,7 @@ public non-sealed class Modifiers extends ModifiersView {
 
   // Never changed once built, so it can be read while another thread builds the next one
   private record PassiveSkills(
-      List<ModifiersSnapshot> constant,
-      ModifiersSnapshot constantSum,
-      List<ModifiersSnapshot> variable) {}
+      List<ModifiersSnapshot> constant, ModifiersSnapshot constantSum, List<Lookup> variable) {}
 
   private static PassiveSkills passiveSkills = null;
 
@@ -728,7 +726,7 @@ public non-sealed class Modifiers extends ModifiersView {
       this.add(passives.constantSum());
     }
 
-    passives.variable().forEach(this::add);
+    passives.variable().forEach(lookup -> this.add(ModifierDatabase.getModifiers(lookup)));
   }
 
   private static PassiveSkills collectPassiveSkills() {
@@ -743,7 +741,10 @@ public non-sealed class Modifiers extends ModifiersView {
 
     var constantSum = new Modifiers(new Lookup(ModifierType.PASSIVES, "cachedPassives"));
     byVariable.get(false).forEach(constantSum::add);
-    return new PassiveSkills(byVariable.get(false), constantSum.build(), byVariable.get(true));
+    return new PassiveSkills(
+        byVariable.get(false),
+        constantSum.build(),
+        byVariable.get(true).stream().map(ModifiersSnapshot::getLookup).toList());
   }
 
   public static synchronized void resetAvailablePassiveSkills() {
