@@ -37,6 +37,7 @@ import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.Modeable;
 import net.sourceforge.kolmafia.ModifierType;
 import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.SpecialOutfit;
 import net.sourceforge.kolmafia.equipment.Slot;
@@ -161,7 +162,7 @@ public class GearChangePanel extends JPanel {
   public static StringBuffer getModifiers(
       Object value, final Slot slot, final boolean isCustomizablePanel, final int width) {
     StringBuffer buff = new StringBuffer();
-    Modifiers mods;
+    ModifiersView mods;
 
     switch (value) {
       case AdventureResult item -> {
@@ -169,10 +170,10 @@ public class GearChangePanel extends JPanel {
         if (SlotSet.CODPIECE_SLOTS.contains(slot)) {
           mods = ModifierDatabase.getModifiers(ModifierType.ETERNITY_CODPIECE, item.getItemId());
         } else {
-          mods = new Modifiers();
+          var itemMods = new Modifiers();
           var taoFactor = KoLCharacter.hasSkill(SkillPool.TAO_OF_THE_TERRAPIN) ? 2 : 1;
           KoLCharacter.addItemAdjustment(
-              mods,
+              itemMods,
               slot,
               item,
               EquipmentManager.allEquipment(),
@@ -181,6 +182,7 @@ public class GearChangePanel extends JPanel {
               Modeable.getStateMap(),
               true,
               taoFactor);
+          mods = itemMods;
         }
       }
       case SpecialOutfit outfit ->

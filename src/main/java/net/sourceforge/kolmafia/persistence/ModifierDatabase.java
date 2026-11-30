@@ -33,6 +33,8 @@ import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.ModifierExpression;
 import net.sourceforge.kolmafia.ModifierType;
 import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersSnapshot;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.StaticEntity;
 import net.sourceforge.kolmafia.ZodiacSign;
@@ -64,8 +66,8 @@ public class ModifierDatabase {
   // maps for modifiers
   private static final TwoLevelEnumHashMap<ModifierType, IntOrString, String>
       modifierStringsByName = new TwoLevelEnumHashMap<>(ModifierType.class);
-  private static final TwoLevelEnumHashMap<ModifierType, IntOrString, Modifiers> modifiersByName =
-      new TwoLevelEnumHashMap<>(ModifierType.class);
+  private static final TwoLevelEnumHashMap<ModifierType, IntOrString, ModifiersSnapshot>
+      modifiersByName = new TwoLevelEnumHashMap<>(ModifierType.class);
   private static final Map<String, Modifier> modifierTypesByName = new HashMap<>();
   private static final Map<String, String> familiarEffectByName = new HashMap<>();
   private static final Set<Lookup> inventorySkillProviders = new HashSet<>();
@@ -400,7 +402,7 @@ public class ModifierDatabase {
 
   // region: get registered values
 
-  public static final Modifiers getItemModifiers(final int id) {
+  public static final ModifiersSnapshot getItemModifiers(final int id) {
     if (id <= 0) {
       return null;
     }
@@ -414,7 +416,7 @@ public class ModifierDatabase {
    * @return Returns modifiers for item excluding some that just do not apply
    */
   public static final Modifiers getItemModifiersInFamiliarSlot(final int id) {
-    Modifiers base = getItemModifiers(id);
+    var base = getItemModifiers(id);
     Modifiers mods =
         base == null ? new Modifiers(new Lookup(ModifierType.ITEM, id)) : new Modifiers(base);
 
@@ -428,7 +430,7 @@ public class ModifierDatabase {
     return mods;
   }
 
-  public static final Modifiers getEffectModifiers(final int id) {
+  public static final ModifiersSnapshot getEffectModifiers(final int id) {
     if (id <= 0) {
       return null;
     }
@@ -445,27 +447,28 @@ public class ModifierDatabase {
     return modifierStringsByName.get(lookup.type, lookup.getKey());
   }
 
-  public static final Modifiers getModifiers(final ModifierType type, final int id) {
+  public static final ModifiersSnapshot getModifiers(final ModifierType type, final int id) {
     return getModifiers(new Lookup(type, id));
   }
 
-  public static final Modifiers getModifiers(final ModifierType type, final String name) {
+  public static final ModifiersSnapshot getModifiers(final ModifierType type, final String name) {
     return getModifiers(new Lookup(type, name));
   }
 
-  public static final Modifiers getModifiers(final Lookup lookup) {
+  public static final ModifiersSnapshot getModifiers(final Lookup lookup) {
     var key = lookup.getKey();
     var modifiers = getCachedModifiers(lookup);
     if (modifiers == null) {
       return shieldDamageReduction(lookup.type, key, null);
     }
 
-    if (modifiers.variable) {
-      modifiers = new Modifiers(modifiers);
-      modifiers.override(lookup);
+    if (modifiers.isVariable()) {
+      var copy = modifiers.toBuilder();
+      copy.override(lookup);
       if (lookup.type == ModifierType.BJORN) {
-        modifiers.setLookup(new Lookup(ModifierType.BJORN, key));
+        copy.setLookup(new Lookup(ModifierType.BJORN, key));
       }
+      modifiers = copy.build();
     }
 
     return shieldDamageReduction(lookup.type, key, modifiers);
@@ -476,7 +479,7 @@ public class ModifierDatabase {
     return new Lookup(ModifierType.THRONE, lookup.getKey());
   }
 
-  private static void putCachedModifiers(final Lookup lookup, final Modifiers modifiers) {
+  private static void putCachedModifiers(final Lookup lookup, final ModifiersSnapshot modifiers) {
     var cacheLookup = cacheLookup(lookup);
     modifiersByName.put(cacheLookup.type, cacheLookup.getKey(), modifiers);
   }
@@ -486,7 +489,7 @@ public class ModifierDatabase {
     modifiersByName.remove(cacheLookup.type, cacheLookup.getKey());
   }
 
-  private static Modifiers getCachedModifiers(final Lookup lookup) {
+  private static ModifiersSnapshot getCachedModifiers(final Lookup lookup) {
     var cacheLookup = cacheLookup(lookup);
     var modifiers = modifiersByName.get(cacheLookup.type, cacheLookup.getKey());
 
@@ -497,11 +500,10 @@ public class ModifierDatabase {
         return null;
       }
 
-      modifiers = parseModifiers(lookup, modifierString);
-
-      modifiers.variable = modifiers.override(lookup);
-      modifiers.applyPathModifiers();
-
+      var parsed = parseModifiers(lookup, modifierString);
+      parsed.setVariable(parsed.override(lookup));
+      parsed.applyPathModifiers();
+      modifiers = parsed.build();
       putCachedModifiers(lookup, modifiers);
     }
 
@@ -509,19 +511,18 @@ public class ModifierDatabase {
   }
 
   /** Adds the innate shield Damage Reduction derived from equipment power, if any. */
-  private static Modifiers shieldDamageReduction(
-      final ModifierType type, final IntOrString key, final Modifiers modifiers) {
+  private static ModifiersSnapshot shieldDamageReduction(
+      final ModifierType type, final IntOrString key, final ModifiersSnapshot modifiers) {
     if (type == ModifierType.ITEM && key.isInt()) {
       int shieldDR = EquipmentDatabase.getShieldDamageReduction(key.getIntValue());
       if (shieldDR > 0) {
-        Modifiers copy =
-            modifiers == null ? new Modifiers(new Lookup(type, key)) : new Modifiers(modifiers);
+        var copy = modifiers == null ? new Modifiers(new Lookup(type, key)) : modifiers.toBuilder();
         copy.addDouble(
             DoubleModifier.DAMAGE_REDUCTION,
             shieldDR,
             ModifierType.EQUIPMENT_POWER,
             "shield damage reduction");
-        return copy;
+        return copy.build();
       }
     }
     return modifiers;
@@ -538,7 +539,7 @@ public class ModifierDatabase {
   }
 
   public static final double getNumericModifier(final Lookup lookup, final Modifier mod) {
-    Modifiers mods = getModifiers(lookup);
+    var mods = getModifiers(lookup);
     if (mods == null) {
       return 0.0;
     }
@@ -602,7 +603,7 @@ public class ModifierDatabase {
   }
 
   public static List<Double> getMultiDoubleModifier(final Lookup lookup, final DoubleModifier mod) {
-    Modifiers mods = getModifiers(lookup);
+    var mods = getModifiers(lookup);
     if (mods == null) {
       return List.of();
     }
@@ -620,7 +621,7 @@ public class ModifierDatabase {
   }
 
   public static final boolean getBooleanModifier(final Lookup lookup, final BooleanModifier mod) {
-    Modifiers mods = getModifiers(lookup);
+    var mods = getModifiers(lookup);
     if (mods == null) {
       return false;
     }
@@ -638,7 +639,7 @@ public class ModifierDatabase {
   }
 
   public static String getStringModifier(final Lookup lookup, final Modifier mod) {
-    Modifiers mods = getModifiers(lookup);
+    var mods = getModifiers(lookup);
     if (mods == null) {
       return "";
     }
@@ -656,7 +657,7 @@ public class ModifierDatabase {
   }
 
   public static List<String> getMultiStringModifier(final Lookup lookup, final StringModifier mod) {
-    Modifiers mods = getModifiers(lookup);
+    var mods = getModifiers(lookup);
     if (mods == null) {
       return List.of();
     }
@@ -666,7 +667,7 @@ public class ModifierDatabase {
   // sub-region: parse modifiers.txt expressions to Modifiers / ModifierList
 
   public static final ModifierList getModifierList(final Lookup lookup) {
-    Modifiers mods = ModifierDatabase.getModifiers(lookup);
+    var mods = ModifierDatabase.getModifiers(lookup);
     if (mods == null) {
       return new ModifierList();
     }
@@ -1103,16 +1104,16 @@ public class ModifierDatabase {
   }
 
   public static void overrideModifier(
-      final ModifierType type, final int key, final Modifiers value) {
+      final ModifierType type, final int key, final ModifiersView value) {
     overrideModifierInternal(new Lookup(type, key), value);
   }
 
   public static void overrideModifier(
-      final ModifierType type, final String key, final Modifiers value) {
+      final ModifierType type, final String key, final ModifiersView value) {
     overrideModifierInternal(new Lookup(type, key), value);
   }
 
-  public static void overrideModifier(final Lookup lookup, final Modifiers value) {
+  public static void overrideModifier(final Lookup lookup, final ModifiersView value) {
     overrideModifierInternal(lookup, value);
   }
 
@@ -1120,59 +1121,66 @@ public class ModifierDatabase {
     overrideModifierInternal(lookup, parseModifiers(lookup, value));
   }
 
-  private static void overrideModifierInternal(final Lookup lookup, final Modifiers value) {
+  private static void overrideModifierInternal(final Lookup lookup, final ModifiersView given) {
     if (lookup.type == ModifierType.GENERATED) {
       // if generated, override exactly as given
-      putCachedModifiers(lookup, value);
+      putCachedModifiers(lookup, given.toSnapshot());
       return;
     }
     // otherwise, persist CARRIED_OVER attributes
     var key = lookup.getKey();
     var existing = getModifiers(lookup);
-    if (existing != null) {
-      for (var mod : CARRIED_OVER) {
-        if (mod instanceof DoubleModifier dm) {
-          if (dm.isMultiple()) {
-            var cur = existing.getDoubles(dm);
-            if (!cur.isEmpty()) {
-              value.setDoubles(dm, cur);
-            }
-          } else {
-            var cur = existing.getNumeric(dm);
-            if (cur != 0.0) {
-              value.setDouble(dm, cur);
-            }
+    var value = given.toBuilder();
+    carryOver(existing, value);
+    var snapshot = value.build();
+    if (!modifierStringsByName.containsKey(lookup.type, key)) {
+      RequestLogger.updateSessionLog("WARNING: updated modifier not in modifiers.txt: " + lookup);
+      modifierStringsByName.put(lookup.type, key, snapshot.toString());
+    }
+    putCachedModifiers(lookup, snapshot);
+  }
+
+  private static void carryOver(final ModifiersView existing, final Modifiers value) {
+    if (existing == null) {
+      return;
+    }
+    for (var mod : CARRIED_OVER) {
+      if (mod instanceof DoubleModifier dm) {
+        if (dm.isMultiple()) {
+          var cur = existing.getDoubles(dm);
+          if (!cur.isEmpty()) {
+            value.setDoubles(dm, cur);
           }
-        } else if (mod instanceof BooleanModifier bm) {
-          var cur = existing.getBoolean(bm);
-          if (cur) {
-            value.setBoolean(bm, cur);
+        } else {
+          var cur = existing.getNumeric(dm);
+          if (cur != 0.0) {
+            value.setDouble(dm, cur);
           }
-        } else if (mod instanceof BitmapModifier bm) {
-          var cur = existing.getRawBitmap(bm);
-          if (cur != 0) {
-            value.setBitmap(bm, cur);
+        }
+      } else if (mod instanceof BooleanModifier bm) {
+        var cur = existing.getBoolean(bm);
+        if (cur) {
+          value.setBoolean(bm, cur);
+        }
+      } else if (mod instanceof BitmapModifier bm) {
+        var cur = existing.getRawBitmap(bm);
+        if (cur != 0) {
+          value.setBitmap(bm, cur);
+        }
+      } else if (mod instanceof StringModifier sm) {
+        if (sm.isMultiple()) {
+          var cur = existing.getStrings(sm);
+          if (!cur.isEmpty()) {
+            value.setStrings(sm, cur);
           }
-        } else if (mod instanceof StringModifier sm) {
-          if (sm.isMultiple()) {
-            var cur = existing.getStrings(sm);
-            if (!cur.isEmpty()) {
-              value.setStrings(sm, cur);
-            }
-          } else {
-            var cur = existing.getString(sm);
-            if (!cur.isEmpty()) {
-              value.setString(sm, cur);
-            }
+        } else {
+          var cur = existing.getString(sm);
+          if (!cur.isEmpty()) {
+            value.setString(sm, cur);
           }
         }
       }
     }
-    if (!modifierStringsByName.containsKey(lookup.type, key)) {
-      RequestLogger.updateSessionLog("WARNING: updated modifier not in modifiers.txt: " + lookup);
-      modifierStringsByName.put(lookup.type, key, value.toString());
-    }
-    putCachedModifiers(lookup, value);
   }
 
   public static void overrideRemoveModifier(final ModifierType type, final int key) {
@@ -1295,7 +1303,7 @@ public class ModifierDatabase {
         case CARD -> cards.add(name);
         case FOLDER -> folders.add(name);
         default -> {
-          Modifiers mods = getModifiers(ModifierType.ITEM, name);
+          var mods = getModifiers(ModifierType.ITEM, name);
           if (mods == null) {
             break;
           }
@@ -1560,7 +1568,7 @@ public class ModifierDatabase {
           continue;
         }
 
-        Modifiers modifiers = modifiersByName.get(type, key);
+        var modifiers = modifiersByName.get(type, key);
         if (modifiers != null) {
           modifierString = modifiers.getString(StringModifier.MODIFIERS);
         }
@@ -1681,7 +1689,7 @@ public class ModifierDatabase {
       }
       int mask = 0;
       for (String piece : pieces) {
-        Modifiers mods = getModifiers(ModifierType.ITEM, piece);
+        var mods = getModifiers(ModifierType.ITEM, piece);
         if (mods == null) {
           KoLmafia.updateDisplay(name + " contains element " + piece + " with no modifiers.");
           return;
@@ -1705,17 +1713,20 @@ public class ModifierDatabase {
     }
     int bit = 1 << mutexes.size();
     for (String piece : pieces) {
-      Modifiers mods =
+      var lookup =
           switch (type) {
-            case MUTEX_I -> getCachedModifiers(new Lookup(ModifierType.ITEM, piece));
-            case MUTEX_E -> getCachedModifiers(new Lookup(ModifierType.EFFECT, piece));
+            case MUTEX_I -> new Lookup(ModifierType.ITEM, piece);
+            case MUTEX_E -> new Lookup(ModifierType.EFFECT, piece);
             default -> null;
           };
-      if (mods == null) {
+      var cached = lookup == null ? null : getCachedModifiers(lookup);
+      if (cached == null) {
         KoLmafia.updateDisplay(name + " contains element " + piece + " with no modifiers.");
         return;
       }
-      mods.addBitmap(BitmapModifier.MUTEX, bit);
+      var withMutex = cached.toBuilder();
+      withMutex.addBitmap(BitmapModifier.MUTEX, bit);
+      putCachedModifiers(lookup, withMutex.build());
     }
     mutexes.add(name);
   }

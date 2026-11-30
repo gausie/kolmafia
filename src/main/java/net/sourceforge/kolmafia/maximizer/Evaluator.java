@@ -21,6 +21,7 @@ import net.sourceforge.kolmafia.KoLConstants.WeaponType;
 import net.sourceforge.kolmafia.Modeable;
 import net.sourceforge.kolmafia.ModifierType;
 import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.RestrictedItemType;
 import net.sourceforge.kolmafia.SpecialOutfit;
@@ -167,7 +168,7 @@ public class Evaluator {
   }
 
   public double getScore(
-      Modifiers mods, Map<Slot, AdventureResult> equipment, Map<Modeable, String> modeables) {
+      ModifiersView mods, Map<Slot, AdventureResult> equipment, Map<Modeable, String> modeables) {
     this.failed = false;
     this.exceeded = false;
     var predicted = this.shouldPredictDerivedModifiers ? mods.predict() : null;
@@ -314,11 +315,11 @@ public class Evaluator {
     }
     if (!this.expression.modBonuses.isEmpty()) {
       for (AdventureResult item : equipment.values()) {
-        Modifiers itemMods = ModifierDatabase.getItemModifiers(item.getItemId());
+        var itemMods = ModifierDatabase.getItemModifiers(item.getItemId());
         if (itemMods == null) {
           continue;
         }
-        Modifiers modeMods = null;
+        ModifiersView modeMods = null;
         Modeable modeable = Modeable.find(item);
         if (modeable != null) {
           modeMods =
@@ -354,11 +355,11 @@ public class Evaluator {
     return score;
   }
 
-  public double getScore(Modifiers mods) {
+  public double getScore(ModifiersView mods) {
     return this.getScore(mods, Map.of(), Map.of());
   }
 
-  void checkEquipment(Modifiers mods, Map<Slot, AdventureResult> equipment, int beeosity) {
+  void checkEquipment(ModifiersView mods, Map<Slot, AdventureResult> equipment, int beeosity) {
     boolean outfitSatisfied = this.expression.posOutfits.isEmpty();
     boolean equipSatisfied = this.expression.posEquip.isEmpty();
     if (!this.failed && !this.expression.posEquip.isEmpty()) {
@@ -395,7 +396,7 @@ public class Evaluator {
     }
   }
 
-  double getTiebreaker(Modifiers mods) {
+  double getTiebreaker(ModifiersView mods) {
     if (this.expression.noTiebreaker) return 0.0;
     return this.tiebreaker.getScore(mods);
   }
@@ -439,7 +440,7 @@ public class Evaluator {
     MEETS
   }
 
-  Constraint checkConstraints(Modifiers mods) {
+  Constraint checkConstraints(ModifiersView mods) {
     if (mods == null) return Constraint.IRRELEVANT;
     EnumSet<BooleanModifier> bools = mods.getBooleans(this.expression.booleanMask);
     if (!this.expression.booleanValue.containsAll(bools)) return Constraint.VIOLATES;
@@ -544,7 +545,7 @@ public class Evaluator {
       var i = outfitEntry.getKey();
       var outfit = outfitEntry.getValue();
       if (outfit == null) continue;
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.OUTFIT, outfit.getName());
+      var mods = ModifierDatabase.getModifiers(ModifierType.OUTFIT, outfit.getName());
       if (mods != null && !this.expression.booleanMask.isEmpty()) {
         var booleans = mods.getBooleans(this.expression.booleanMask);
         if (!booleans.isEmpty()) branchBoundOutfits.put(i, booleans);
@@ -572,7 +573,7 @@ public class Evaluator {
 
     int usefulSynergies = 0;
     for (Entry<String, Integer> entry : ModifierDatabase.getSynergies()) {
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.SYNERGY, entry.getKey());
+      var mods = ModifierDatabase.getModifiers(ModifierType.SYNERGY, entry.getKey());
       int value = entry.getValue();
       if (mods == null) continue;
       this.addBooleanInteractions(branchBoundInteractions, mods);
@@ -661,11 +662,13 @@ public class Evaluator {
         FamiliarData fam = this.expression.familiars.get(f);
         if (!fam.canEquip(preItem)) continue;
         // Modifiers when worn by Hatrack or Scarecrow
-        Modifiers familiarMods = new Modifiers();
+        ModifiersView familiarMods;
         int familiarId = fam.getId();
         if ((familiarId == FamiliarPool.HATRACK && slot == Slot.HAT)
             || (familiarId == FamiliarPool.SCARECROW && slot == Slot.PANTS)) {
-          familiarMods.applyFamiliarModifiers(fam, preItem);
+          var wornMods = new Modifiers();
+          wornMods.applyFamiliarModifiers(fam, preItem);
+          familiarMods = wornMods;
         } else {
           // Normal item modifiers when used by Disembodied Hand
           familiarMods = ModifierDatabase.getItemModifiers(id);
@@ -909,7 +912,7 @@ public class Evaluator {
           item.automaticFlag = true;
         }
 
-        Modifiers mods = ModifierDatabase.getItemModifiers(id);
+        ModifiersView mods = ModifierDatabase.getItemModifiers(id);
         if (mods == null) { // no enchantments
           mods = new Modifiers();
         }
@@ -943,8 +946,9 @@ public class Evaluator {
         }
 
         if (id == ItemPool.VAMPYRIC_CLOAKE) {
-          mods = new Modifiers(mods);
-          mods.applyVampyricCloakeModifiers();
+          var cloakeMods = new Modifiers(mods);
+          cloakeMods.applyVampyricCloakeModifiers();
+          mods = cloakeMods;
         }
 
         if (modeable != null) {
@@ -1854,14 +1858,15 @@ public class Evaluator {
         !this.expression.booleanMask.isEmpty());
   }
 
-  private void addBooleanInteractions(EnumSet<BooleanModifier> interactions, Modifiers modifiers) {
+  private void addBooleanInteractions(
+      EnumSet<BooleanModifier> interactions, ModifiersView modifiers) {
     if (modifiers != null) {
       interactions.addAll(modifiers.getBooleans(this.expression.booleanMask));
     }
   }
 
   private boolean isCatUseful(double nullScore, String catName) {
-    Modifiers mods = ModifierDatabase.getModifiers(ModifierType.MAX_CAT, catName);
+    var mods = ModifierDatabase.getModifiers(ModifierType.MAX_CAT, catName);
     return mods != null && this.getScore(mods) - nullScore > 0.0;
   }
 

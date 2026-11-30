@@ -11,6 +11,11 @@ public class ModifierExpression extends Expression {
     this.usesUnarmed = text.contains("unarmed");
   }
 
+  public ModifierExpression(ModifierExpression source) {
+    super(source);
+    this.usesUnarmed = source.usesUnarmed;
+  }
+
   public ModifierExpression(String text, Lookup lookup) {
     this(text, lookup.toString());
   }

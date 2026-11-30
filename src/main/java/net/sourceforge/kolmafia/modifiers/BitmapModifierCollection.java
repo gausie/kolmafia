@@ -4,7 +4,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-public class BitmapModifierCollection {
+public final class BitmapModifierCollection implements BitmapModifierValues {
   private final Map<BitmapModifier, Integer> bitmaps = new EnumMap<>(BitmapModifier.class);
 
   public void reset() {
@@ -16,6 +16,12 @@ public class BitmapModifierCollection {
     this.bitmaps.putAll(source.bitmaps);
   }
 
+  @Override
+  public void copyInto(BitmapModifierCollection target) {
+    target.set(this);
+  }
+
+  @Override
   public Integer get(final BitmapModifier mod) {
     return this.bitmaps.getOrDefault(mod, 0);
   }
@@ -32,6 +38,7 @@ public class BitmapModifierCollection {
     return this.bitmaps.merge(mod, value, (v1, v2) -> v1 | v2);
   }
 
+  @Override
   public void forEach(BiConsumer<? super BitmapModifier, ? super Integer> action) {
     this.bitmaps.forEach(action);
   }

@@ -10,7 +10,6 @@ import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLConstants.ConsumptionType;
 import net.sourceforge.kolmafia.KoLConstants.MafiaState;
 import net.sourceforge.kolmafia.KoLmafia;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.equipment.Slot;
@@ -645,7 +644,7 @@ public class DrinkItemRequest extends UseItemRequest {
       Slot pinkyRingSlot = null;
       for (Slot slot : accessorySlots) {
         int itemId = EquipmentManager.getEquipment(slot).getItemId();
-        Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+        var mods = ModifierDatabase.getItemModifiers(itemId);
 
         // Check if the currently equipped item provides Liver Capacity
         boolean hasLiverModifier =

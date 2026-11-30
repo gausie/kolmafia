@@ -7,6 +7,7 @@ import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.ModifierType;
 import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.modifiers.BitmapModifier;
 import net.sourceforge.kolmafia.modifiers.BooleanModifier;
 import net.sourceforge.kolmafia.modifiers.DoubleModifier;
@@ -418,7 +419,7 @@ public class TableCellFactory {
       return null;
     }
 
-    Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+    ModifiersView mods = ModifierDatabase.getItemModifiers(itemId);
     if (mods == null) {
       return null;
     }

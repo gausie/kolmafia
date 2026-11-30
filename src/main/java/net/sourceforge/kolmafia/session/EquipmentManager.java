@@ -22,7 +22,7 @@ import net.sourceforge.kolmafia.KoLConstants.Stat;
 import net.sourceforge.kolmafia.KoLConstants.WeaponType;
 import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.SpecialOutfit;
@@ -457,7 +457,7 @@ public class EquipmentManager {
         .forEach(cb);
   }
 
-  private static void applyNoncombatSkills(Modifiers mods, boolean add, Consumer<Integer> cb) {
+  private static void applyNoncombatSkills(ModifiersView mods, boolean add, Consumer<Integer> cb) {
     if (mods == null) {
       return;
     }
@@ -1637,7 +1637,7 @@ public class EquipmentManager {
     }
 
     if (KoLCharacter.isHardcore()) {
-      Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+      var mods = ModifierDatabase.getItemModifiers(itemId);
       if (mods != null && mods.getBoolean(BooleanModifier.SOFTCORE)) {
         return false;
       }

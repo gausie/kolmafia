@@ -23,7 +23,6 @@ import net.sourceforge.kolmafia.AdventureResult;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLCharacter.Gender;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.modifiers.DoubleModifier;
 import net.sourceforge.kolmafia.objectpool.EffectPool;
 import net.sourceforge.kolmafia.objectpool.ItemPool;
@@ -352,7 +351,7 @@ class ResponseTextParserTest {
       ResponseTextParser.externalUpdate(req);
 
       assertThat("blessingShieldStenchTier", isSetTo(tier));
-      Modifiers mods =
+      var mods =
           ModifierDatabase.getModifiers(ModifierType.EFFECT, EffectPool.BLESSING_PRIVACY_SHIELD);
       assertThat(mods.getDouble(DoubleModifier.STENCH_RESISTANCE), is(resistance));
       assertThat(mods.getDouble(DoubleModifier.COMBAT_RATE), is(combatRate));

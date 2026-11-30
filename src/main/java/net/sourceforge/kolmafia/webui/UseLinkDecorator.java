@@ -1573,7 +1573,7 @@ public abstract class UseLinkDecorator {
   }
 
   private static String getPotionSpeculation(String label, int itemId) {
-    Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+    var mods = ModifierDatabase.getItemModifiers(itemId);
     if (mods == null) return label;
     String effect = mods.getString(StringModifier.EFFECT);
     if (effect.equals("")) return label;
@@ -1581,12 +1581,12 @@ public abstract class UseLinkDecorator {
     int effectId = EffectDatabase.getEffectId(effect);
     Speculation spec = new Speculation();
     spec.addEffect(EffectPool.get(effectId, Math.max(1, duration)));
-    mods = spec.calculate();
-    mods.setString(StringModifier.EFFECT, effect);
+    var specMods = spec.calculate();
+    specMods.setString(StringModifier.EFFECT, effect);
     if (duration > 0) {
-      mods.setDouble(DoubleModifier.EFFECT_DURATION, (float) duration);
+      specMods.setDouble(DoubleModifier.EFFECT_DURATION, (float) duration);
     }
-    return getSpeculation(label, mods);
+    return getSpeculation(label, specMods);
   }
 
   private static UseLink svenLink(int itemId) {

@@ -120,7 +120,7 @@ public class DebugModifiers extends Modifiers {
       DebugModifiers.buffer.append(modifier);
       ArrayList<Change> modChangers = new ArrayList<>();
       for (Lookup lookup : ModifierDatabase.getAllModifiers()) {
-        Modifiers mods = ModifierDatabase.getModifiers(lookup);
+        var mods = ModifierDatabase.getModifiers(lookup);
         if (mods == null) {
           continue;
         }
@@ -128,7 +128,7 @@ public class DebugModifiers extends Modifiers {
         if (value != 0.0) {
           ModifierType type = lookup.type;
           String name = lookup.getName();
-          modChangers.add(new Change(type.wordsName(), name, value, mods.variable));
+          modChangers.add(new Change(type.wordsName(), name, value, mods.isVariable()));
         }
       }
       if (modChangers.size() > 0) {

@@ -17,7 +17,6 @@ import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLConstants.ConsumptionType;
 import net.sourceforge.kolmafia.KoLConstants.CraftingType;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.StaticEntity;
 import net.sourceforge.kolmafia.equipment.Slot;
 import net.sourceforge.kolmafia.equipment.SlotSet;
@@ -492,7 +491,7 @@ public class ListCellRendererFactory {
         stringForm.append(" (").append(active).append(" active)");
       }
 
-      Modifiers mods = ModifierDatabase.getEffectModifiers(effectId);
+      var mods = ModifierDatabase.getEffectModifiers(effectId);
       String effectModifiers =
           (mods == null) ? null : mods.getString(StringModifier.EVALUATED_MODIFIERS);
 
@@ -804,7 +803,7 @@ public class ListCellRendererFactory {
         if (equipmentType == ConsumptionType.ACCESSORY
             && !SlotSet.CODPIECE_SLOTS.contains(this.slot)) {
           int count;
-          Modifiers mods = ModifierDatabase.getItemModifiers(ar.getItemId());
+          var mods = ModifierDatabase.getItemModifiers(ar.getItemId());
           if (mods != null && mods.getBoolean(BooleanModifier.SINGLE)) {
             count = 1;
           } else {

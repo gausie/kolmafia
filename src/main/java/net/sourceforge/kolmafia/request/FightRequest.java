@@ -9749,10 +9749,10 @@ public class FightRequest extends GenericRequest {
   private static void addFightModifiers(
       final String key, final DoubleModifier mod, final int value) {
     var lookup = new Lookup(ModifierType.GENERATED, "fightMods");
-    var mods = ModifierDatabase.getModifiers(lookup);
-    if (mods == null) mods = new Modifiers(lookup);
+    var existing = ModifierDatabase.getModifiers(lookup);
+    var mods = existing == null ? new Modifiers(lookup) : existing.toBuilder();
     mods.addDouble(mod, value, ModifierType.GENERATED, key);
-    ModifierDatabase.overrideModifier(lookup, mods);
+    ModifierDatabase.overrideModifier(lookup, mods.build());
     KoLCharacter.recalculateAdjustments();
     KoLCharacter.updateStatus();
   }

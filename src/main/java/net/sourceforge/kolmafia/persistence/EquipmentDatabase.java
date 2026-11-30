@@ -22,7 +22,6 @@ import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLConstants.ConsumptionType;
 import net.sourceforge.kolmafia.KoLConstants.Stat;
 import net.sourceforge.kolmafia.KoLConstants.WeaponType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.SpecialOutfit;
 import net.sourceforge.kolmafia.StaticEntity;
@@ -812,7 +811,7 @@ public class EquipmentDatabase {
     }
 
     int pulver = PULVERIZE_BITS | ELEM_TWINKLY;
-    Modifiers mods = ModifierDatabase.getItemModifiers(id);
+    var mods = ModifierDatabase.getItemModifiers(id);
 
     // Null mods might suggest no enchantments at all, which would imply
     // that this pulverizes to useless powder.  However, there are many items

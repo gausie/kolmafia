@@ -342,7 +342,7 @@ public class PastaThrallData implements Comparable<PastaThrallData> {
     this.name = "";
 
     if (this.id != 0) {
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.THRALL, this.type);
+      var mods = ModifierDatabase.getModifiers(ModifierType.THRALL, this.type);
       if (mods != null) {
         this.mods = mods.getString(StringModifier.MODIFIERS);
         this.modsLookup = mods.getLookup();

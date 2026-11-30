@@ -941,7 +941,7 @@ public class FamiliarData implements Comparable<FamiliarData> {
       // Subtract modifiers for current familiar's equipment
       AdventureResult item = familiar.getItem();
       if (item != EquipmentRequest.UNEQUIP) {
-        Modifiers mods = ModifierDatabase.getItemModifiers(item.getItemId());
+        var mods = ModifierDatabase.getItemModifiers(item.getItemId());
         if (mods != null) {
           fixed -= mods.getDouble(DoubleModifier.FAMILIAR_WEIGHT);
           hidden -= mods.getDouble(DoubleModifier.HIDDEN_FAMILIAR_WEIGHT);
@@ -956,7 +956,7 @@ public class FamiliarData implements Comparable<FamiliarData> {
       // Add modifiers for this familiar's equipment
       item = this.getItem();
       if (item != EquipmentRequest.UNEQUIP) {
-        Modifiers mods = ModifierDatabase.getItemModifiers(item.getItemId());
+        var mods = ModifierDatabase.getItemModifiers(item.getItemId());
         if (mods != null) {
           fixed += mods.getDouble(DoubleModifier.FAMILIAR_WEIGHT);
           hidden += mods.getDouble(DoubleModifier.HIDDEN_FAMILIAR_WEIGHT);
@@ -999,7 +999,7 @@ public class FamiliarData implements Comparable<FamiliarData> {
   }
 
   public static final int itemWeightModifier(final int itemId) {
-    Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+    var mods = ModifierDatabase.getItemModifiers(itemId);
     return mods == null ? 0 : (int) mods.getDouble(DoubleModifier.FAMILIAR_WEIGHT);
   }
 
@@ -1483,7 +1483,7 @@ public class FamiliarData implements Comparable<FamiliarData> {
       return false;
     }
 
-    Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+    var mods = ModifierDatabase.getItemModifiers(itemId);
     if (mods == null) {
       return false;
     }
@@ -1521,7 +1521,7 @@ public class FamiliarData implements Comparable<FamiliarData> {
       return false;
     }
 
-    Modifiers mods = ModifierDatabase.getItemModifiers(item.getItemId());
+    var mods = ModifierDatabase.getItemModifiers(item.getItemId());
     return mods != null && mods.getBoolean(BooleanModifier.GENERIC);
   }
 

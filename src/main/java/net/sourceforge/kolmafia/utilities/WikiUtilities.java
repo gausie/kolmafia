@@ -3,7 +3,6 @@ package net.sourceforge.kolmafia.utilities;
 import java.util.Map.Entry;
 import net.sourceforge.kolmafia.AdventureResult;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.maximizer.Boost;
 import net.sourceforge.kolmafia.modifiers.StringModifier;
@@ -48,7 +47,7 @@ public class WikiUtilities {
             default -> ModifierType.NONE;
           };
 
-      Modifiers mods = ModifierDatabase.getModifiers(modType, name);
+      var mods = ModifierDatabase.getModifiers(modType, name);
       if (mods != null) {
         String wikiname = mods.getString(StringModifier.WIKI_NAME);
         if (wikiname != null && !wikiname.isEmpty()) {

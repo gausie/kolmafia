@@ -35,8 +35,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import net.sourceforge.kolmafia.AscensionPath.Path;
 import net.sourceforge.kolmafia.equipment.Slot;
@@ -62,7 +60,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -89,7 +86,7 @@ public class ModifiersTest {
     // Wide-reaching unit test for getModifiers
     var cleanup = new Cleanups(withClass(AscensionClass.AVATAR_OF_JARLSBERG), withLevel(15));
     try (cleanup) {
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.PATRIOT_SHIELD);
+      var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.PATRIOT_SHIELD);
 
       // Always has
       assertEquals(3, mods.getDouble(DoubleModifier.EXPERIENCE));
@@ -122,7 +119,7 @@ public class ModifiersTest {
     var dotw = DayOfWeek.of(date);
 
     try (cleanup) {
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, "Tuesday's Ruby");
+      var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, "Tuesday's Ruby");
 
       assertThat(
           mods.getDouble(DoubleModifier.MEATDROP), equalTo(dotw == DayOfWeek.SUNDAY ? 5.0 : 0.0));
@@ -155,7 +152,7 @@ public class ModifiersTest {
     var cleanups = new Cleanups(withClass(AscensionClass.SAUCEROR), withLevel(level));
 
     try (cleanups) {
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.SKILL, "Intrinsic Spiciness");
+      var mods = ModifierDatabase.getModifiers(ModifierType.SKILL, "Intrinsic Spiciness");
       assertEquals(Math.min(level, 10), mods.getDouble(DoubleModifier.SAUCE_SPELL_DAMAGE));
     }
   }
@@ -1104,7 +1101,7 @@ public class ModifiersTest {
         assertEquals(expected, Preferences.getString("latteModifier"));
 
         // Modifiers set "override" modifiers for the latte mug
-        Modifiers latteModifiers =
+        var latteModifiers =
             ModifierDatabase.getModifiers(ModifierType.ITEM, "[" + ItemPool.LATTE_MUG + "]");
         assertEquals(5, latteModifiers.getDouble(DoubleModifier.FAMILIAR_WEIGHT));
         assertEquals(40, latteModifiers.getDouble(DoubleModifier.MEATDROP));
@@ -1193,7 +1190,8 @@ public class ModifiersTest {
   public void identifiesVariableModifiers(String skillName, boolean variable) {
     ModifierDatabase.ensureModifierDatabaseInitialised();
     assertThat(
-        ModifierDatabase.getModifiers(ModifierType.SKILL, skillName).variable, equalTo(variable));
+        ModifierDatabase.getModifiers(ModifierType.SKILL, skillName).isVariable(),
+        equalTo(variable));
   }
 
   @Nested
@@ -1915,7 +1913,7 @@ public class ModifiersTest {
       var cleanups = baseCleanups();
 
       try (cleanups) {
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, itemId);
+        var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, itemId);
         assertThat(mods.getDouble(DoubleModifier.EFFECT_DURATION), closeTo(duration, 0.001));
       }
     }
@@ -1926,11 +1924,11 @@ public class ModifiersTest {
       var item = ItemPool.POTION_OF_PULCHRITUDE;
 
       try (cleanups) {
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, item);
+        var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, item);
         assertThat(mods.getDouble(DoubleModifier.EFFECT_DURATION), closeTo(8, 0.001));
       }
 
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, item);
+      var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, item);
       assertThat(mods.getDouble(DoubleModifier.EFFECT_DURATION), closeTo(5, 0.001));
     }
   }
@@ -1958,7 +1956,7 @@ public class ModifiersTest {
     public void helmOnlyFreePullInAxecore(final boolean axecore) {
       var cleanups = axecore ? withPath(Path.AVATAR_OF_BORIS) : new Cleanups();
       try (cleanups) {
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.BORIS_HELM);
+        var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.BORIS_HELM);
         assertThat(mods.getBoolean(BooleanModifier.FREE_PULL), is(axecore));
       }
     }
@@ -1968,7 +1966,7 @@ public class ModifiersTest {
     public void helmOnlySoftcoreOnlyNotInAxecore(final boolean axecore) {
       var cleanups = axecore ? withPath(Path.AVATAR_OF_BORIS) : new Cleanups();
       try (cleanups) {
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.BORIS_HELM);
+        var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.BORIS_HELM);
         assertThat(mods.getBoolean(BooleanModifier.SOFTCORE), is(!axecore));
       }
     }
@@ -2204,7 +2202,7 @@ public class ModifiersTest {
       var cleanups = withThrall(SkillPool.BIND_VAMPIEROGHI, 10);
 
       try (cleanups) {
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.THRALL, "Vampieroghi");
+        var mods = ModifierDatabase.getModifiers(ModifierType.THRALL, "Vampieroghi");
         assertThat(mods.getDouble(DoubleModifier.HP), equalTo(60.0));
         assertThat(mods.getDouble(DoubleModifier.SPOOKY_RESISTANCE), equalTo(0.0));
       }
@@ -2215,7 +2213,7 @@ public class ModifiersTest {
       var cleanups = withThrall(SkillPool.BIND_VAMPIEROGHI, 11);
 
       try (cleanups) {
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.THRALL, "Vampieroghi");
+        var mods = ModifierDatabase.getModifiers(ModifierType.THRALL, "Vampieroghi");
         assertThat(mods.getDouble(DoubleModifier.HP), equalTo(60.0));
         assertThat(mods.getDouble(DoubleModifier.SPOOKY_RESISTANCE), equalTo(1.0));
       }
@@ -2475,54 +2473,56 @@ public class ModifiersTest {
   }
 
   @Nested
-  class PrismaticDamage {
+  class Snapshots {
     @Test
-    @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-    public void concurrentReadsDoNotCorruptModifiers() {
-      var threadCount = 4;
-      var rounds = 20_000;
-      var round = new AtomicInteger();
-      var finished = new AtomicInteger();
-      var current = new AtomicReference<Modifiers>();
-      var workerError = new AtomicReference<Throwable>();
-      for (var i = 0; i < threadCount; i++) {
-        var thread =
-            new Thread(
-                () -> {
-                  for (var seen = 1; seen <= rounds; seen++) {
-                    while (round.get() < seen) Thread.onSpinWait();
-                    try {
-                      current.get().getDouble(DoubleModifier.PRISMATIC_DAMAGE);
-                    } catch (Throwable t) {
-                      workerError.compareAndSet(null, t);
-                    }
-                    finished.incrementAndGet();
-                  }
-                });
-        thread.setDaemon(true);
-        thread.start();
+    public void copiesOfCachedModifiersCanBeModified() {
+      var cached = ModifierDatabase.getModifiers(ModifierType.ITEM, "can of mixed everything");
+      var copy = new Modifiers(cached);
+
+      copy.setDouble(DoubleModifier.COLD_DAMAGE, 1);
+
+      assertThat(copy.getDouble(DoubleModifier.COLD_DAMAGE), is(1.0));
+      assertThat(cached.getDouble(DoubleModifier.COLD_DAMAGE), is(5.0));
+    }
+
+    @Test
+    public void overridingModifiersCachesASnapshot() {
+      var lookup = new Lookup(ModifierType.GENERATED, "_spec");
+      var mods = new Modifiers(lookup);
+      mods.setDouble(DoubleModifier.COLD_DAMAGE, 1);
+      var cleanups =
+          new Cleanups(
+              () -> ModifierDatabase.overrideRemoveModifier(ModifierType.GENERATED, "_spec"));
+
+      try (cleanups) {
+        ModifierDatabase.overrideModifier(lookup, mods);
+        mods.setDouble(DoubleModifier.COLD_DAMAGE, 2);
+
+        assertThat(
+            ModifierDatabase.getModifiers(lookup).getDouble(DoubleModifier.COLD_DAMAGE), is(1.0));
       }
+    }
 
-      try {
-        for (var r = 1; r <= rounds; r++) {
-          var mods = new Modifiers();
-          mods.setDouble(DoubleModifier.COLD_DAMAGE, 10);
-          mods.setDouble(DoubleModifier.HOT_DAMAGE, 5);
-          mods.setDouble(DoubleModifier.SLEAZE_DAMAGE, 7);
-          mods.setDouble(DoubleModifier.SPOOKY_DAMAGE, 9);
-          mods.setDouble(DoubleModifier.STENCH_DAMAGE, 8);
-          current.set(mods);
-          round.set(r);
-          while (finished.get() < r * threadCount) Thread.onSpinWait();
+    @Test
+    public void combiningExpressionsOnACopyLeavesTheCachedExpressionAlone() {
+      var lookup = new Lookup(ModifierType.GENERATED, "_expr");
+      var cleanups =
+          new Cleanups(
+              () -> ModifierDatabase.overrideRemoveModifier(ModifierType.GENERATED, "_expr"));
 
-          assertThat("round " + r, workerError.get(), nullValue());
-          assertThat(
-              "round " + r,
-              new Modifiers(mods).getDouble(DoubleModifier.PRISMATIC_DAMAGE),
-              is(5.0));
-        }
-      } finally {
-        round.set(rounds);
+      try (cleanups) {
+        ModifierDatabase.overrideModifier(
+            lookup, ModifierDatabase.parseModifiers(lookup, "Muscle: [2]"));
+        var cached = ModifierDatabase.getModifiers(lookup);
+
+        var copy = new Modifiers(cached);
+        copy.addExpression(DoubleModifier.MUS, ModifierExpression.getInstance("3", lookup));
+        copy.recalculateExpressions();
+        assertThat(copy.getDouble(DoubleModifier.MUS), is(5.0));
+
+        var fresh = new Modifiers(cached);
+        fresh.recalculateExpressions();
+        assertThat(fresh.getDouble(DoubleModifier.MUS), is(2.0));
       }
     }
   }

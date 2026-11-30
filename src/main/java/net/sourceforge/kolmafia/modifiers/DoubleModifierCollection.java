@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
 
-public class DoubleModifierCollection {
+public final class DoubleModifierCollection implements DoubleModifierValues {
   public static final int SPARSE_DOUBLES_MAX_SIZE = 32;
   private static final DoubleOrList DEFAULT = new DoubleOrList(0.0);
 
@@ -26,6 +26,11 @@ public class DoubleModifierCollection {
     this.doubles = copy;
   }
 
+  @Override
+  public void copyInto(DoubleModifierCollection target) {
+    target.set(this);
+  }
+
   public void densify() {
     if (this.doubles instanceof EnumMap) return;
     Map<DoubleModifier, DoubleOrList> newDoubles = new EnumMap<>(DoubleModifier.class);
@@ -37,12 +42,14 @@ public class DoubleModifierCollection {
     return this.doubles.getOrDefault(mod, DEFAULT);
   }
 
+  @Override
   public double getDouble(final DoubleModifier mod) {
     var entry = this.doubles.get(mod);
     if (entry == null) return 0.0;
     return entry.getDoubleValue();
   }
 
+  @Override
   public List<Double> getList(final DoubleModifier mod) {
     var entry = this.doubles.get(mod);
     if (entry == null) return new ArrayList<>(List.of());
@@ -98,6 +105,7 @@ public class DoubleModifierCollection {
     return this.doubles.merge(mod, asDouble, DoubleOrList::sum).getDoubleValue();
   }
 
+  @Override
   public void forEach(BiConsumer<? super DoubleModifier, ? super DoubleOrList> action) {
     this.doubles.forEach(action);
   }

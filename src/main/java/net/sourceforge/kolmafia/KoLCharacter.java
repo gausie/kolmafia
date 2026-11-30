@@ -5434,7 +5434,7 @@ public abstract class KoLCharacter {
 
     // Miscellaneous
     newModifiers.add(ModifierDatabase.getModifiers(ModifierType.GENERATED, "_userMods"));
-    Modifiers fightMods = ModifierDatabase.getModifiers(ModifierType.GENERATED, "fightMods");
+    var fightMods = ModifierDatabase.getModifiers(ModifierType.GENERATED, "fightMods");
     newModifiers.add(fightMods);
 
     // Store some modifiers as statics
@@ -5769,7 +5769,7 @@ public abstract class KoLCharacter {
       return;
     }
 
-    Modifiers imod;
+    ModifiersView imod;
 
     if (slot == Slot.FAMILIAR
         && (consume == ConsumptionType.WEAPON || consume == ConsumptionType.OFFHAND)) {
@@ -6074,7 +6074,8 @@ public abstract class KoLCharacter {
     }
   }
 
-  private static void addModifiersWithOffHandRemarkable(Modifiers newModifiers, Modifiers mods) {
+  private static void addModifiersWithOffHandRemarkable(
+      Modifiers newModifiers, ModifiersView mods) {
     var copyMods = new Modifiers(mods);
     copyMods.setLookup(new Lookup(ModifierType.EFFECT, EffectPool.OFFHAND_REMARKABLE));
     newModifiers.add(copyMods);
@@ -6111,7 +6112,7 @@ public abstract class KoLCharacter {
       if (effectId != EffectPool.VIDEO_GAMES
           && (effectId < EffectPool.MERRY_SMITHSNESS || effectId > EffectPool.SMITHSNESS_CHEER))
         continue;
-      Modifiers emod = ModifierDatabase.getEffectModifiers(effect.getEffectId());
+      var emod = ModifierDatabase.getEffectModifiers(effect.getEffectId());
       if (emod != null) {
         smithsness += emod.getDouble(DoubleModifier.SMITHSNESS);
       }
@@ -6124,7 +6125,7 @@ public abstract class KoLCharacter {
     // check whether the id is between the first and last item.
     if (itemId < ItemPool.WORK_IS_A_FOUR_LETTER_SWORD
         || itemId > ItemPool.SHAKESPEARES_SISTERS_ACCORDION) return 0;
-    Modifiers imod = ModifierDatabase.getItemModifiers(itemId);
+    var imod = ModifierDatabase.getItemModifiers(itemId);
     if (imod != null) {
       AscensionClass classType = AscensionClass.find(imod.getString(StringModifier.CLASS));
       if (classType == null

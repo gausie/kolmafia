@@ -6,7 +6,7 @@ import net.sourceforge.kolmafia.FamiliarData;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.SpecialOutfit;
 import net.sourceforge.kolmafia.modifiers.DoubleModifier;
 import net.sourceforge.kolmafia.moods.MoodManager;
@@ -486,7 +486,7 @@ public class BasementDecorator {
     }
 
     public int computeBoost() {
-      Modifiers m = ModifierDatabase.getModifiers(ModifierType.EFFECT, this.name);
+      var m = ModifierDatabase.getModifiers(ModifierType.EFFECT, this.name);
       if (m == null) {
         return 0;
       }
@@ -539,7 +539,7 @@ public class BasementDecorator {
       return currentStat;
     }
 
-    public static int boostMaxHP(final Modifiers m) {
+    public static int boostMaxHP(final ModifiersView m) {
       double addedMuscleFixed = m.getDouble(DoubleModifier.MUS);
       double addedMusclePercent = m.getDouble(DoubleModifier.MUS_PCT);
       int addedHealthFixed = (int) m.getDouble(DoubleModifier.HP);
@@ -571,7 +571,7 @@ public class BasementDecorator {
       return (int) Math.ceil(muscleBonus * muscleMultiplicator) + addedHealthFixed;
     }
 
-    public static int boostMaxMP(final Modifiers m) {
+    public static int boostMaxMP(final ModifiersView m) {
       DoubleModifier statModifier;
       DoubleModifier statPercentModifier;
 

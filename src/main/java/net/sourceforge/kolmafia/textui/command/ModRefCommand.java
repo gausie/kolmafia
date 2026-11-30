@@ -4,7 +4,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.modifiers.BitmapModifier;
 import net.sourceforge.kolmafia.modifiers.BooleanModifier;
@@ -23,7 +23,7 @@ public class ModRefCommand extends AbstractCommand {
   @Override
   public void run(final String cmd, String parameters) {
     String filter = null;
-    Modifiers mods = null;
+    ModifiersView mods = null;
     String[] tokens = parameters.split("\\s+", 2);
     if (tokens.length > 0 && !tokens[0].equals("")) {
       mods = ModifierDatabase.getModifiers(ModifierType.ITEM, parameters);
@@ -82,7 +82,7 @@ public class ModRefCommand extends AbstractCommand {
           filter,
           mods,
           (m) -> KoLCharacter.currentStringModifier(m).replaceAll("\t", "<br>"),
-          Modifiers::getString);
+          ModifiersView::getString);
     }
     buf.append("</table><br>");
     RequestLogger.printHtml(buf.toString());
@@ -92,9 +92,9 @@ public class ModRefCommand extends AbstractCommand {
       StringBuilder buf,
       T modifier,
       String filter,
-      Modifiers mods,
+      ModifiersView mods,
       Function<T, String> charModString,
-      BiFunction<Modifiers, T, String> modString) {
+      BiFunction<ModifiersView, T, String> modString) {
     String mod = modifier.getName();
     if (filter != null && !StringUtilities.matchesFilter(mod.toLowerCase(), filter)) {
       return;

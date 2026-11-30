@@ -15,7 +15,6 @@ import net.sourceforge.kolmafia.KoLConstants.MafiaState;
 import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.KoLmafiaCLI;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.SpecialOutfit;
 import net.sourceforge.kolmafia.modifiers.DoubleModifier;
@@ -1222,7 +1221,7 @@ public class BasementRequest extends AdventureRequest {
         continue;
       }
 
-      Modifiers currentTest = ModifierDatabase.getEffectModifiers(effectId);
+      var currentTest = ModifierDatabase.getEffectModifiers(effectId);
       double value = currentTest.getDouble(modifier);
 
       if (value == 0.0) {

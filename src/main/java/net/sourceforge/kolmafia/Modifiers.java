@@ -3,8 +3,6 @@ package net.sourceforge.kolmafia;
 import static net.sourceforge.kolmafia.utilities.Statics.DateTimeManager;
 
 import java.time.DayOfWeek;
-import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,17 +14,20 @@ import net.sourceforge.kolmafia.VYKEACompanionData.VYKEACompanionType;
 import net.sourceforge.kolmafia.listener.PreferenceListenerRegistry;
 import net.sourceforge.kolmafia.modifiers.BitmapModifier;
 import net.sourceforge.kolmafia.modifiers.BitmapModifierCollection;
+import net.sourceforge.kolmafia.modifiers.BitmapModifierValues;
 import net.sourceforge.kolmafia.modifiers.BooleanModifier;
 import net.sourceforge.kolmafia.modifiers.BooleanModifierCollection;
-import net.sourceforge.kolmafia.modifiers.DerivedModifier;
+import net.sourceforge.kolmafia.modifiers.BooleanModifierValues;
 import net.sourceforge.kolmafia.modifiers.DoubleModifier;
 import net.sourceforge.kolmafia.modifiers.DoubleModifierCollection;
+import net.sourceforge.kolmafia.modifiers.DoubleModifierValues;
 import net.sourceforge.kolmafia.modifiers.Lookup;
 import net.sourceforge.kolmafia.modifiers.Modifier;
 import net.sourceforge.kolmafia.modifiers.ModifierList;
 import net.sourceforge.kolmafia.modifiers.ModifierList.ModifierValue;
 import net.sourceforge.kolmafia.modifiers.StringModifier;
 import net.sourceforge.kolmafia.modifiers.StringModifierCollection;
+import net.sourceforge.kolmafia.modifiers.StringModifierValues;
 import net.sourceforge.kolmafia.objectpool.EffectPool;
 import net.sourceforge.kolmafia.objectpool.FamiliarPool;
 import net.sourceforge.kolmafia.objectpool.ItemPool;
@@ -51,7 +52,7 @@ import net.sourceforge.kolmafia.session.MayamManager;
 import net.sourceforge.kolmafia.utilities.IntOrString;
 
 @SuppressWarnings("incomplete-switch")
-public class Modifiers {
+public non-sealed class Modifiers extends ModifiersView {
   // static fields used to compute current modifiers
 
   public static String currentLocation = "";
@@ -70,7 +71,9 @@ public class Modifiers {
 
   // Never changed once built, so it can be read while another thread builds the next one
   private record PassiveSkills(
-      List<Modifiers> constant, Modifiers constantSum, List<Modifiers> variable) {}
+      List<ModifiersSnapshot> constant,
+      ModifiersSnapshot constantSum,
+      List<ModifiersSnapshot> variable) {}
 
   private static PassiveSkills passiveSkills = null;
 
@@ -78,14 +81,14 @@ public class Modifiers {
 
   private Lookup originalLookup;
   // Assume modifiers are variable until proven otherwise.
-  public boolean variable = true;
-  private final DoubleModifierCollection doubles = new DoubleModifierCollection();
-  private final BooleanModifierCollection booleans = new BooleanModifierCollection();
-  private final BitmapModifierCollection bitmaps = new BitmapModifierCollection();
-  private final StringModifierCollection strings = new StringModifierCollection();
+  private boolean variable = true;
+  private DoubleModifierCollection doubles = new DoubleModifierCollection();
+  private BooleanModifierCollection booleans = new BooleanModifierCollection();
+  private BitmapModifierCollection bitmaps = new BitmapModifierCollection();
+  private StringModifierCollection strings = new StringModifierCollection();
   private Map<Modifier, ModifierExpression> expressions = null;
   // These are used for Steely-Eyed Squint and so on
-  private final DoubleModifierCollection accumulators = new DoubleModifierCollection();
+  private DoubleModifierCollection accumulators = new DoubleModifierCollection();
 
   // constants
 
@@ -97,11 +100,12 @@ public class Modifiers {
     // Everything should be initialized above.
   }
 
-  public Modifiers(Modifiers copy) {
+  public Modifiers(ModifiersView source) {
     this();
-    this.set(copy);
-    if (copy != null) {
-      this.accumulators.set(copy.accumulators);
+    this.set(source);
+    if (source != null) {
+      this.variable = source.isVariable();
+      source.accumulatorValues().copyInto(this.accumulators);
     }
   }
 
@@ -121,170 +125,71 @@ public class Modifiers {
     ModifierDatabase.ensureModifierDatabaseInitialised();
   }
 
-  public Map<DerivedModifier, Integer> predict() {
-    Map<DerivedModifier, Integer> rv = new EnumMap<>(DerivedModifier.class);
-
-    int mus = KoLCharacter.getBaseMuscle();
-    int mys = KoLCharacter.getBaseMysticality();
-    int mox = KoLCharacter.getBaseMoxie();
-
-    String equalize = this.getString(StringModifier.EQUALIZE);
-    if (equalize.startsWith("Mus")) {
-      mys = mox = mus;
-    } else if (equalize.startsWith("Mys")) {
-      mus = mox = mys;
-    } else if (equalize.startsWith("Mox")) {
-      mus = mys = mox;
-    } else if (equalize.startsWith("High")) {
-      int high = Math.max(Math.max(mus, mys), mox);
-      mus = mys = mox = high;
-    }
-
-    String mus_equalize = this.getString(StringModifier.EQUALIZE_MUSCLE);
-    if (mus_equalize.startsWith("Mys")) {
-      mus = mys;
-    } else if (mus_equalize.startsWith("Mox")) {
-      mus = mox;
-    }
-    String mys_equalize = this.getString(StringModifier.EQUALIZE_MYST);
-    if (mys_equalize.startsWith("Mus")) {
-      mys = mus;
-    } else if (mys_equalize.startsWith("Mox")) {
-      mys = mox;
-    }
-    String mox_equalize = this.getString(StringModifier.EQUALIZE_MOXIE);
-    if (mox_equalize.startsWith("Mus")) {
-      mox = mus;
-    } else if (mox_equalize.startsWith("Mys")) {
-      mox = mys;
-    }
-
-    int mus_limit = (int) this.getDouble(DoubleModifier.MUS_LIMIT);
-    if (mus_limit > 0 && mus > mus_limit) {
-      mus = mus_limit;
-    }
-    int mys_limit = (int) this.getDouble(DoubleModifier.MYS_LIMIT);
-    if (mys_limit > 0 && mys > mys_limit) {
-      mys = mys_limit;
-    }
-    int mox_limit = (int) this.getDouble(DoubleModifier.MOX_LIMIT);
-    if (mox_limit > 0 && mox > mox_limit) {
-      mox = mox_limit;
-    }
-
-    rv.put(
-        DerivedModifier.BUFFED_MUS,
-        mus
-            + (int) this.getDouble(DoubleModifier.MUS)
-            + (int) Math.ceil(this.getDouble(DoubleModifier.MUS_PCT) * mus / 100.0));
-    rv.put(
-        DerivedModifier.BUFFED_MYS,
-        mys
-            + (int) this.getDouble(DoubleModifier.MYS)
-            + (int) Math.ceil(this.getDouble(DoubleModifier.MYS_PCT) * mys / 100.0));
-    rv.put(
-        DerivedModifier.BUFFED_MOX,
-        mox
-            + (int) this.getDouble(DoubleModifier.MOX)
-            + (int) Math.ceil(this.getDouble(DoubleModifier.MOX_PCT) * mox / 100.0));
-
-    String mus_buffed_floor = this.getString(StringModifier.FLOOR_BUFFED_MUSCLE);
-    if (mus_buffed_floor.startsWith("Mys")) {
-      var mod = rv.get(DerivedModifier.BUFFED_MYS);
-      if (mod > rv.get(DerivedModifier.BUFFED_MUS)) {
-        rv.put(DerivedModifier.BUFFED_MUS, mod);
-      }
-    } else if (mus_buffed_floor.startsWith("Mox")) {
-      var mod = rv.get(DerivedModifier.BUFFED_MOX);
-      if (mod > rv.get(DerivedModifier.BUFFED_MUS)) {
-        rv.put(DerivedModifier.BUFFED_MUS, mod);
-      }
-    }
-    String mys_buffed_floor = this.getString(StringModifier.FLOOR_BUFFED_MYST);
-    if (mys_buffed_floor.startsWith("Mus")) {
-      var mod = rv.get(DerivedModifier.BUFFED_MUS);
-      if (mod > rv.get(DerivedModifier.BUFFED_MYS)) {
-        rv.put(DerivedModifier.BUFFED_MYS, mod);
-      }
-    } else if (mys_buffed_floor.startsWith("Mox")) {
-      var mod = rv.get(DerivedModifier.BUFFED_MOX);
-      if (mod > rv.get(DerivedModifier.BUFFED_MYS)) {
-        rv.put(DerivedModifier.BUFFED_MYS, mod);
-      }
-    }
-    String mox_buffed_floor = this.getString(StringModifier.FLOOR_BUFFED_MOXIE);
-    if (mox_buffed_floor.startsWith("Mus")) {
-      var mod = rv.get(DerivedModifier.BUFFED_MUS);
-      if (mod > rv.get(DerivedModifier.BUFFED_MOX)) {
-        rv.put(DerivedModifier.BUFFED_MOX, mod);
-      }
-    } else if (mox_buffed_floor.startsWith("Mys")) {
-      var mod = rv.get(DerivedModifier.BUFFED_MYS);
-      if (mod > rv.get(DerivedModifier.BUFFED_MOX)) {
-        rv.put(DerivedModifier.BUFFED_MOX, mod);
-      }
-    }
-
-    int hpbase;
-    int hp;
-    int buffedHP;
-    if (KoLCharacter.isVampyre()) {
-      hpbase = KoLCharacter.getBaseMuscle();
-      hp = hpbase + (int) this.getDouble(DoubleModifier.HP);
-      buffedHP = Math.max(hp, mus);
-    } else if (KoLCharacter.inZootomist()) {
-      hpbase = rv.get(DerivedModifier.BUFFED_MUS) + 3;
-      hp = hpbase + (int) this.getDouble(DoubleModifier.HP);
-      buffedHP = Math.max(hp, mus);
-    } else if (KoLCharacter.inRobocore()) {
-      hpbase = 30;
-      hp = hpbase + (int) this.getDouble(DoubleModifier.HP);
-      buffedHP = hp;
-    } else if (KoLCharacter.isGreyGoo()) {
-      hpbase =
-          (int) KoLCharacter.getBaseMaxHP()
-              - (int) KoLCharacter.currentNumericModifier(DoubleModifier.HP);
-      hp = hpbase + (int) this.getDouble(DoubleModifier.HP);
-      buffedHP = hp;
-    } else {
-      hpbase = rv.get(DerivedModifier.BUFFED_MUS) + 3;
-      double C = KoLCharacter.isMuscleClass() ? 1.5 : 1.0;
-      double hpPercent = this.getDouble(DoubleModifier.HP_PCT);
-      hp =
-          (int) Math.ceil(hpbase * (C + hpPercent / 100.0))
-              + (int) this.getDouble(DoubleModifier.HP);
-      buffedHP = Math.max(hp, mus);
-    }
-    rv.put(DerivedModifier.BUFFED_HP, buffedHP);
-
-    int mpbase;
-    int mp;
-    int buffedMP;
-    if (KoLCharacter.isGreyGoo()) {
-      mpbase =
-          (int) KoLCharacter.getBaseMaxMP()
-              - (int) KoLCharacter.currentNumericModifier(DoubleModifier.MP);
-      mp = mpbase + (int) this.getDouble(DoubleModifier.MP);
-      buffedMP = mp;
-    } else {
-      mpbase = rv.get(DerivedModifier.BUFFED_MYS);
-      if (this.getBoolean(BooleanModifier.MOXIE_CONTROLS_MP)
-          || (this.getBoolean(BooleanModifier.MOXIE_MAY_CONTROL_MP)
-              && rv.get(DerivedModifier.BUFFED_MOX) > mpbase)) {
-        mpbase = rv.get(DerivedModifier.BUFFED_MOX);
-      }
-      double C = KoLCharacter.isMysticalityClass() ? 1.5 : 1.0;
-      double mpPercent = this.getDouble(DoubleModifier.MP_PCT);
-      mp =
-          (int) Math.ceil(mpbase * (C + mpPercent / 100.0))
-              + (int) this.getDouble(DoubleModifier.MP);
-      buffedMP = Math.max(mp, mys);
-    }
-    rv.put(DerivedModifier.BUFFED_MP, buffedMP);
-
-    return rv;
+  @Override
+  public boolean isVariable() {
+    return this.variable;
   }
 
+  public void setVariable(final boolean variable) {
+    this.variable = variable;
+  }
+
+  @Override
+  Map<Modifier, ModifierExpression> expressions() {
+    return this.expressions == null ? Map.of() : this.expressions;
+  }
+
+  @Override
+  DoubleModifierValues doubleValues() {
+    return this.doubles;
+  }
+
+  @Override
+  BooleanModifierValues booleanValues() {
+    return this.booleans;
+  }
+
+  @Override
+  BitmapModifierValues bitmapValues() {
+    return this.bitmaps;
+  }
+
+  @Override
+  StringModifierValues stringValues() {
+    return this.strings;
+  }
+
+  @Override
+  DoubleModifierValues accumulatorValues() {
+    return this.accumulators;
+  }
+
+  @Override
+  public ModifiersSnapshot toSnapshot() {
+    return this.toBuilder().build();
+  }
+
+  public ModifiersSnapshot build() {
+    var snapshot =
+        new ModifiersSnapshot(
+            this.originalLookup,
+            this.variable,
+            this.doubles,
+            this.booleans,
+            this.bitmaps,
+            this.strings,
+            this.accumulators,
+            this.expressions);
+    this.doubles = null;
+    this.booleans = null;
+    this.bitmaps = null;
+    this.strings = null;
+    this.accumulators = null;
+    this.expressions = null;
+    return snapshot;
+  }
+
+  @Override
   public Lookup getLookup() {
     return this.originalLookup;
   }
@@ -300,193 +205,6 @@ public class Modifiers {
     this.bitmaps.reset();
     this.expressions = null;
     this.accumulators.reset();
-  }
-
-  public double getNumeric(final Modifier modifier) {
-    if (modifier instanceof DoubleModifier db) {
-      return getDouble(db);
-    } else if (modifier instanceof DerivedModifier db) {
-      return getDerived(db);
-    } else if (modifier instanceof BitmapModifier bm) {
-      return getBitmap(bm);
-    } else {
-      return 0.0;
-    }
-  }
-
-  private double derivePrismaticDamage() {
-    double damage = this.doubles.getDouble(DoubleModifier.COLD_DAMAGE);
-    damage = Math.min(damage, this.doubles.getDouble(DoubleModifier.HOT_DAMAGE));
-    damage = Math.min(damage, this.doubles.getDouble(DoubleModifier.SLEAZE_DAMAGE));
-    damage = Math.min(damage, this.doubles.getDouble(DoubleModifier.SPOOKY_DAMAGE));
-    damage = Math.min(damage, this.doubles.getDouble(DoubleModifier.STENCH_DAMAGE));
-    return damage;
-  }
-
-  private double cappedCombatRate() {
-    // Combat Rate has diminishing returns beyond + or - 25%
-    double rate = this.doubles.getDouble(DoubleModifier.COMBAT_RATE);
-    if (rate > 75.0) {
-      return 35.0;
-    }
-    if (rate > 25.0) {
-      double extra = rate - 25.0;
-      return 25.0 + Math.floor(extra / 5.0);
-    }
-    if (rate < -75.0) {
-      return -35.0;
-    }
-    if (rate < -25.0) {
-      double extra = rate + 25.0;
-      return -25.0 + Math.ceil(extra / 5.0);
-    }
-    return rate;
-  }
-
-  public double getDouble(final Modifier modifier) {
-    if (modifier == DoubleModifier.PRISMATIC_DAMAGE) {
-      return this.derivePrismaticDamage();
-    }
-    if (modifier == DoubleModifier.RAW_COMBAT_RATE) {
-      return this.doubles.getDouble(DoubleModifier.COMBAT_RATE);
-    }
-    if (modifier == DoubleModifier.COMBAT_RATE) {
-      return this.cappedCombatRate();
-    }
-
-    if (modifier == null) {
-      return 0.0;
-    }
-
-    if (modifier instanceof DoubleModifier dm) {
-      // An individual modifier (one that is a member of a combined modifier, e.g. "Stench
-      // Resistance" as part of "All Resistance") may be provided both by its own explicit entry
-      // and by an explicitly-stored combined modifier. Sum those contributions.
-      if (dm.getSubsumed().length == 0) {
-        double value = this.doubles.getDouble(dm);
-        for (var parent : DoubleModifier.subsuming(dm)) {
-          if (parent == DoubleModifier.BETTER_DIVER) {
-            // "Makes you a better diver" applies to each penalty only if underwater
-            value +=
-                this.doubles.getDouble(parent)
-                    * (Modifiers.getCurrentEnvironment().isUnderwater() ? 1.0 : 0.0);
-          } else {
-            value += this.doubles.getDouble(parent);
-          }
-        }
-        return value;
-      }
-      var value = this.doubles.getDouble(dm);
-      // A combined modifier (like "Hat/Pants Drop") may be stored explicitly.
-      // If it isn't present, derive it from the modifiers it subsumes.
-      if (dm.getSubsumed().length > 0 && value == 0.0) {
-        double min = Double.MAX_VALUE;
-        double max = -Double.MAX_VALUE;
-        for (var sub : dm.getSubsumed()) {
-          double subValue = this.getDouble(sub);
-          min = Math.min(min, subValue);
-          max = Math.max(max, subValue);
-        }
-        // If the sub-modifiers straddle zero, the combined effect cancels out.
-        // Otherwise take the most extreme (lowest) value.
-        return min < 0.0 && max > 0.0 ? 0.0 : min;
-      }
-      return value;
-    }
-
-    return 0.0;
-  }
-
-  public List<Double> getDoubles(final DoubleModifier modifier) {
-    if (modifier == null) return List.of();
-
-    return this.doubles.getList(modifier);
-  }
-
-  public int getRawBitmap(final BitmapModifier modifier) {
-    if (modifier == null) {
-      return 0;
-    }
-
-    return this.bitmaps.get(modifier);
-  }
-
-  public int getBitmap(final BitmapModifier modifier) {
-    if (modifier == null) {
-      return 0;
-    }
-
-    int n = this.bitmaps.get(modifier);
-    // Count the bits:
-    if (n == 0) return 0;
-    n = ((n & 0xAAAAAAAA) >>> 1) + (n & 0x55555555);
-    n = ((n & 0xCCCCCCCC) >>> 2) + (n & 0x33333333);
-    n = ((n & 0xF0F0F0F0) >>> 4) + (n & 0x0F0F0F0F);
-    n = ((n & 0xFF00FF00) >>> 8) + (n & 0x00FF00FF);
-    n = ((n & 0xFFFF0000) >>> 16) + (n & 0x0000FFFF);
-
-    return modifier == BitmapModifier.CLOWNINESS ? 25 * n : n;
-  }
-
-  public double getDerived(final DerivedModifier modifier) {
-    return this.predict().get(modifier);
-  }
-
-  public boolean getBoolean(final BooleanModifier modifier) {
-    if (modifier == null) {
-      return false;
-    }
-
-    return this.booleans.get(modifier);
-  }
-
-  /**
-   * Get all boolean values matching a given mask.
-   *
-   * <p>Used in Evaluator to test whether an evaluation should be marked as failed.
-   */
-  public EnumSet<BooleanModifier> getBooleans(final EnumSet<BooleanModifier> mask) {
-    var bools = this.booleans.raw();
-    bools.retainAll(mask);
-    return bools;
-  }
-
-  public String getString(final Modifier modifier) {
-    if (modifier == null) {
-      return "";
-    }
-
-    // Can't cache this as expressions can be dependent on things
-    // that can change within a session, like character level.
-    if (modifier == StringModifier.EVALUATED_MODIFIERS) {
-      return ModifierDatabase.evaluateModifiers(
-              this.originalLookup, this.strings.getString(StringModifier.MODIFIERS))
-          .toString();
-    }
-
-    if (modifier instanceof StringModifier sm) {
-      return this.strings.getString(sm);
-    }
-
-    return "";
-  }
-
-  public List<String> getStrings(final StringModifier modifier) {
-    if (modifier == null) return List.of();
-
-    return this.strings.getList(modifier);
-  }
-
-  public boolean hasString(final StringModifier modifier) {
-    return modifier != null && this.strings.contains(modifier);
-  }
-
-  public double getAccumulator(final DoubleModifier modifier) {
-    if (modifier == null) {
-      // For now, make it obvious that something went wrong
-      return -9999.0;
-    }
-    return this.accumulators.getDouble(modifier);
   }
 
   public boolean setDouble(final DoubleModifier mod, final double value) {
@@ -549,19 +267,20 @@ public class Modifiers {
     return this.strings.set(modifier, mod);
   }
 
-  public void set(final Modifiers mods) {
-    if (mods == null) {
+  public void set(final ModifiersView source) {
+    if (source == null) {
       return;
     }
 
-    this.originalLookup = mods.originalLookup;
+    this.originalLookup = source.getLookup();
 
-    this.doubles.set(mods.doubles);
-    this.bitmaps.set(mods.bitmaps);
-    this.booleans.set(mods.booleans);
-    this.strings.set(mods.strings);
+    source.doubleValues().copyInto(this.doubles);
+    source.bitmapValues().copyInto(this.bitmaps);
+    source.booleanValues().copyInto(this.booleans);
+    source.stringValues().copyInto(this.strings);
 
-    if (mods.expressions != null && !mods.expressions.isEmpty()) {
+    var expressions = source.expressions();
+    if (!expressions.isEmpty()) {
       if (this.expressions == null) {
         this.expressions = new LinkedHashMap<>();
       }
@@ -569,7 +288,7 @@ public class Modifiers {
       // We want to overwrite any conflicting expressions that already exist rather than combine
       // them to avoid stacking up multiple copies of the same expression. This isn't technically
       // quite right, but it's probably close enough to right.
-      this.expressions.putAll(mods.expressions);
+      this.expressions.putAll(expressions);
     }
   }
 
@@ -685,13 +404,13 @@ public class Modifiers {
     this.bitmaps.add(modifier, bit);
   }
 
-  public void add(final Modifiers mods) {
+  public void add(final ModifiersView mods) {
     if (mods == null) {
       return;
     }
 
     // Make sure the modifiers apply to current class
-    String className = mods.strings.getString(StringModifier.CLASS);
+    String className = mods.getString(StringModifier.CLASS);
     if (className != null && !className.isEmpty()) {
       AscensionClass ascensionClass = AscensionClass.findByExactName(className);
       if (ascensionClass != null && ascensionClass != KoLCharacter.getAscensionClass()) {
@@ -699,28 +418,29 @@ public class Modifiers {
       }
     }
 
-    Lookup lookup = mods.originalLookup;
+    Lookup lookup = mods.getLookup();
 
     // Add in the double modifiers
     var bothWatches =
-        mods.booleans.get(BooleanModifier.NONSTACKABLE_WATCH)
+        mods.getBoolean(BooleanModifier.NONSTACKABLE_WATCH)
             && this.booleans.get(BooleanModifier.NONSTACKABLE_WATCH);
 
-    mods.doubles.forEach(
-        (i, addition) -> {
-          if (!bothWatches || i != DoubleModifier.ADVENTURES) {
-            this.addDouble(i, addition.getDoubleValue(), lookup);
-          }
-        });
+    mods.doubleValues()
+        .forEach(
+            (i, addition) -> {
+              if (!bothWatches || i != DoubleModifier.ADVENTURES) {
+                this.addDouble(i, addition.getDoubleValue(), lookup);
+              }
+            });
 
     // Add in string modifiers as appropriate.
 
     String val;
-    val = mods.strings.getString(StringModifier.EQUALIZE);
+    val = mods.getString(StringModifier.EQUALIZE);
     if (!val.isEmpty() && this.strings.getString(StringModifier.EQUALIZE).isEmpty()) {
       this.strings.set(StringModifier.EQUALIZE, val);
     }
-    val = mods.strings.getString(StringModifier.INTRINSIC_EFFECT);
+    val = mods.getString(StringModifier.INTRINSIC_EFFECT);
     if (!val.isEmpty()) {
       String prev = this.strings.getString(StringModifier.INTRINSIC_EFFECT);
       if (prev.isEmpty()) {
@@ -729,37 +449,37 @@ public class Modifiers {
         this.strings.set(StringModifier.INTRINSIC_EFFECT, prev + "\t" + val);
       }
     }
-    val = mods.strings.getString(StringModifier.STAT_TUNING);
+    val = mods.getString(StringModifier.STAT_TUNING);
     if (!val.isEmpty()) {
       this.strings.set(StringModifier.STAT_TUNING, val);
     }
-    val = mods.strings.getString(StringModifier.EQUALIZE_MUSCLE);
+    val = mods.getString(StringModifier.EQUALIZE_MUSCLE);
     if (!val.isEmpty()) {
       this.strings.set(StringModifier.EQUALIZE_MUSCLE, val);
     }
-    val = mods.strings.getString(StringModifier.EQUALIZE_MYST);
+    val = mods.getString(StringModifier.EQUALIZE_MYST);
     if (!val.isEmpty()) {
       this.strings.set(StringModifier.EQUALIZE_MYST, val);
     }
-    val = mods.strings.getString(StringModifier.EQUALIZE_MOXIE);
+    val = mods.getString(StringModifier.EQUALIZE_MOXIE);
     if (!val.isEmpty()) {
       this.strings.set(StringModifier.EQUALIZE_MOXIE, val);
     }
 
     for (var mod : StringModifier.STRING_MODIFIERS) {
       if (!mod.isMultiple()) continue;
-      for (var value : mods.strings.getList(mod)) {
+      for (var value : mods.getStrings(mod)) {
         this.strings.set(mod, value);
       }
     }
 
     // OR in the bitmap modifiers
-    var mutexes = this.bitmaps.get(BitmapModifier.MUTEX) & mods.bitmaps.get(BitmapModifier.MUTEX);
+    var mutexes = this.bitmaps.get(BitmapModifier.MUTEX) & mods.getRawBitmap(BitmapModifier.MUTEX);
     this.bitmaps.add(BitmapModifier.MUTEX_VIOLATIONS, mutexes);
-    mods.bitmaps.forEach(this.bitmaps::add);
+    mods.bitmapValues().forEach(this.bitmaps::add);
 
     // OR in the boolean modifiers
-    mods.booleans.forEach(mod -> this.booleans.set(mod, true));
+    mods.booleanValues().forEach(mod -> this.booleans.set(mod, true));
   }
 
   public boolean setModifier(final ModifierValue mod) {
@@ -976,7 +696,9 @@ public class Modifiers {
     if (existingExpression == null) {
       this.expressions.put(modifier, expression);
     } else {
-      existingExpression.combine(expression, '+');
+      var combined = new ModifierExpression(existingExpression);
+      combined.combine(expression, '+');
+      this.expressions.put(modifier, combined);
     }
   }
 
@@ -1012,19 +734,18 @@ public class Modifiers {
   }
 
   private static PassiveSkills collectPassiveSkills() {
-    Map<Boolean, List<Modifiers>> byVariable =
+    Map<Boolean, List<ModifiersSnapshot>> byVariable =
         KoLCharacter.getAvailableSkillIds().stream()
             .filter(SkillDatabase::isPassive)
             .map(skill -> ModifierDatabase.getModifiers(ModifierType.SKILL, skill))
             .filter(Objects::nonNull)
             .collect(
                 Collectors.partitioningBy(
-                    modifiers -> modifiers.override(modifiers.getLookup()),
-                    Collectors.toUnmodifiableList()));
+                    ModifiersSnapshot::isVariable, Collectors.toUnmodifiableList()));
 
-    Modifiers constantSum = new Modifiers(new Lookup(ModifierType.PASSIVES, "cachedPassives"));
+    var constantSum = new Modifiers(new Lookup(ModifierType.PASSIVES, "cachedPassives"));
     byVariable.get(false).forEach(constantSum::add);
-    return new PassiveSkills(byVariable.get(false), constantSum, byVariable.get(true));
+    return new PassiveSkills(byVariable.get(false), constantSum.build(), byVariable.get(true));
   }
 
   public static synchronized void resetAvailablePassiveSkills() {
@@ -1460,7 +1181,7 @@ public class Modifiers {
   public void applyMinstrelModifiers(final int level, AdventureResult instrument) {
     String instrumentName = instrument.getName();
     Lookup lookup = new Lookup(ModifierType.CLANCY, instrumentName);
-    Modifiers imods = ModifierDatabase.getModifiers(lookup);
+    var imods = ModifierDatabase.getModifiers(lookup);
 
     double effective = imods.getDouble(DoubleModifier.VOLLEYBALL_WEIGHT);
     if (effective != 0.0) {
@@ -1549,7 +1270,7 @@ public class Modifiers {
 
     if (ensorcelee != null) {
       String phylum = ensorcelee.getPhylum().toString();
-      Modifiers ensorcelMods = ModifierDatabase.getModifiers(ModifierType.ENSORCEL, phylum);
+      var ensorcelMods = ModifierDatabase.getModifiers(ModifierType.ENSORCEL, phylum);
       if (ensorcelMods != null) {
         this.addDouble(
             DoubleModifier.MEATDROP,
@@ -1744,24 +1465,5 @@ public class Modifiers {
 
   public static void setFamiliar(FamiliarData fam) {
     Modifiers.currentFamiliar = fam == null ? "" : fam.getRace();
-  }
-
-  public boolean hasUnarmedBonus() {
-    if (this.expressions == null) {
-      return false;
-    }
-
-    for (ModifierExpression expression : this.expressions.values()) {
-      if (expression.usesUnarmed()) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  @Override
-  public String toString() {
-    return this.getString(StringModifier.MODIFIERS);
   }
 }

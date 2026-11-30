@@ -32,7 +32,6 @@ import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLmafia;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.MonsterData;
 import net.sourceforge.kolmafia.listener.CharacterListener;
 import net.sourceforge.kolmafia.listener.CharacterListenerRegistry;
@@ -409,7 +408,7 @@ public class CompactSidePane extends JPanel implements Runnable {
         }
 
         int id = fam.getId();
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.FAMILIAR, fam.getRace());
+        var mods = ModifierDatabase.getModifiers(ModifierType.FAMILIAR, fam.getRace());
         boolean added = false;
 
         FamiliarRaceData raceData = FamiliarDatabase.getFamiliarRaceData(id);

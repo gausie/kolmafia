@@ -14,6 +14,7 @@ import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants.ConsumptionType;
 import net.sourceforge.kolmafia.ModifierType;
 import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.equipment.Slot;
 import net.sourceforge.kolmafia.listener.NamedListenerRegistry;
@@ -205,7 +206,7 @@ public abstract class YouRobotManager {
     Effect effect;
 
     // PASSIVE
-    Modifiers mods;
+    ModifiersView mods;
 
     // modifiers, skill name
     String string;
@@ -295,7 +296,7 @@ public abstract class YouRobotManager {
       return this.effect;
     }
 
-    public Modifiers getMods() {
+    public ModifiersView getMods() {
       return this.mods;
     }
 

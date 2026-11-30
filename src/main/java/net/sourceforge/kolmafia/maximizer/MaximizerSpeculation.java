@@ -148,7 +148,7 @@ public class MaximizerSpeculation extends Speculation
     for (var equip : this.equipment.values()) {
       if (equip == null) continue;
       int itemId = equip.getItemId();
-      Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+      var mods = ModifierDatabase.getItemModifiers(itemId);
       if (mods == null) continue;
       if (mods.hasString(StringModifier.ROLLOVER_EFFECT)) countThisEffects++;
       if (mods.getBoolean(BooleanModifier.BREAKABLE)) countThisBreakables++;
@@ -158,7 +158,7 @@ public class MaximizerSpeculation extends Speculation
     for (var equip : other.equipment.values()) {
       if (equip == null) continue;
       int itemId = equip.getItemId();
-      Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+      var mods = ModifierDatabase.getItemModifiers(itemId);
       if (mods == null) continue;
       if (mods.hasString(StringModifier.ROLLOVER_EFFECT)) countOtherEffects++;
       if (mods.getBoolean(BooleanModifier.BREAKABLE)) countOtherBreakables++;
@@ -888,7 +888,7 @@ public class MaximizerSpeculation extends Speculation
   }
 
   private static int getMutex(AdventureResult item) {
-    Modifiers mods = ModifierDatabase.getItemModifiers(item.getItemId());
+    var mods = ModifierDatabase.getItemModifiers(item.getItemId());
     if (mods == null) {
       return 0;
     }

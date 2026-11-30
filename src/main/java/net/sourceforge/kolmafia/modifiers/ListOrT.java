@@ -13,7 +13,7 @@ public abstract class ListOrT<T> {
   }
 
   public ListOrT(List<T> listValue) {
-    this.listValue = listValue;
+    this.listValue = List.copyOf(listValue);
   }
 
   public boolean isT() {

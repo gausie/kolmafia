@@ -21,7 +21,7 @@ import java.util.Map.Entry;
 import java.util.stream.IntStream;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
+import net.sourceforge.kolmafia.ModifiersView;
 import net.sourceforge.kolmafia.modifiers.BitmapModifier;
 import net.sourceforge.kolmafia.modifiers.BooleanModifier;
 import net.sourceforge.kolmafia.modifiers.DoubleModifier;
@@ -78,7 +78,7 @@ public class ModifierDatabaseTest {
 
       int manualMask = 0;
       for (String piece : name.split("/")) {
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, piece);
+        var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, piece);
         manualMask |= mods.getRawBitmap(BitmapModifier.SYNERGETIC);
       }
 
@@ -231,7 +231,7 @@ public class ModifierDatabaseTest {
   @Test
   void doesNotMutatePreviouslyReturnedModifiers() {
     List<String> first;
-    Modifiers mods;
+    ModifiersView mods;
     try (var cleanups = withGlobalDay(8619)) {
       mods = ModifierDatabase.getItemModifiers(ItemPool.YAM_BATTERY);
       first = mods.getStrings(StringModifier.EFFECT);

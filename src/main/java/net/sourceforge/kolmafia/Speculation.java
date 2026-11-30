@@ -43,7 +43,7 @@ public class Speculation {
     for (var equip : this.equipment.values()) {
       if (equip == null) continue;
       int itemId = equip.getItemId();
-      Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+      var mods = ModifierDatabase.getItemModifiers(itemId);
       if (mods == null) continue;
       String name = mods.getString(StringModifier.INTRINSIC_EFFECT);
       if (name.length() == 0) continue;

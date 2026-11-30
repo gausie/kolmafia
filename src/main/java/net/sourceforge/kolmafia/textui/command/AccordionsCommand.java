@@ -6,7 +6,6 @@ import net.sourceforge.kolmafia.AdventureResult;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.modifiers.DoubleModifier;
 import net.sourceforge.kolmafia.modifiers.Lookup;
@@ -133,7 +132,7 @@ public class AccordionsCommand extends AbstractCommand {
       this.monster = monster;
       this.hands = EquipmentDatabase.getHands(itemId);
 
-      Modifiers mods = ModifierDatabase.getItemModifiers(itemId);
+      var mods = ModifierDatabase.getItemModifiers(itemId);
       if (mods != null) {
         this.songDuration = (int) mods.getDouble(DoubleModifier.SONG_DURATION);
         this.modsLookup = mods.getLookup();

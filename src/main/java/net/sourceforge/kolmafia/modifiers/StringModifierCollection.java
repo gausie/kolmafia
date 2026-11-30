@@ -5,7 +5,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-public class StringModifierCollection {
+public final class StringModifierCollection implements StringModifierValues {
   private static final StringOrList DEFAULT = new StringOrList("");
   private final Map<StringModifier, StringOrList> strings = new EnumMap<>(StringModifier.class);
 
@@ -18,22 +18,30 @@ public class StringModifierCollection {
     this.strings.putAll(source.strings);
   }
 
+  @Override
+  public void copyInto(StringModifierCollection target) {
+    target.set(this);
+  }
+
   private StringOrList get(final StringModifier mod) {
     return this.strings.getOrDefault(mod, DEFAULT);
   }
 
+  @Override
   public String getString(final StringModifier mod) {
     var entry = this.strings.get(mod);
     if (entry == null) return "";
     return entry.getStringValue();
   }
 
+  @Override
   public List<String> getList(final StringModifier mod) {
     var entry = this.strings.get(mod);
     if (entry == null) return new ArrayList<>(List.of());
     return entry.getListValue();
   }
 
+  @Override
   public boolean contains(final StringModifier mod) {
     return this.strings.containsKey(mod);
   }

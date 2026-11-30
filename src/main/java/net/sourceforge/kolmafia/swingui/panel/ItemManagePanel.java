@@ -17,7 +17,6 @@ import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLConstants.ConsumptionType;
 import net.sourceforge.kolmafia.KoLConstants.MafiaState;
 import net.sourceforge.kolmafia.KoLmafia;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.modifiers.BooleanModifier;
 import net.sourceforge.kolmafia.objectpool.Concoction;
@@ -476,7 +475,7 @@ public abstract class ItemManagePanel<E, S extends JComponent> extends Scrollabl
         return Preferences.getInteger("usablePants");
       }
       case ACCESSORY -> {
-        Modifiers mods = ModifierDatabase.getItemModifiers(id);
+        var mods = ModifierDatabase.getItemModifiers(id);
         if (mods != null && mods.getBoolean(BooleanModifier.SINGLE)) {
           return Preferences.getInteger("usable1xAccs");
         } else {

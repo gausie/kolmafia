@@ -29,7 +29,6 @@ import net.sourceforge.kolmafia.AscensionClass;
 import net.sourceforge.kolmafia.AscensionPath.Path;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.ZodiacSign;
 import net.sourceforge.kolmafia.equipment.Slot;
 import net.sourceforge.kolmafia.modifiers.BitmapModifier;
@@ -550,7 +549,7 @@ class TCRSDatabaseTest {
 
     try (cleanups) {
       TCRSDatabase.loadTCRSData();
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.MAID);
+      var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.MAID);
       assertThat(mods.getDouble(DoubleModifier.ADVENTURES), is(4.0));
     }
   }
@@ -565,7 +564,7 @@ class TCRSDatabaseTest {
 
     try (cleanups) {
       TCRSDatabase.loadTCRSData();
-      Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.CHATEAU_SKYLIGHT);
+      var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.CHATEAU_SKYLIGHT);
       assertThat(mods.getDouble(DoubleModifier.ADVENTURES), is(3.0));
     }
   }

@@ -25,7 +25,6 @@ import net.sourceforge.kolmafia.AdventureResult;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants.MafiaState;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.SpecialOutfit.Checkpoint;
 import net.sourceforge.kolmafia.StaticEntity;
 import net.sourceforge.kolmafia.equipment.Slot;
@@ -378,7 +377,7 @@ public class InventoryManagerTest {
 
       var cleanups = new Cleanups(withHttpClientBuilder(builder), withItem(ItemPool.RING, 1));
       try (cleanups) {
-        Modifiers mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.RING);
+        var mods = ModifierDatabase.getModifiers(ModifierType.ITEM, ItemPool.RING);
         assertEquals(
             0, mods.getDouble(DoubleModifier.MONSTER_LEVEL), "Value should not be set before desc");
 

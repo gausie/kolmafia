@@ -3,7 +3,7 @@ package net.sourceforge.kolmafia.modifiers;
 import java.util.EnumSet;
 import java.util.function.Consumer;
 
-public class BooleanModifierCollection {
+public final class BooleanModifierCollection implements BooleanModifierValues {
   private final EnumSet<BooleanModifier> booleans = EnumSet.noneOf(BooleanModifier.class);
 
   public void reset() {
@@ -15,6 +15,12 @@ public class BooleanModifierCollection {
     this.booleans.addAll(source.booleans);
   }
 
+  @Override
+  public void copyInto(BooleanModifierCollection target) {
+    target.set(this);
+  }
+
+  @Override
   public boolean get(final BooleanModifier mod) {
     return this.booleans.contains(mod);
   }
@@ -23,10 +29,12 @@ public class BooleanModifierCollection {
     return value ? this.booleans.add(modifier) : this.booleans.remove(modifier);
   }
 
+  @Override
   public EnumSet<BooleanModifier> raw() {
     return this.booleans.clone();
   }
 
+  @Override
   public void forEach(Consumer<? super BooleanModifier> action) {
     this.booleans.forEach(action);
   }

@@ -328,7 +328,7 @@ public class Maximizer {
           continue;
         }
         MaximizerSpeculation spec = new MaximizerSpeculation();
-        Modifiers itemMods = ModifierDatabase.getItemModifiers(itemId);
+        var itemMods = ModifierDatabase.getItemModifiers(itemId);
         if (itemMods == null) {
           continue;
         }
@@ -689,7 +689,7 @@ public class Maximizer {
               continue;
             }
 
-            Modifiers effMod = ModifierDatabase.getItemModifiers(item.getItemId());
+            var effMod = ModifierDatabase.getItemModifiers(item.getItemId());
             if (effMod != null) {
               var effects = effMod.getStrings(StringModifier.EFFECT);
               var effectIndex = effects.indexOf(effect.getName());
@@ -733,7 +733,7 @@ public class Maximizer {
                 && Preferences.getBoolean("_fancyHotDogEaten")) {
               continue;
             } else {
-              Modifiers effMod = ModifierDatabase.getModifiers(ModifierType.ITEM, iName);
+              var effMod = ModifierDatabase.getModifiers(ModifierType.ITEM, iName);
               if (effMod != null) {
                 duration = (int) effMod.getDouble(DoubleModifier.EFFECT_DURATION);
               }

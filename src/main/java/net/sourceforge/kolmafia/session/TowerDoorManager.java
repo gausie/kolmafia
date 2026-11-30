@@ -11,7 +11,6 @@ import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.KoLConstants.MafiaState;
 import net.sourceforge.kolmafia.KoLmafia;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.RequestLogger;
 import net.sourceforge.kolmafia.RequestThread;
 import net.sourceforge.kolmafia.modifiers.StringModifier;
@@ -116,7 +115,7 @@ public abstract class TowerDoorManager {
     }
 
     public String keyEnchantments() {
-      Modifiers mods = ModifierDatabase.getItemModifiers(key.getItemId());
+      var mods = ModifierDatabase.getItemModifiers(key.getItemId());
       return mods == null ? "" : mods.getString(StringModifier.MODIFIERS);
     }
   }

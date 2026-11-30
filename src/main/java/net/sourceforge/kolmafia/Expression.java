@@ -92,6 +92,14 @@ public class Expression {
     this.text = null;
   }
 
+  protected Expression(Expression source) {
+    this.name = source.name;
+    this.bytecode = source.bytecode.clone();
+    this.literals = source.literals == null ? null : new ArrayList<>(source.literals);
+    this.effect = source.effect;
+    this.error = source.error == null ? null : new StringBuilder(source.error);
+  }
+
   public static Expression getInstance(String text, String name) {
     Expression expr = new Expression(text, name);
     String errors = expr.getExpressionErrors();

@@ -2327,7 +2327,7 @@ public class ItemDatabase {
     ModifierDatabase.overrideModifier(ModifierType.ITEM, ItemPool.VAMPIRE_VINTNER_WINE, imods);
 
     // Update the consumable note
-    Modifiers emods = ModifierDatabase.getEffectModifiers(effectId);
+    var emods = ModifierDatabase.getEffectModifiers(effectId);
     String modifierString = emods.getString(StringModifier.MODIFIERS);
     String notes = "12 turns of " + effectName + " (" + modifierString + "), WINE";
     ConsumablesDatabase.updateConsumableNotes("1950 Vampire Vintner wine", notes);

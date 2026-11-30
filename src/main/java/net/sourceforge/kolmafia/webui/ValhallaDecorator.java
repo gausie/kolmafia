@@ -11,7 +11,6 @@ import net.sourceforge.kolmafia.FamiliarData;
 import net.sourceforge.kolmafia.KoLCharacter;
 import net.sourceforge.kolmafia.KoLConstants;
 import net.sourceforge.kolmafia.ModifierType;
-import net.sourceforge.kolmafia.Modifiers;
 import net.sourceforge.kolmafia.RestrictedItemType;
 import net.sourceforge.kolmafia.equipment.Slot;
 import net.sourceforge.kolmafia.equipment.SlotSet;
@@ -563,7 +562,7 @@ public class ValhallaDecorator {
         String name = folder.getName();
         String enchantments;
         if (name.startsWith("folder (")) {
-          Modifiers mods = ModifierDatabase.getItemModifiers(folder.getItemId());
+          var mods = ModifierDatabase.getItemModifiers(folder.getItemId());
           name = name.substring(8, name.indexOf(")"));
           enchantments = mods != null ? mods.getString(StringModifier.MODIFIERS) : "none";
         } else {
